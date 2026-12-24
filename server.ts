@@ -27,7 +27,12 @@ async function startServer() {
     app.use(
       express.static(distPath, {
         setHeaders: (res, filePath) => {
-          if (filePath.endsWith("index.html") || filePath.endsWith("sw.js")) {
+          if (
+            filePath.endsWith("index.html") ||
+            filePath.endsWith("sw.js") ||
+            filePath.endsWith("manifest.json") ||
+            /(?:^|[\\/])(?:dark-fleet-)?(?:icon-|apple-touch-icon)/.test(filePath)
+          ) {
             res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
           } else if (filePath.includes("/assets/")) {
             res.setHeader("Cache-Control", "public, max-age=31536000, immutable");

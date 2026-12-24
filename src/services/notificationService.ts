@@ -419,8 +419,8 @@ export async function showSystemNotification(alert: GameAlertPayload): Promise<v
       : 'قام أحدهم بمهاجمة سفينتك';
   const cleanName = (alert.attackerName || '').replace(/^@+/, '').trim();
   const body = cleanName ? `من ${cleanName}` : 'من أسطول الظلام';
-  const icon = '/icon-192.png';
-  const badge = '/icon-192.png';
+  const icon = '/dark-fleet-icon-192.png';
+  const badge = '/dark-fleet-icon-192.png';
 
   try {
     if ('serviceWorker' in navigator) {

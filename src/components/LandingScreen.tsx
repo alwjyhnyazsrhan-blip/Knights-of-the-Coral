@@ -103,7 +103,7 @@ export default function LandingScreen({ onStartFree, onLogin }: LandingScreenPro
             }}
           >
             <img
-              src="/icon-192.png?v=3"
+              src="/dark-fleet-icon-192.png"
               alt={CLIENT_BRAND_NAME}
               width={44}
               height={44}

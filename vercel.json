@@ -74,6 +74,15 @@
       ]
     },
     {
+      "source": "/((?:dark-fleet-)?(?:icon-(?:192|512)|(?:icon-)?maskable-(?:192|512)|apple-touch-icon)\\.png)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
       "source": "/(.*\\.(?:webp|png|jpg|jpeg|svg|ico|woff2|mp3|wav|mp4))",
       "headers": [
         {

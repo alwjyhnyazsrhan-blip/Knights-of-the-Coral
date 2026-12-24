@@ -1,6 +1,6 @@
 appId: com.kingsofthedeep.app
-productName: Coral Knights
-copyright: Copyright © 2026 Coral Knights
+productName: Dark Fleet
+copyright: Copyright © 2026 Dark Fleet
 npmRebuild: false
 
 directories:
@@ -33,8 +33,8 @@ nsis:
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: always
   createStartMenuShortcut: true
-  shortcutName: فرسان المرجان
-  uninstallDisplayName: فرسان المرجان
+  shortcutName: أسطول الظلام
+  uninstallDisplayName: أسطول الظلام
   deleteAppDataOnUninstall: false
   installerIcon: build/icon.ico
   uninstallerIcon: build/icon.ico

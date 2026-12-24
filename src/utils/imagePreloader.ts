@@ -1,6 +1,6 @@
 // Pure in-memory session image preloader (zero localStorage / IndexedDB / game data caching)
 
-const PROTECTED_LOCAL_IMAGE_RE = /^\/(?:icon-(?:192|512)|icon-maskable-(?:192|512)|apple-touch-icon)\.png$|^\/og-cover\.jpg$/i;
+const PROTECTED_LOCAL_IMAGE_RE = /^\/(?:(?:dark-fleet-)?(?:icon-(?:192|512)|(?:icon-)?maskable-(?:192|512)|apple-touch-icon))\.png$|^\/og-cover\.jpg$/i;
 
 export const normalizeLocalImageUrl = (url?: string): string => {
   if (!url || typeof url !== 'string') return '';

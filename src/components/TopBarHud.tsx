@@ -110,15 +110,15 @@ export const TopBarHud: React.FC<TopBarHudProps> = ({
         style={{
           position: 'relative',
           width: '100%',
-          height: '192px',
-          padding: '10px 14px 14px',
+          height: '216px',
+          padding: '12px 18px 16px',
           background:
-            'linear-gradient(180deg, rgba(4, 21, 23, 0.97) 0%, rgba(8, 36, 40, 0.93) 84%, rgba(8, 36, 40, 0.8) 100%)',
-          borderBottom: '2px solid rgba(240, 124, 74, 0.78)',
-          boxShadow: '0 8px 28px rgba(2, 10, 12, 0.78)',
+            'linear-gradient(180deg, rgba(3, 18, 20, 0.98) 0%, rgba(7, 34, 38, 0.95) 84%, rgba(6, 30, 34, 0.9) 100%)',
+          borderBottom: '3px solid rgba(240, 124, 74, 0.92)',
+          boxShadow: '0 10px 36px rgba(0, 0, 0, 0.88)',
           display: 'flex',
           alignItems: 'stretch',
-          gap: '12px',
+          gap: '16px',
           pointerEvents: 'auto',
           boxSizing: 'border-box',
         }}
@@ -153,8 +153,8 @@ export const TopBarHud: React.FC<TopBarHudProps> = ({
             aria-label={isEn ? 'Change captain avatar' : 'تغيير صورة القبطان'}
             className="transition-transform duration-150 hover:scale-105 active:scale-95"
             style={{
-              width: '112px',
-              height: '118px',
+              width: '130px',
+              height: '136px',
               padding: 0,
               border: 'none',
               background: 'transparent',
@@ -192,24 +192,24 @@ export const TopBarHud: React.FC<TopBarHudProps> = ({
               minWidth: 0,
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, paddingTop: '10px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0, paddingTop: '10px' }}>
               <span
                 style={{
                   fontFamily: "'Readex Pro', 'Tajawal', sans-serif",
-                  fontSize: '21px',
+                  fontSize: '25px',
                   fontWeight: 900,
-                  color: '#ffe0cc',
-                  textShadow: '0 2px 6px rgba(0,0,0,0.8)',
+                  color: '#fff1e6',
+                  textShadow: '0 3px 8px rgba(0,0,0,0.85)',
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
-                  letterSpacing: '0.01em',
+                  letterSpacing: '0.02em',
                 }}
               >
                 {isEn ? 'Dark Fleet' : CLIENT_BRAND_NAME}
               </span>
               {portDestroyed && (
-                <span style={{ fontSize: '14px', color: '#fca5a5', fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0 }}>
+                <span style={{ fontSize: '15px', color: '#fca5a5', fontWeight: 800, whiteSpace: 'nowrap', flexShrink: 0 }}>
                   · {isEn ? 'Port Damaged' : 'الميناء متضرر'}
                 </span>
               )}
@@ -221,7 +221,7 @@ export const TopBarHud: React.FC<TopBarHudProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                gap: '6px',
+                gap: '8px',
                 flexShrink: 0,
                 marginTop: '12px',
               }}
@@ -243,43 +243,44 @@ export const TopBarHud: React.FC<TopBarHudProps> = ({
                       flexDirection: 'column',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      width: 'clamp(92px, 10.2vw, 112px)',
-                      height: '78px',
-                      borderRadius: '12px',
+                      width: 'clamp(104px, 11.5vw, 126px)',
+                      height: '86px',
+                      borderRadius: '14px',
                       background: isOwned
                         ? isFishing
-                          ? 'linear-gradient(180deg, rgba(13, 148, 136, 0.38) 0%, rgba(7, 45, 48, 0.92) 100%)'
-                          : 'linear-gradient(180deg, rgba(20, 74, 82, 0.72) 0%, rgba(7, 30, 34, 0.92) 100%)'
-                        : 'rgba(6, 26, 29, 0.65)',
+                          ? 'linear-gradient(180deg, rgba(13, 148, 136, 0.42) 0%, rgba(7, 45, 48, 0.96) 100%)'
+                          : 'linear-gradient(180deg, rgba(20, 74, 82, 0.78) 0%, rgba(7, 30, 34, 0.96) 100%)'
+                        : 'rgba(6, 26, 29, 0.75)',
                       border: isOwned
                         ? isFishing
-                          ? '1.5px solid #2dd4bf'
-                          : '1.5px solid rgba(255, 213, 189, 0.45)'
-                        : '1.5px dashed rgba(45, 212, 191, 0.28)',
+                          ? '2px solid #2dd4bf'
+                          : '2px solid rgba(255, 213, 189, 0.55)'
+                        : '2px dashed rgba(45, 212, 191, 0.35)',
                       cursor: 'pointer',
-                      padding: '6px',
-                      gap: '4px',
+                      padding: '8px',
+                      gap: '5px',
                       boxSizing: 'border-box',
                     }}
                   >
                     <span
                       style={{
-                        fontSize: '15px',
-                        fontWeight: 800,
-                        color: isOwned ? '#e6faf7' : '#649297',
+                        fontSize: '17px',
+                        fontWeight: 900,
+                        color: isOwned ? '#ffffff' : '#7fb2b7',
                         whiteSpace: 'nowrap',
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
                         maxWidth: '100%',
+                        textShadow: '0 1px 3px rgba(0,0,0,0.7)',
                       }}
                     >
                       {isOwned ? ship.name || `سفينة ${idx + 1}` : isEn ? `Slot ${idx + 1}` : `خانة ${idx + 1}`}
                     </span>
                     <span
                       style={{
-                        fontSize: '14px',
-                        fontWeight: 700,
-                        color: isFishing ? '#5eead4' : isOwned ? '#ffd5bd' : '#4f7a7f',
+                        fontSize: '15px',
+                        fontWeight: 800,
+                        color: isFishing ? '#5eead4' : isOwned ? '#ffe0cc' : '#649297',
                         whiteSpace: 'nowrap',
                       }}
                     >

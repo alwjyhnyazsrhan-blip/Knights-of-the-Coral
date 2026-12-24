@@ -36,8 +36,8 @@ function resolveSafeTargetUrl(rawUrl) {
   return self.location.origin + '/';
 }
 
-const DEFAULT_PUSH_ICON = '/icon-192.png';
-const DEFAULT_PUSH_BADGE = '/icon-192.png';
+const DEFAULT_PUSH_ICON = '/dark-fleet-icon-192.png';
+const DEFAULT_PUSH_BADGE = '/dark-fleet-icon-192.png';
 
 self.addEventListener('push', (event) => {
   if (!event.data) {
