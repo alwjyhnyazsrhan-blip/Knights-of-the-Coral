@@ -15654,11 +15654,10 @@ export default function App() {
           right: 0;
           width: 100%;
           height: var(--bottom-nav-height) !important;
-          background: linear-gradient(180deg, rgba(6, 30, 34, 0.94) 0%, rgba(3, 16, 18, 0.98) 100%) !important;
-          backdrop-filter: blur(12px) !important;
-          -webkit-backdrop-filter: blur(12px) !important;
-          border-top: 2px solid rgba(240, 124, 74, 0.72) !important;
-          box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(94, 234, 212, 0.25) !important;
+          background-color: #041c20 !important;
+          background-image: linear-gradient(180deg, #09343b 0%, #031417 100%) !important;
+          border-top: 4px solid #f07c4a !important;
+          box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.95), inset 0 2px 0 rgba(255, 213, 189, 0.4) !important;
           display: flex !important;
           direction: rtl !important;
           align-items: center !important;
@@ -15739,9 +15738,9 @@ export default function App() {
         .nav-item .nav-3d-icon {
           position: relative !important;
           z-index: 1 !important;
-          width: 76px !important;
-          height: 76px !important;
-          filter: drop-shadow(0 5px 9px rgba(0, 0, 0, 0.78)) !important;
+          width: 86px !important;
+          height: 86px !important;
+          filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.82)) !important;
           transition: transform 0.14s ease-out !important;
           pointer-events: none !important;
         }
@@ -25543,7 +25542,7 @@ export default function App() {
           }} 
           title={language === 'en' ? 'Alliance' : 'التحالف'}
         >
-          <ClanNavIcon size={76} active={activeTab === 'tribes'} />
+          <ClanNavIcon size={86} active={activeTab === 'tribes'} />
           <span className="nav-item-label">{language === 'en' ? 'Alliance' : 'التحالف'}</span>
         </div>
 
@@ -25553,7 +25552,7 @@ export default function App() {
           onClick={() => setActiveTab('leaderboard')} 
           title={language === 'en' ? 'Ranking' : 'الترتيب'}
         >
-          <RankNavIcon size={76} active={activeTab === 'leaderboard'} />
+          <RankNavIcon size={86} active={activeTab === 'leaderboard'} />
           <span className="nav-item-label">{language === 'en' ? 'Ranking' : 'الترتيب'}</span>
         </div>
 
@@ -25563,7 +25562,7 @@ export default function App() {
           onClick={() => setActiveTab('shop')} 
           title={language === 'en' ? 'Shop' : 'المتجر'}
         >
-          <ShopNavIcon size={76} active={activeTab === 'shop'} />
+          <ShopNavIcon size={86} active={activeTab === 'shop'} />
           <span className="nav-item-label">{language === 'en' ? 'Shop' : 'المتجر'}</span>
         </div>
 
@@ -25578,7 +25577,7 @@ export default function App() {
           }}
           title={language === 'en' ? 'Inventory' : 'المستودع'}
         >
-          <InventoryNavIcon size={76} active={activeTab === 'inventory'} />
+          <InventoryNavIcon size={86} active={activeTab === 'inventory'} />
           <span className="nav-item-label">{language === 'en' ? 'Vault' : 'المستودع'}</span>
         </div>
 
@@ -25597,7 +25596,7 @@ export default function App() {
           title={language === 'en' ? 'Chat' : 'الدردشة'}
           style={{ position: 'relative' }}
         >
-          <ChatNavIcon size={76} active={activeTab === 'chat'} />
+          <ChatNavIcon size={86} active={activeTab === 'chat'} />
           <span className="nav-item-label">{language === 'en' ? 'Chat' : 'الدردشة'}</span>
           {unreadPrivateCount > 0 && (
             <span
