@@ -1,6 +1,10 @@
 import crypto from "crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
+  getSafeSupabaseDiagnostics,
+  type SupabaseEnvResolution,
+} from "./supabaseAdmin";
+import {
   CARGO_SHIP_FISH,
   getRechargePackageById,
   type RechargePackageSpec,
@@ -320,7 +324,14 @@ export function getDefaultTransferConfigFromEnv(): ManualTransferConfig {
   };
 }
 
-function isMissingTableError(error: any, tableName?: string): boolean {
+export type TransferSupabaseErrorReason =
+  | "MISSING_TABLE"
+  | "INVALID_API_KEY"
+  | "PERMISSION_DENIED"
+  | "SERVICE_ROLE_KEY_MISSING"
+  | "SUPABASE_QUERY_FAILED";
+
+function isMissingTableError(error: any, tableName?: string, httpStatus?: number): boolean {
   const code = String(error?.code || "").toUpperCase();
   const message = String(error?.message || "").toLowerCase();
   if (code === "42P01" || code === "PGRST205") return true;
@@ -330,38 +341,157 @@ function isMissingTableError(error: any, tableName?: string): boolean {
   if (message.includes("relation") && message.includes("does not exist")) {
     return !tableName || message.includes(tableName.toLowerCase());
   }
+  if (httpStatus === 404 && (!tableName || message.includes(tableName.toLowerCase()))) {
+    return true;
+  }
   return false;
 }
 
-function isPermissionDeniedError(error: any): boolean {
-  const code = String(error?.code || "").toUpperCase();
+function isInvalidApiKeyError(error: any, httpStatus?: number): boolean {
   const message = String(error?.message || "").toLowerCase();
+  const hint = String(error?.hint || "").toLowerCase();
+  if (httpStatus === 401) return true;
   return (
-    code === "42501" ||
-    message.includes("permission denied") ||
-    message.includes("row-level security") ||
     message.includes("invalid api key") ||
-    message.includes("jwt")
+    message.includes("no api key found") ||
+    message.includes("invalid jwt") ||
+    message.includes("jwt expired") ||
+    message.includes("jwterror") ||
+    message.includes("signature verification failed") ||
+    hint.includes("double check your supabase") ||
+    hint.includes("api key")
   );
 }
 
-function describeSupabaseError(error: any, tableName: string, fallbackMessage: string): { status: number; message: string } {
-  if (isMissingTableError(error, tableName)) {
+function isPermissionDeniedError(error: any, httpStatus?: number): boolean {
+  if (isInvalidApiKeyError(error, httpStatus)) return false;
+  const code = String(error?.code || "").toUpperCase();
+  const message = String(error?.message || "").toLowerCase();
+  return (
+    httpStatus === 403 ||
+    code === "42501" ||
+    message.includes("permission denied") ||
+    message.includes("row-level security") ||
+    message.includes("insufficient_privilege") ||
+    message.includes("not allowed")
+  );
+}
+
+function logSupabaseTableError(
+  contextLabel: string,
+  tableName: string,
+  error: any,
+  httpStatus: number | undefined,
+  statusText: string | undefined,
+  reasonCode: TransferSupabaseErrorReason,
+  env?: SupabaseEnvResolution
+): void {
+  const safeDiag = env ? getSafeSupabaseDiagnostics(env) : null;
+  console.error(`[${contextLabel}] Supabase error on table "${tableName}":`, {
+    reasonCode,
+    httpStatus: typeof httpStatus === "number" ? httpStatus : null,
+    statusText: statusText || null,
+    supabaseCode: error?.code ?? null,
+    supabaseMessage: error?.message ?? null,
+    supabaseDetails: error?.details ?? null,
+    supabaseHint: error?.hint ?? null,
+    envDiagnostics: safeDiag,
+  });
+}
+
+function describeSupabaseError(
+  error: any,
+  tableName: string,
+  fallbackMessage: string,
+  options?: { httpStatus?: number; env?: SupabaseEnvResolution }
+): {
+  status: number;
+  reasonCode: TransferSupabaseErrorReason;
+  message: string;
+  hint: string;
+  httpStatus: number | null;
+} {
+  const httpStatus = typeof options?.httpStatus === "number" && options.httpStatus > 0 ? options.httpStatus : null;
+  const env = options?.env;
+  const rawDetail = String(error?.message || error?.details || error?.code || "").trim();
+
+  if (isMissingTableError(error, tableName, options?.httpStatus)) {
     return {
       status: 503,
-      message: `جدول ${tableName} غير موجود في قاعدة بيانات Supabase. يرجى تنفيذ أوامر supabase_schema.sql في Supabase SQL Editor.`,
+      reasonCode: "MISSING_TABLE",
+      httpStatus,
+      message: `جدول ${tableName} غير موجود في قاعدة بيانات Supabase (${rawDetail || "42P01"}).`,
+      hint: "نفّذ ملف supabase_schema.sql في Supabase SQL Editor لإنشاء الجدول وصلاحياته.",
     };
   }
-  if (isPermissionDeniedError(error)) {
+
+  if (isInvalidApiKeyError(error, options?.httpStatus)) {
+    const statusLabel = httpStatus ? `HTTP ${httpStatus}` : "HTTP 401";
+    if (env && !env.hasServiceRoleKey) {
+      return {
+        status: 503,
+        reasonCode: "SERVICE_ROLE_KEY_MISSING",
+        httpStatus,
+        message: `مفتاح الخدمة SUPABASE_SERVICE_ROLE_KEY غير مضبوط في بيئة الخادم، والمفتاح الاحتياطي (${env.keySource}) رفضه Supabase (${statusLabel}: ${rawDetail || "Invalid API key"}).`,
+        hint: "أضف SUPABASE_SERVICE_ROLE_KEY الصحيح من لوحة Supabase (Project Settings -> API) في متغيرات بيئة الخادم ثم أعد المحاولة.",
+      };
+    }
+
+    const specificHints: string[] = [];
+    if (env?.hasWrappingQuotes) {
+      specificHints.push("القيمة في متغير البيئة محاطة بعلامات تنصيص غير صالحة.");
+    }
+    if (env?.hasInternalWhitespace) {
+      specificHints.push("القيمة تحتوي على مسافات أو سطر جديد داخلي.");
+    }
+    if (env?.keyFormat === "sb_publishable") {
+      specificHints.push("المتغير SUPABASE_SERVICE_ROLE_KEY يحتوي على مفتاح publishable/anon بدلاً من مفتاح service_role السري.");
+    } else if (env?.keyFormat === "jwt_malformed") {
+      specificHints.push("صيغة مفتاح JWT غير مكتملة أو مقصوصة.");
+    }
+
+    const hintText =
+      specificHints.length > 0
+        ? specificHints.join(" ")
+        : "تأكد من مطابقة SUPABASE_SERVICE_ROLE_KEY لمشروع SUPABASE_URL في إعدادات بيئة الخادم بدون علامات تنصيص.";
+
     return {
       status: 503,
-      message: `تعذر الوصول إلى جدول ${tableName} في Supabase بسبب الصلاحيات أو مفتاح الاتصال (${error?.message || error?.code || "42501"}). تأكد من ضبط SUPABASE_SERVICE_ROLE_KEY وتطبيق صلاحيات الجدول.`,
+      reasonCode: "INVALID_API_KEY",
+      httpStatus,
+      message: `رفض Supabase مفتاح الاتصال ${env?.keySource || "SUPABASE_SERVICE_ROLE_KEY"} (${statusLabel}: ${rawDetail || "Invalid API key"}).`,
+      hint: hintText,
     };
   }
-  const detail = String(error?.message || error?.details || "").trim();
+
+  if (isPermissionDeniedError(error, options?.httpStatus)) {
+    const statusLabel = httpStatus ? `HTTP ${httpStatus}` : "42501";
+    if (env && !env.hasServiceRoleKey) {
+      return {
+        status: 503,
+        reasonCode: "SERVICE_ROLE_KEY_MISSING",
+        httpStatus,
+        message: `مفتاح SUPABASE_SERVICE_ROLE_KEY غير مضبوط في بيئة الخادم، وقد منع Supabase الوصول إلى جدول ${tableName} بالمفتاح العام (${statusLabel}: ${rawDetail || "permission denied"}).`,
+        hint: "أضف SUPABASE_SERVICE_ROLE_KEY في بيئة الخادم أو طبّق صلاحيات الجدول في supabase_schema.sql.",
+      };
+    }
+    return {
+      status: 503,
+      reasonCode: "PERMISSION_DENIED",
+      httpStatus,
+      message: `مفتاح الاتصال مقبول، لكن Supabase رفض الوصول إلى جدول ${tableName} بسبب الصلاحيات أو سياسات RLS (${statusLabel}: ${rawDetail || "permission denied"}).`,
+      hint: `تحقق من صلاحيات GRANT وRLS على جدول ${tableName} في Supabase.`,
+    };
+  }
+
   return {
-    status: 500,
-    message: detail ? `${fallbackMessage} (${detail})` : fallbackMessage,
+    status: httpStatus === 0 ? 503 : 500,
+    reasonCode: "SUPABASE_QUERY_FAILED",
+    httpStatus,
+    message: rawDetail
+      ? `${fallbackMessage} (${httpStatus ? `HTTP ${httpStatus}: ` : ""}${rawDetail})`
+      : fallbackMessage,
+    hint: "تحقق من اتصال الخادم بقاعدة بيانات Supabase ثم أعد المحاولة.",
   };
 }
 
@@ -448,24 +578,56 @@ function mapNewPendingOrderToSupabaseInsertRow(order: ManualTransferOrder) {
   return row;
 }
 
-export async function getTransferConfig(supabase: SupabaseClient): Promise<ManualTransferConfig> {
+export async function getTransferConfig(
+  supabase: SupabaseClient,
+  env?: SupabaseEnvResolution
+): Promise<ManualTransferConfig> {
   const envDefaults = getDefaultTransferConfigFromEnv();
-  const { data, error } = await supabase
+  const {
+    data,
+    error,
+    status: httpStatus,
+    statusText,
+  } = await supabase
     .from("app_settings")
     .select("value, updated_at")
     .eq("key", TRANSFER_SETTINGS_KEY)
     .maybeSingle();
 
   if (error) {
-    if (isMissingTableError(error, "app_settings")) {
-      // Return env defaults when app_settings table is not yet initialized, while logging clearly
-      console.warn("[ManualTransferStore] Table app_settings not found in Supabase; using env defaults.");
+    const diag = describeSupabaseError(error, "app_settings", "تعذر قراءة بيانات التحويل من Supabase.", {
+      httpStatus,
+      env,
+    });
+    logSupabaseTableError(
+      "ManualTransferStore.getTransferConfig",
+      "app_settings",
+      error,
+      httpStatus,
+      statusText,
+      diag.reasonCode,
+      env
+    );
+
+    if (diag.reasonCode === "MISSING_TABLE") {
+      // Return env defaults when app_settings table is not yet initialized, while logging the real Supabase error above
+      console.warn("[ManualTransferStore] Table app_settings not found in Supabase; falling back to env defaults.");
       return envDefaults;
     }
-    const diag = describeSupabaseError(error, "app_settings", "تعذر قراءة بيانات التحويل من Supabase.");
+
     const err = new Error(diag.message);
     (err as any).statusCode = diag.status;
+    (err as any).reasonCode = diag.reasonCode;
+    (err as any).hint = diag.hint;
+    (err as any).supabaseHttpStatus = diag.httpStatus;
+    (err as any).keyMode = env?.keyType || "unknown";
     throw err;
+  }
+
+  if (env && !env.hasServiceRoleKey) {
+    console.warn(
+      "[ManualTransferStore.getTransferConfig] SUPABASE_SERVICE_ROLE_KEY is not set; app_settings was read via fallback anon key."
+    );
   }
 
   if (data?.value && typeof data.value === "object") {
@@ -486,7 +648,8 @@ export async function getTransferConfig(supabase: SupabaseClient): Promise<Manua
 
 export async function saveTransferConfig(
   supabase: SupabaseClient,
-  nextConfig: Omit<ManualTransferConfig, "updatedAt">
+  nextConfig: Omit<ManualTransferConfig, "updatedAt">,
+  env?: SupabaseEnvResolution
 ): Promise<ManualTransferConfig> {
   const sanitized: ManualTransferConfig = {
     bankName: nextConfig.bankName.trim().slice(0, 120),
@@ -498,7 +661,11 @@ export async function saveTransferConfig(
     updatedAt: new Date().toISOString(),
   };
 
-  const { error } = await supabase
+  const {
+    error,
+    status: httpStatus,
+    statusText,
+  } = await supabase
     .from("app_settings")
     .upsert(
       {
@@ -510,9 +677,25 @@ export async function saveTransferConfig(
     );
 
   if (error) {
-    const diag = describeSupabaseError(error, "app_settings", "تعذر حفظ بيانات التحويل المباشر في Supabase.");
+    const diag = describeSupabaseError(error, "app_settings", "تعذر حفظ بيانات التحويل المباشر في Supabase.", {
+      httpStatus,
+      env,
+    });
+    logSupabaseTableError(
+      "ManualTransferStore.saveTransferConfig",
+      "app_settings",
+      error,
+      httpStatus,
+      statusText,
+      diag.reasonCode,
+      env
+    );
     const err = new Error(diag.message);
     (err as any).statusCode = diag.status;
+    (err as any).reasonCode = diag.reasonCode;
+    (err as any).hint = diag.hint;
+    (err as any).supabaseHttpStatus = diag.httpStatus;
+    (err as any).keyMode = env?.keyType || "unknown";
     throw err;
   }
 

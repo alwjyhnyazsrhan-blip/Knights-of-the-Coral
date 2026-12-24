@@ -1,8 +1,10 @@
 import express from "express";
 import crypto from "crypto";
+import fs from "fs";
+import path from "path";
 import dotenv from "dotenv";
 import { requireAuth, AuthRequest } from "../middleware/auth";
-import { getServerSupabaseClient } from "./supabaseAdmin";
+import { getSafeSupabaseDiagnostics, getServerSupabaseClient } from "./supabaseAdmin";
 import {
   getAllowedAdminEmails,
   getConfiguredAdminSecret,
@@ -46,7 +48,11 @@ import {
   resolveMonotonicBuildingLevel,
 } from "../shared/progressionRules";
 
-dotenv.config();
+const envLocalPath = path.join(process.cwd(), ".env.local");
+if (fs.existsSync(envLocalPath)) {
+  dotenv.config({ path: envLocalPath, override: false });
+}
+dotenv.config({ override: false });
 
 const PROTECTED_USER_DATA_FIELDS = new Set([
   "gold",
@@ -209,10 +215,17 @@ const requireAdmin = async (
 function requireSupabase(res: express.Response) {
   const sb = getServerSupabaseClient();
   if (!sb.ok) {
+    console.error("[requireSupabase] Supabase client is not configured:", {
+      reasonCode: sb.reasonCode,
+      diagnostics: getSafeSupabaseDiagnostics(sb.env),
+    });
     res.status(503).json({
       success: false,
       code: "SUPABASE_NOT_CONFIGURED",
+      reasonCode: sb.reasonCode,
       error: sb.error,
+      hint: sb.hint,
+      retryable: true,
       missingEnv: sb.env.missingVars,
     });
     return null;
@@ -478,11 +491,26 @@ export function createApiApp(): express.Express {
 
   // Public non-secret transfer destination details shown to players
   app.get("/api/transfer-config", async (_req, res) => {
-    const supabase = requireSupabase(res);
-    if (!supabase) return;
+    const sb = getServerSupabaseClient();
+    if (!sb.ok) {
+      console.error("[GET /api/transfer-config] Supabase client unavailable:", {
+        reasonCode: sb.reasonCode,
+        diagnostics: getSafeSupabaseDiagnostics(sb.env),
+      });
+      return res.status(503).json({
+        success: false,
+        code: "SUPABASE_NOT_CONFIGURED",
+        reasonCode: sb.reasonCode,
+        keyMode: sb.env.keyType,
+        error: sb.error,
+        hint: sb.hint,
+        retryable: true,
+        missingEnv: sb.env.missingVars,
+      });
+    }
 
     try {
-      const config = await getTransferConfig(supabase);
+      const config = await getTransferConfig(sb.client, sb.env);
       return res.json({
         success: true,
         mode: "direct_transfer_review",
@@ -490,10 +518,25 @@ export function createApiApp(): express.Express {
         config,
       });
     } catch (error: any) {
-      console.error("[GET /api/transfer-config] error:", error);
       const status = Number(error?.statusCode) >= 400 ? Number(error.statusCode) : 500;
+      const reasonCode = typeof error?.reasonCode === "string" ? error.reasonCode : "SUPABASE_QUERY_FAILED";
+      const hint = typeof error?.hint === "string" ? error.hint : undefined;
+      const supabaseHttpStatus =
+        typeof error?.supabaseHttpStatus === "number" ? error.supabaseHttpStatus : null;
+      console.error("[GET /api/transfer-config] Failed to load app_settings:", {
+        status,
+        reasonCode,
+        supabaseHttpStatus,
+        message: error?.message || "unknown error",
+        diagnostics: getSafeSupabaseDiagnostics(sb.env),
+      });
       return res.status(status).json({
         success: false,
+        reasonCode,
+        httpStatus: supabaseHttpStatus,
+        keyMode: sb.env.keyType,
+        hint,
+        retryable: true,
         error: error?.message || "تعذر تحميل بيانات التحويل البنكي حالياً.",
       });
     }
@@ -773,8 +816,10 @@ export function createApiApp(): express.Express {
 
   // Admin: update editable client bank/wallet transfer destination settings
   app.put("/api/admin/transfer-config", requireAdmin, async (req: AdminAuthRequest, res) => {
-    const supabase = requireSupabase(res);
-    if (!supabase) return;
+    const sb = getServerSupabaseClient();
+    if (!sb.ok) {
+      return requireSupabase(res);
+    }
 
     try {
       const { bankName, accountHolder, iban, accountNumber, stcPay, instructions } = req.body || {};
@@ -795,14 +840,18 @@ export function createApiApp(): express.Express {
         });
       }
 
-      const saved = await saveTransferConfig(supabase, {
-        bankName,
-        accountHolder,
-        iban: typeof iban === "string" ? iban : "",
-        accountNumber: typeof accountNumber === "string" ? accountNumber : "",
-        stcPay: typeof stcPay === "string" ? stcPay : "",
-        instructions: typeof instructions === "string" ? instructions : "",
-      });
+      const saved = await saveTransferConfig(
+        sb.client,
+        {
+          bankName,
+          accountHolder,
+          iban: typeof iban === "string" ? iban : "",
+          accountNumber: typeof accountNumber === "string" ? accountNumber : "",
+          stcPay: typeof stcPay === "string" ? stcPay : "",
+          instructions: typeof instructions === "string" ? instructions : "",
+        },
+        sb.env
+      );
 
       return res.json({
         success: true,
@@ -810,10 +859,16 @@ export function createApiApp(): express.Express {
         message: "تم حفظ بيانات التحويل المباشر بنجاح.",
       });
     } catch (error: any) {
-      console.error("[PUT /api/admin/transfer-config] error:", error);
+      console.error("[PUT /api/admin/transfer-config] error:", {
+        reasonCode: error?.reasonCode || "UNKNOWN",
+        supabaseHttpStatus: error?.supabaseHttpStatus ?? null,
+        message: error?.message || "unknown error",
+      });
       const status = Number(error?.statusCode) >= 400 ? Number(error.statusCode) : 500;
       return res.status(status).json({
         success: false,
+        reasonCode: typeof error?.reasonCode === "string" ? error.reasonCode : undefined,
+        hint: typeof error?.hint === "string" ? error.hint : undefined,
         error: error?.message || "تعذر حفظ بيانات التحويل المباشر.",
       });
     }

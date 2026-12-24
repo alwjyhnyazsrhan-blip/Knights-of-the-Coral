@@ -357,6 +357,12 @@ export default function PirateShop({
   const [transferConfig, setTransferConfig] = useState<ManualTransferConfigDTO | null>(null);
   const [transferConfigLoading, setTransferConfigLoading] = useState(true);
   const [transferConfigError, setTransferConfigError] = useState<string | null>(null);
+  const [transferConfigErrorMeta, setTransferConfigErrorMeta] = useState<{
+    reasonCode?: string;
+    hint?: string;
+    httpStatus?: number | null;
+    keyMode?: string;
+  } | null>(null);
   const [referenceNumber, setReferenceNumber] = useState('');
   const [senderName, setSenderName] = useState('');
   const [proofNote, setProofNote] = useState('');
@@ -388,12 +394,14 @@ export default function PirateShop({
     try {
       setTransferConfigLoading(true);
       setTransferConfigError(null);
+      setTransferConfigErrorMeta(null);
       const resp = await fetch('/api/transfer-config');
       const parsed = await readJsonSafe(resp);
       if (!parsed.ok) {
         setTransferConfigError(
           parsed.nonJsonError || `تعذر قراءة بيانات التحويل البنكي (HTTP ${resp.status}).`
         );
+        setTransferConfigErrorMeta({ httpStatus: resp.status });
         return null;
       }
       const data = parsed.data;
@@ -402,11 +410,18 @@ export default function PirateShop({
         return data.config as ManualTransferConfigDTO;
       }
       setTransferConfigError(data?.error || `تعذر تحميل بيانات التحويل البنكي (HTTP ${resp.status}).`);
+      setTransferConfigErrorMeta({
+        reasonCode: typeof data?.reasonCode === 'string' ? data.reasonCode : undefined,
+        hint: typeof data?.hint === 'string' ? data.hint : undefined,
+        httpStatus: typeof data?.httpStatus === 'number' ? data.httpStatus : resp.status,
+        keyMode: typeof data?.keyMode === 'string' ? data.keyMode : undefined,
+      });
       return null;
     } catch (err: any) {
       setTransferConfigError(
         err?.message ? `تعذر الاتصال بالخادم: ${err.message}` : 'تعذر الاتصال بالخادم لتحميل بيانات التحويل.'
       );
+      setTransferConfigErrorMeta({ reasonCode: 'NETWORK_ERROR' });
       return null;
     } finally {
       setTransferConfigLoading(false);
@@ -4088,33 +4103,79 @@ export default function PirateShop({
                         background: 'rgba(127, 29, 29, 0.55)',
                         border: '2px solid #f87171',
                         borderRadius: '16px',
-                        padding: '16px 18px',
+                        padding: '18px 20px',
                         color: '#fecaca',
                         fontSize: '21px',
                         fontWeight: '800',
                         display: 'flex',
                         flexDirection: 'column',
-                        gap: '14px',
+                        gap: '12px',
+                        lineHeight: 1.6,
                       }}
                     >
-                      <span>⚠️ {transferConfigError}</span>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
+                        <span style={{ color: '#fef08a', fontWeight: '900', fontSize: '22px' }}>
+                          {transferConfigErrorMeta?.reasonCode === 'SERVICE_ROLE_KEY_MISSING'
+                            ? '🔑 مفتاح SUPABASE_SERVICE_ROLE_KEY غير مضبوط'
+                            : transferConfigErrorMeta?.reasonCode === 'INVALID_API_KEY'
+                              ? '🚫 مفتاح الاتصال مرفوض من Supabase'
+                              : transferConfigErrorMeta?.reasonCode === 'PERMISSION_DENIED'
+                                ? '🔒 صلاحيات جدول app_settings تمنع الوصول'
+                                : transferConfigErrorMeta?.reasonCode === 'SUPABASE_URL_MISSING' || transferConfigErrorMeta?.reasonCode === 'INVALID_SUPABASE_URL'
+                                  ? '🌐 عنوان SUPABASE_URL غير مضبوط'
+                                  : '⚠️ تعذر تحميل بيانات التحويل'}
+                        </span>
+                        {transferConfigErrorMeta?.httpStatus ? (
+                          <span
+                            style={{
+                              background: 'rgba(0,0,0,0.35)',
+                              border: '1px solid rgba(255,255,255,0.28)',
+                              borderRadius: '8px',
+                              padding: '3px 10px',
+                              fontSize: '16px',
+                              color: '#fde68a',
+                              direction: 'ltr',
+                            }}
+                          >
+                            HTTP {transferConfigErrorMeta.httpStatus}
+                          </span>
+                        ) : null}
+                      </div>
+                      <span>{transferConfigError}</span>
+                      {transferConfigErrorMeta?.hint && (
+                        <div
+                          style={{
+                            background: 'rgba(15, 23, 42, 0.6)',
+                            border: '1px solid rgba(248, 113, 113, 0.45)',
+                            borderRadius: '12px',
+                            padding: '10px 14px',
+                            fontSize: '18px',
+                            color: '#fde68a',
+                            fontWeight: '700',
+                          }}
+                        >
+                          💡 {transferConfigErrorMeta.hint}
+                        </div>
+                      )}
                       <button
                         type="button"
+                        disabled={transferConfigLoading}
                         onClick={() => void loadTransferConfig()}
                         style={{
                           alignSelf: 'flex-start',
-                          background: 'rgba(255,255,255,0.16)',
+                          background: transferConfigLoading ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.18)',
                           border: '2px solid rgba(255,255,255,0.45)',
                           borderRadius: '12px',
                           color: '#fff',
                           padding: '11px 22px',
                           fontSize: '20px',
                           fontWeight: '900',
-                          cursor: 'pointer',
+                          cursor: transferConfigLoading ? 'wait' : 'pointer',
+                          opacity: transferConfigLoading ? 0.7 : 1,
                           fontFamily: 'Cairo, sans-serif',
                         }}
                       >
-                        🔄 إعادة المحاولة
+                        {transferConfigLoading ? '⏳ جاري إعادة المحاولة...' : '🔄 إعادة المحاولة'}
                       </button>
                     </div>
                   ) : (
