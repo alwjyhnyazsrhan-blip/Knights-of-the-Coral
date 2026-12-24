@@ -17,20 +17,21 @@ const isAlreadyTransparentCutout = (src: string): boolean => {
  * pocket cleanup, while preserving white sea-foam and facial details.
  * Fast-paths pre-cut transparent WebP/SVG assets with zero main-thread canvas work.
  */
-export function removeWhiteBackground(src: string): Promise<string> {
-  if (resolvedSpriteCache.has(src)) {
-    return Promise.resolve(resolvedSpriteCache.get(src)!);
+export function removeWhiteBackground(src: string, cleanFullPockets = false): Promise<string> {
+  const cacheKey = cleanFullPockets ? `${src}::full` : src;
+  if (resolvedSpriteCache.has(cacheKey)) {
+    return Promise.resolve(resolvedSpriteCache.get(cacheKey)!);
   }
   if (isAlreadyTransparentCutout(src)) {
-    resolvedSpriteCache.set(src, src);
+    resolvedSpriteCache.set(cacheKey, src);
     return Promise.resolve(src);
   }
-  const existing = spriteCache.get(src);
+  const existing = spriteCache.get(cacheKey);
   if (existing) return existing;
 
   const promise = new Promise<string>((resolve) => {
     const finish = (out: string) => {
-      resolvedSpriteCache.set(src, out);
+      resolvedSpriteCache.set(cacheKey, out);
       resolve(out);
     };
     const runProcessing = () => {
@@ -154,8 +155,8 @@ export function removeWhiteBackground(src: string): Promise<string> {
           }
         }
 
-        // 2. Clean enclosed white gaps between arms, fins, and tentacle curls (above lower sea foam)
-        const foamCutoffY = Math.floor(h * 0.76);
+        // 2. Clean enclosed white gaps between arms, fins, spokes, and arches
+        const foamCutoffY = cleanFullPockets ? h - 1 : Math.floor(h * 0.76);
         const headMinX = Math.floor(w * 0.46);
         const headMaxX = Math.floor(w * 0.66);
         const headMinY = Math.floor(h * 0.14);
@@ -197,8 +198,8 @@ export function removeWhiteBackground(src: string): Promise<string> {
               }
             }
 
-            // Preserve tiny highlights on face/teeth/eyes; strip larger background loops
-            if (!insideHeadRegion || pocket.length >= 90) {
+            // Preserve tiny specular highlights on face/teeth/eyes/pearls; strip larger background loops
+            if (cleanFullPockets ? pocket.length >= 120 : !insideHeadRegion || pocket.length >= 90) {
               for (let i = 0; i < pocket.length; i++) {
                 bgMask[pocket[i]] = 1;
               }
@@ -253,40 +254,41 @@ export function removeWhiteBackground(src: string): Promise<string> {
     }
   });
 
-  spriteCache.set(src, promise);
+  spriteCache.set(cacheKey, promise);
   return promise;
 }
 
-export function useCutoutSpriteUrl(src: string): string {
+export function useCutoutSpriteUrl(src: string, cleanFullPockets = false): string {
+  const cacheKey = cleanFullPockets ? `${src}::full` : src;
   const [cutoutUrl, setCutoutUrl] = useState<string>(() => {
-    const cached = resolvedSpriteCache.get(src);
+    const cached = resolvedSpriteCache.get(cacheKey);
     if (cached) return cached;
     if (isAlreadyTransparentCutout(src)) {
-      resolvedSpriteCache.set(src, src);
+      resolvedSpriteCache.set(cacheKey, src);
       return src;
     }
     return src;
   });
 
   useEffect(() => {
-    const cached = resolvedSpriteCache.get(src);
+    const cached = resolvedSpriteCache.get(cacheKey);
     if (cached) {
       if (cutoutUrl !== cached) setCutoutUrl(cached);
       return;
     }
     if (isAlreadyTransparentCutout(src)) {
-      resolvedSpriteCache.set(src, src);
+      resolvedSpriteCache.set(cacheKey, src);
       if (cutoutUrl !== src) setCutoutUrl(src);
       return;
     }
     let active = true;
-    removeWhiteBackground(src).then((result) => {
+    removeWhiteBackground(src, cleanFullPockets).then((result) => {
       if (active) setCutoutUrl(result);
     });
     return () => {
       active = false;
     };
-  }, [src, cutoutUrl]);
+  }, [src, cleanFullPockets, cacheKey, cutoutUrl]);
 
   return cutoutUrl;
 }

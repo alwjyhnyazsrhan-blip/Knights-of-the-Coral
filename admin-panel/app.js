@@ -551,8 +551,8 @@
 
     document.title =
       c.pending > 0
-        ? `(${c.pending}) طلبات معلقة — إدارة فرسان المرجان`
-        : "إدارة طلبات التحويل — فرسان المرجان";
+        ? `(${c.pending}) طلبات معلقة — إدارة أسطول الظلام`
+        : "إدارة طلبات التحويل — أسطول الظلام";
   }
 
   function createMetaCell(labelText, valueNodeOrText) {
@@ -1897,7 +1897,7 @@
       playAlertChime();
       if (state.browserNotifyEnabled && getNotificationPermission() === "granted") {
         triggerBrowserNotification(
-          "اختبار تنبيه — فرسان المرجان",
+          "اختبار تنبيه — أسطول الظلام",
           "هذا إشعار تجريبي للتأكد من عمل التنبيهات الفورية عند وصول طلب جديد."
         );
       }

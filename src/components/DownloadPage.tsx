@@ -16,16 +16,16 @@ const FAQ_ITEMS = [
     a: 'هذا التحذير طبيعي عند تثبيت ملف APK من خارج متجر Google Play. بعد اكتمال التحميل افتح الملف ← اضغط «الإعدادات» ← فعّل «السماح من هذا المصدر» ← ثم اضغط «تثبيت».',
   },
   {
-    q: 'هل لعبة فرسان المرجان مجانية وتعمل أونلاين؟',
+    q: 'هل لعبة أسطول الظلام مجانية وتعمل أونلاين؟',
     a: 'نعم، اللعبة مجانية بالكامل للتحميل واللعب، وتعمل أونلاين في الوقت الفعلي مع لاعبين حقيقيين لحفظ تقدمك وسفنك وقبيلتك بأمان على السحابة من أي جهاز.',
   },
   {
     q: 'كيف أثبّت اللعبة على آيفون أو آيباد بدون App Store؟',
-    a: 'افتح هذه الصفحة عبر متصفح Safari ثم اضغط على زر المشاركة في الشريط السفلي واختر «إضافة إلى الشاشة الرئيسية»، لتظهر أيقونة «فرسان المرجان» كتطبيق مستقل بملء الشاشة.',
+    a: 'افتح هذه الصفحة عبر متصفح Safari ثم اضغط على زر المشاركة في الشريط السفلي واختر «إضافة إلى الشاشة الرئيسية»، لتظهر أيقونة «أسطول الظلام» كتطبيق مستقل بملء الشاشة.',
   },
   {
     q: 'أين أفتح اللعبة بعد التثبيت؟',
-    a: 'بعد تثبيت أي حزمة (أندرويد أو Windows أو آيفون)، أغلق المتصفح وافتح أيقونة «فرسان المرجان» مباشرة من الشاشة الرئيسية أو سطح المكتب لتعمل اللعبة فوراً بملء الشاشة.',
+    a: 'بعد تثبيت أي حزمة (أندرويد أو Windows أو آيفون)، أغلق المتصفح وافتح أيقونة «أسطول الظلام» مباشرة من الشاشة الرئيسية أو سطح المكتب لتعمل اللعبة فوراً بملء الشاشة.',
   },
 ];
 
@@ -276,7 +276,7 @@ export const DownloadPage: React.FC = () => {
           <div className="relative mx-auto w-full max-w-[1024px] overflow-hidden">
             <img
               src={heroSceneImg}
-              alt="فرسان المرجان — معركة القراصنة في البحار العاصفة"
+              alt="أسطول الظلام — معركة القراصنة في البحار العاصفة"
               referrerPolicy="no-referrer"
               className="block w-full object-cover object-top"
               style={{ height: 'clamp(190px, 28vh, 420px)' }}
@@ -346,7 +346,7 @@ export const DownloadPage: React.FC = () => {
                         'drop-shadow(0 3px 0 rgba(40,16,2,0.95)) drop-shadow(0 6px 14px rgba(0,0,0,0.85))',
                     }}
                   >
-                    فرسان المرجان
+                    أسطول الظلام
                   </h1>
                 </div>
               </div>
@@ -400,7 +400,7 @@ export const DownloadPage: React.FC = () => {
         <main className="relative z-10 mx-auto flex min-h-0 w-full max-w-[960px] flex-1 flex-col items-center justify-center px-6">
           {/* 3 Ornate Gold Platform Cards */}
           <section
-            aria-label="حزم تحميل لعبة فرسان المرجان"
+            aria-label="حزم تحميل لعبة أسطول الظلام"
             className="grid w-full grid-cols-3 items-stretch gap-5"
           >
             {/* Card 1 (Right in RTL): Android APK */}
@@ -845,7 +845,7 @@ export const DownloadPage: React.FC = () => {
           <div className="relative mx-auto w-full max-w-[1024px]">
             <img
               src={footerTreasureImg}
-              alt="صندوق كنز ذهبي — انضم الآن إلى فرسان المرجان"
+              alt="صندوق كنز ذهبي — انضم الآن إلى أسطول الظلام"
               referrerPolicy="no-referrer"
               className="block w-full object-cover object-center"
               style={{ height: 'clamp(150px, 21vh, 380px)' }}
@@ -901,7 +901,7 @@ export const DownloadPage: React.FC = () => {
                     'drop-shadow(0 3px 0 rgba(28,12,2,0.95)) drop-shadow(0 6px 12px rgba(0,0,0,0.9))',
                 }}
               >
-                فرسان المرجان
+                أسطول الظلام
               </div>
               <div
                 className="mt-1 whitespace-nowrap font-black text-[#fef08a]"
@@ -921,7 +921,7 @@ export const DownloadPage: React.FC = () => {
                 textShadow: '0 2px 6px rgba(0,0,0,0.95)',
               }}
             >
-              جميع الحقوق محفوظة © فرسان المرجان
+              جميع الحقوق محفوظة © أسطول الظلام
             </div>
           </div>
         </footer>

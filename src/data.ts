@@ -1282,7 +1282,7 @@ export const CREW_SHOP_ITEMS: CrewMemberSpec[] = [
   },
   {
     id: 'fixer_epic',
-    title: 'مصلح يصلح جميع سفن فرسان المرجان',
+    title: 'مصلح يصلح جميع سفن أسطول الظلام',
     desc: 'يصلح ويرفع كامل طاقة وهيكل جميع سفن الأسطول دفعة واحدة 100% بنقرة واحدة',
     price: 300,
     costType: 'gems',

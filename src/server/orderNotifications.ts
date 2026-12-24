@@ -14,7 +14,7 @@ function formatOrderAlertText(order: ManualTransferOrder): string {
     : `${order.givesGems.toLocaleString("en-US")} جوهرة`;
 
   const lines = [
-    "🔔 طلب تحويل بنكي جديد — فرسان المرجان",
+    "🔔 طلب تحويل بنكي جديد — أسطول الظلام",
     "",
     `• رقم الطلب: ${order.id}`,
     `• اللاعب: ${order.playerName || "غير محدد"}${order.playerEmail ? ` (${order.playerEmail})` : ""}`,

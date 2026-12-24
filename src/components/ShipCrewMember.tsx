@@ -153,7 +153,7 @@ export const CREW_VISUAL_MAP: Record<string, CrewVisualInfo> = {
   },
   fixer_epic: {
     id: 'fixer_epic',
-    name: 'مصلح يصلح جميع سفن فرسان المرجان',
+    name: 'مصلح يصلح جميع سفن أسطول الظلام',
     image: FIXER_LEGENDARY_ICON,
     badgeIcon: '👑',
     badgeBg: 'radial-gradient(circle, #ca8a04 0%, #78350f 100%)',
@@ -185,7 +185,7 @@ export const CREW_VISUAL_MAP: Record<string, CrewVisualInfo> = {
   },
   repairer_legendary: {
     id: 'fixer_epic',
-    name: 'مصلح يصلح جميع سفن فرسان المرجان',
+    name: 'مصلح يصلح جميع سفن أسطول الظلام',
     image: FIXER_LEGENDARY_ICON,
     badgeIcon: '👑',
     badgeBg: 'radial-gradient(circle, #ca8a04 0%, #78350f 100%)',

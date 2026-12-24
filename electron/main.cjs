@@ -86,7 +86,7 @@ function createWindow() {
     height: 800,
     minWidth: 960,
     minHeight: 600,
-    title: 'فرسان المرجان',
+    title: 'أسطول الظلام',
     backgroundColor: '#0b1329',
     icon: fs.existsSync(iconPath) ? iconPath : undefined,
     autoHideMenuBar: true,

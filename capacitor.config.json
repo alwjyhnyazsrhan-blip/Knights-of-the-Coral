@@ -1,6 +1,6 @@
 {
   "appId": "com.kingsofthedeep.app",
-  "appName": "فرسان المرجان",
+  "appName": "أسطول الظلام",
   "webDir": "capacitor-web",
   "server": {
     "url": "https://kingsofthedeep.vercel.app",

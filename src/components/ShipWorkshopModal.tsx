@@ -84,7 +84,7 @@ export const ShipWorkshopModal: React.FC<ShipWorkshopModalProps> = ({
         <div className="relative w-full aspect-[1206/245] max-h-[175px] overflow-hidden select-none bg-[#020b16]">
           <img 
             src="/assets/ship_workshop_header.webp" 
-            alt="ورشة فرسان المرجان" 
+            alt="ورشة أسطول الظلام" 
             width={1206}
             height={245}
             loading="eager"
@@ -245,7 +245,7 @@ export const ShipWorkshopModal: React.FC<ShipWorkshopModalProps> = ({
           {/* Section Title */}
           <div className="flex items-center justify-start gap-2 pt-0.5 text-slate-100 font-black text-[18px] sm:text-[20px]">
             <span className="text-[22px]">📦</span>
-            <span className="text-amber-300">متوفر في ورشة فرسان المرجان:</span>
+            <span className="text-amber-300">متوفر في ورشة أسطول الظلام:</span>
           </div>
 
           {/* ===================== 2x2 GRID OF TECHNICIANS ===================== */}
@@ -417,7 +417,7 @@ export const ShipWorkshopModal: React.FC<ShipWorkshopModalProps> = ({
               </div>
             </div>
 
-            {/* CARD 4: مصلح يصلح جميع سفن فرسان المرجان (Bottom Left in RTL) */}
+            {/* CARD 4: مصلح يصلح جميع سفن أسطول الظلام (Bottom Left in RTL) */}
             <div 
               className="rounded-2xl p-4 flex items-center justify-between gap-3 min-h-[148px]"
               style={{
@@ -430,7 +430,7 @@ export const ShipWorkshopModal: React.FC<ShipWorkshopModalProps> = ({
               <div className="flex-1 flex flex-col justify-between items-start h-full py-0.5">
                 <div>
                   <h5 className="text-amber-400 font-black text-[15.5px] sm:text-[18px] leading-snug">
-                    مصلح يصلح جميع سفن فرسان المرجان
+                    مصلح يصلح جميع سفن أسطول الظلام
                   </h5>
                   <div className="text-cyan-300 font-bold text-[13.5px] sm:text-[15.5px] mt-1">
                     (100% كامل الأسطول)
@@ -456,7 +456,7 @@ export const ShipWorkshopModal: React.FC<ShipWorkshopModalProps> = ({
                 <div className="w-[88px] h-[88px] sm:w-[106px] sm:h-[106px] flex items-center justify-center overflow-visible">
                   <img 
                     src={FIXER_LEGENDARY_ICON} 
-                    alt="مصلح يصلح جميع سفن فرسان المرجان"
+                    alt="مصلح يصلح جميع سفن أسطول الظلام"
                     width={97}
                     height={97}
                     loading="eager"

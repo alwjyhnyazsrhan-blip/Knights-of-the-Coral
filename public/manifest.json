@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "فرسان المرجان",
-  "short_name": "فرسان المرجان",
-  "description": "لعبة فرسان المرجان - مغامرات القراصنة، صيد الأسماك النادرة، ترقية الأساطيل والغواصات، والحروب البحرية الاستراتيجية.",
+  "name": "أسطول الظلام",
+  "short_name": "أسطول الظلام",
+  "description": "لعبة أسطول الظلام - مغامرات القراصنة، صيد الأسماك النادرة، ترقية الأساطيل والغواصات، والحروب البحرية الاستراتيجية.",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "/",
@@ -14,8 +14,8 @@
   },
   "handle_links": "preferred",
   "orientation": "any",
-  "background_color": "#0b1329",
-  "theme_color": "#0b1329",
+  "background_color": "#041517",
+  "theme_color": "#041517",
   "categories": ["games", "entertainment"],
   "prefer_related_applications": false,
   "icons": [

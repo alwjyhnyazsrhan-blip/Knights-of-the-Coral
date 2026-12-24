@@ -236,7 +236,7 @@ export const SubmarineUpgradeModal: React.FC<SubmarineUpgradeModalProps> = ({
             <span className="text-3xl">🤿</span>
             <div>
               <h2 className="text-xl sm:text-2xl font-black text-amber-300">
-                نظام ترقيات الغواصة – فرسان المرجان
+                نظام ترقيات الغواصة – أسطول الظلام
               </h2>
               <p className="text-xs sm:text-sm text-slate-300 font-bold mt-0.5">
                 رصيدك الحالي: <span className="text-amber-300 tabular-nums">{gold.toLocaleString('en-US')}</span> 🪙

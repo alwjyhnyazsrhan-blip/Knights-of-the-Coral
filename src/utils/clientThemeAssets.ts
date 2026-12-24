@@ -43,7 +43,7 @@ import bgWarehouseVaultCoralImg from '../assets/images/bg_warehouse_vault_coral_
 import bgLeaderboardHallCoralImg from '../assets/images/bg_leaderboard_hall_coral_1798126861001.jpg';
 import bgChatTavernCoralImg from '../assets/images/bg_chat_tavern_coral_1798126859447.jpg';
 
-export const CLIENT_BRAND_NAME = 'فرسان المرجان';
+export const CLIENT_BRAND_NAME = 'أسطول الظلام';
 export const CLIENT_BRAND_TAGLINE = 'قلعة البحر الإمبراطورية';
 
 export const CLIENT_NEW_HARBOR_BG = newHarborBayImg;
@@ -487,8 +487,9 @@ export const toClientFishImageUrl = (rawUrl?: string): string | undefined => {
 // Display-only species rename map so every ship catches brand-new Coral Citadel fish species
 // while preserving original inventory/database keys for 100% compatibility.
 export const CLIENT_FISH_SPECIES_MAP: Record<string, string> = {
-  'سردين ملوك الأعماق': 'سردين فرسان المرجان',
+  'سردين ملوك الأعماق': 'سردين الفجر',
   'سردين فرسان المرجان': 'سردين الفجر',
+  'سردين أسطول الظلام': 'سردين الفجر',
   'سردين': 'سردين الفجر',
   'هامور': 'مرجان الظل',
   'شعري': 'زمردة الشعب',

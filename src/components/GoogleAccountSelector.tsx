@@ -116,7 +116,7 @@ export default function GoogleAccountSelector({ onSelectAccount }: GoogleAccount
       >
         {/* Game Logo Title */}
         <h1 style={{ fontSize: '32px', fontWeight: 'bold', color: '#facc15', margin: '0 0 5px 0', textShadow: '0 2px 4px rgba(0,0,0,0.5)' }}>
-          🌊 فرسان المرجان 🌊
+          🌊 أسطول الظلام 🌊
         </h1>
         <p style={{ fontSize: '14px', color: '#94a3b8', margin: '0 0 30px 0' }}>
           لعبة البحار والمغامرات الأسطورية

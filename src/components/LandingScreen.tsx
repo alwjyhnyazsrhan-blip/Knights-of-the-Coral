@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Shield, Anchor, Trophy, LogIn, Compass, Swords, Ship } from 'lucide-react';
+import { Shield, Anchor, Trophy, LogIn, Swords, Ship } from 'lucide-react';
 import {
   CLIENT_NEW_HARBOR_BG,
   CLIENT_BRAND_NAME,
@@ -95,14 +95,21 @@ export default function LandingScreen({ onStartFree, onLogin }: LandingScreenPro
       <header className="relative z-20 w-full max-w-6xl mx-auto px-5 sm:px-8 pt-6 pb-4 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div
-            className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
+            className="w-11 h-11 rounded-xl overflow-hidden flex items-center justify-center shrink-0"
             style={{
               background: 'linear-gradient(145deg, #0d3d43 0%, #051c20 100%)',
               border: '2px solid rgba(240,124,74,0.82)',
               boxShadow: '0 6px 18px rgba(0,0,0,0.6)',
             }}
           >
-            <Compass className="w-6 h-6 text-[#5eead4]" />
+            <img
+              src="/icon-192.png?v=3"
+              alt={CLIENT_BRAND_NAME}
+              width={44}
+              height={44}
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover"
+            />
           </div>
           <div className="leading-tight">
             <div

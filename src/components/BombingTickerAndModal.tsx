@@ -439,7 +439,7 @@ export const BombingTickerAndModal: React.FC<BombingTickerAndModalProps> = ({
           dir="rtl"
           style={{
             position: 'fixed',
-            top: '170px',
+            top: '206px',
             left: isHidden ? 0 : '50%',
             transform: isHidden ? 'none' : 'translateX(-50%)',
             zIndex: 28,
@@ -859,7 +859,7 @@ export const BombingTickerAndModal: React.FC<BombingTickerAndModalProps> = ({
               <div style={{ position: 'relative', zIndex: 2 }}>
                 <PirateCannonsHeaderArt />
 
-                {/* Ornate Gold-Framed Title Plaque ("آخر تفجيرات" + "فرسان المرجان") */}
+                {/* Ornate Gold-Framed Title Plaque ("آخر تفجيرات" + "أسطول الظلام") */}
                 <div
                   style={{
                     margin: '-18px auto 0',
@@ -921,7 +921,7 @@ export const BombingTickerAndModal: React.FC<BombingTickerAndModalProps> = ({
                         textShadow: '0 2px 4px rgba(0,0,0,0.95)',
                       }}
                     >
-                      فرسان المرجان
+                      أسطول الظلام
                     </span>
                   </div>
                 </div>
@@ -1320,7 +1320,7 @@ export const BombingTickerAndModal: React.FC<BombingTickerAndModalProps> = ({
                   textAlign: 'center',
                 }}
               >
-                فرسان المرجان .. دائماً في الصدارة
+                أسطول الظلام .. دائماً في الصدارة
               </span>
 
               {/* Left Side (RTL last): Gold-Rimmed Yellow Chat Bubble Button */}

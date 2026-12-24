@@ -1751,7 +1751,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                 color: '#7dd3fc',
               }}
             >
-              <span>رموز وتعبيرات فرسان المرجان:</span>
+              <span>رموز وتعبيرات أسطول الظلام:</span>
               <button
                 onClick={() => setShowEmojiPicker(false)}
                 style={{
@@ -2111,7 +2111,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
             </div>
 
             <p style={{ fontSize: '20px', color: '#e2e8f0', lineHeight: '1.6', margin: '0 0 16px 0', fontWeight: '600' }}>
-              أطلق نداءً مدوياً لجميع القراصنة والبحارة في فرسان المرجان بلون ذهبي مميز!
+              أطلق نداءً مدوياً لجميع القراصنة والبحارة في أسطول الظلام بلون ذهبي مميز!
             </p>
 
             <form onSubmit={handleBroadcastMegaphone}>

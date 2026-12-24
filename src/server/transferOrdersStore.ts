@@ -308,7 +308,7 @@ export function normalizeTransferReference(raw: string): string {
 export function getDefaultTransferConfigFromEnv(): ManualTransferConfig {
   return {
     bankName: (process.env.TRANSFER_BANK_NAME || "مصرف الراجحي (يرجى ضبط اسم البنك من الإعدادات)").trim(),
-    accountHolder: (process.env.TRANSFER_ACCOUNT_HOLDER || "فرسان المرجان (يرجى ضبط اسم المستفيد)").trim(),
+    accountHolder: (process.env.TRANSFER_ACCOUNT_HOLDER || "أسطول الظلام (يرجى ضبط اسم المستفيد)").trim(),
     iban: (process.env.TRANSFER_IBAN || "SA00 0000 0000 0000 0000 0000").trim(),
     accountNumber: (process.env.TRANSFER_ACCOUNT_NUMBER || "").trim(),
     stcPay: (process.env.TRANSFER_STC_PAY || "").trim(),

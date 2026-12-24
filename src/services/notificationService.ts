@@ -418,7 +418,7 @@ export async function showSystemNotification(alert: GameAlertPayload): Promise<v
       ? 'وحش القبيلة هاجم سفينتك'
       : 'قام أحدهم بمهاجمة سفينتك';
   const cleanName = (alert.attackerName || '').replace(/^@+/, '').trim();
-  const body = cleanName ? `من ${cleanName}` : 'من فرسان المرجان';
+  const body = cleanName ? `من ${cleanName}` : 'من أسطول الظلام';
   const icon = '/icon-192.png';
   const badge = '/icon-192.png';
 

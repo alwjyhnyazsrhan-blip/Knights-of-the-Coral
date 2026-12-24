@@ -1,4 +1,4 @@
-// Service Worker for Coral Knights (فرسان المرجان)
+// Service Worker for Dark Fleet (أسطول الظلام)
 // Pure Web Push (VAPID) notification handler — zero browser cache or offline asset storage
 /* eslint-disable no-undef */
 
@@ -51,7 +51,7 @@ self.addEventListener('push', (event) => {
     const textBody = event.data.text();
     payload = {
       title: 'قام أحدهم بمهاجمة سفينتك',
-      body: textBody || 'من فرسان المرجان',
+      body: textBody || 'من أسطول الظلام',
     };
   }
 
@@ -60,7 +60,7 @@ self.addEventListener('push', (event) => {
     'قام أحدهم بمهاجمة سفينتك';
   const body =
     (typeof payload.body === 'string' && payload.body.trim()) ||
-    'من فرسان المرجان';
+    'من أسطول الظلام';
   const icon =
     typeof payload.icon === 'string' && (payload.icon.startsWith('/') || payload.icon.startsWith('https://'))
       ? payload.icon

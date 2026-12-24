@@ -110,16 +110,15 @@ export const TopBarHud: React.FC<TopBarHudProps> = ({
         style={{
           position: 'relative',
           width: '100%',
-          height: '156px',
-          padding: '10px 14px 12px',
+          height: '192px',
+          padding: '10px 14px 14px',
           background:
-            'linear-gradient(180deg, rgba(4, 21, 23, 0.97) 0%, rgba(8, 36, 40, 0.92) 84%, rgba(8, 36, 40, 0.78) 100%)',
-          borderBottom: '2px solid rgba(240, 124, 74, 0.72)',
-          boxShadow: '0 8px 28px rgba(2, 10, 12, 0.76)',
-          display: 'grid',
-          gridTemplateColumns: 'minmax(0, 1.12fr) auto minmax(0, 0.98fr)',
-          alignItems: 'center',
-          gap: '10px',
+            'linear-gradient(180deg, rgba(4, 21, 23, 0.97) 0%, rgba(8, 36, 40, 0.93) 84%, rgba(8, 36, 40, 0.8) 100%)',
+          borderBottom: '2px solid rgba(240, 124, 74, 0.78)',
+          boxShadow: '0 8px 28px rgba(2, 10, 12, 0.78)',
+          display: 'flex',
+          alignItems: 'stretch',
+          gap: '12px',
           pointerEvents: 'auto',
           boxSizing: 'border-box',
         }}
@@ -138,15 +137,13 @@ export const TopBarHud: React.FC<TopBarHudProps> = ({
           }}
         />
 
-        {/* Zone 1: Profile Octagon Frame + Gold Balance + Brand Mark */}
+        {/* Right Column: Profile Octagon Frame */}
         <div
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: '10px',
-            minWidth: 0,
-            height: '100%',
-            overflow: 'hidden',
+            justifyContent: 'center',
+            flexShrink: 0,
           }}
         >
           <button
@@ -156,8 +153,8 @@ export const TopBarHud: React.FC<TopBarHudProps> = ({
             aria-label={isEn ? 'Change captain avatar' : 'تغيير صورة القبطان'}
             className="transition-transform duration-150 hover:scale-105 active:scale-95"
             style={{
-              width: '102px',
-              height: '108px',
+              width: '112px',
+              height: '118px',
               padding: 0,
               border: 'none',
               background: 'transparent',
@@ -172,24 +169,34 @@ export const TopBarHud: React.FC<TopBarHudProps> = ({
               showDefault={showDefaultHex}
             />
           </button>
+        </div>
 
+        {/* Main Column: Top Row (Brand + 3 Ship Slots) & Bottom Row (Full-Width Gold, Gems, Fish) */}
+        <div
+          style={{
+            flex: '1 1 0%',
+            minWidth: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            gap: '8px',
+          }}
+        >
+          {/* Upper Row: Brand Name + 3 Active Fleet Quick Slots */}
           <div
             style={{
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'flex-end',
+              display: 'grid',
+              gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr)',
+              alignItems: 'center',
               gap: '10px',
               minWidth: 0,
-              flex: '1 1 auto',
-              maxWidth: '250px',
-              height: '100%',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, paddingTop: '10px' }}>
               <span
                 style={{
                   fontFamily: "'Readex Pro', 'Tajawal', sans-serif",
-                  fontSize: '20px',
+                  fontSize: '21px',
                   fontWeight: 900,
                   color: '#ffe0cc',
                   textShadow: '0 2px 6px rgba(0,0,0,0.8)',
@@ -199,7 +206,7 @@ export const TopBarHud: React.FC<TopBarHudProps> = ({
                   letterSpacing: '0.01em',
                 }}
               >
-                {isEn ? 'Coral Knights' : CLIENT_BRAND_NAME}
+                {isEn ? 'Dark Fleet' : CLIENT_BRAND_NAME}
               </span>
               {portDestroyed && (
                 <span style={{ fontSize: '14px', color: '#fca5a5', fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0 }}>
@@ -208,6 +215,136 @@ export const TopBarHud: React.FC<TopBarHudProps> = ({
               )}
             </div>
 
+            {/* Zone 2: 3 Active Fleet Quick Slots */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '6px',
+                flexShrink: 0,
+                marginTop: '12px',
+              }}
+            >
+              {[0, 1, 2].map((idx) => {
+                const ship = ships[idx];
+                const isOwned = Boolean(ship?.exists);
+                const isFishing = ship?.status === 'fishing';
+                return (
+                  <button
+                    key={ship?.id || idx}
+                    type="button"
+                    onClick={() => onClickShipSlot(isOwned ? ship.id : undefined)}
+                    title={isOwned ? `${ship.name || 'سفينة'} - اضغط للفتح` : 'مستودع السفن'}
+                    aria-label={isOwned ? ship.name || 'سفينة' : 'مستودع السفن'}
+                    className="transition-all duration-150 hover:scale-105 active:scale-95"
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      width: 'clamp(92px, 10.2vw, 112px)',
+                      height: '78px',
+                      borderRadius: '12px',
+                      background: isOwned
+                        ? isFishing
+                          ? 'linear-gradient(180deg, rgba(13, 148, 136, 0.38) 0%, rgba(7, 45, 48, 0.92) 100%)'
+                          : 'linear-gradient(180deg, rgba(20, 74, 82, 0.72) 0%, rgba(7, 30, 34, 0.92) 100%)'
+                        : 'rgba(6, 26, 29, 0.65)',
+                      border: isOwned
+                        ? isFishing
+                          ? '1.5px solid #2dd4bf'
+                          : '1.5px solid rgba(255, 213, 189, 0.45)'
+                        : '1.5px dashed rgba(45, 212, 191, 0.28)',
+                      cursor: 'pointer',
+                      padding: '6px',
+                      gap: '4px',
+                      boxSizing: 'border-box',
+                    }}
+                  >
+                    <span
+                      style={{
+                        fontSize: '15px',
+                        fontWeight: 800,
+                        color: isOwned ? '#e6faf7' : '#649297',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        maxWidth: '100%',
+                      }}
+                    >
+                      {isOwned ? ship.name || `سفينة ${idx + 1}` : isEn ? `Slot ${idx + 1}` : `خانة ${idx + 1}`}
+                    </span>
+                    <span
+                      style={{
+                        fontSize: '14px',
+                        fontWeight: 700,
+                        color: isFishing ? '#5eead4' : isOwned ? '#ffd5bd' : '#4f7a7f',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      {isFishing ? (isEn ? 'Fishing' : 'تصطاد') : isOwned ? (isEn ? 'Docked' : 'جاهزة') : (isEn ? 'Empty' : 'فارغة')}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', minWidth: 0, paddingTop: '10px' }}>
+              <button
+                type="button"
+                onClick={onOpenFishStorage}
+                disabled={!onOpenFishStorage}
+                title={isEn ? `Fish: ${formattedFish}` : `الأسماك: ${formattedFish}`}
+                aria-label={isEn ? `Fish: ${formattedFish}` : `الأسماك: ${formattedFish}`}
+                className="transition-colors duration-150 hover:brightness-110 active:scale-95"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  height: '52px',
+                  padding: '6px 12px',
+                  borderRadius: '12px',
+                  background: 'linear-gradient(180deg, rgba(10, 40, 58, 0.96) 0%, rgba(5, 22, 34, 0.96) 100%)',
+                  border: '1.5px solid rgba(56, 189, 248, 0.72)',
+                  boxShadow: '0 3px 10px rgba(0, 0, 0, 0.45)',
+                  cursor: onOpenFishStorage ? 'pointer' : 'default',
+                  minWidth: '106px',
+                  justifyContent: 'space-between',
+                  boxSizing: 'border-box',
+                }}
+              >
+                <span style={{ display: 'inline-flex', flexShrink: 0, filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.6))' }}>
+                  <FishCounterSvg size={34} />
+                </span>
+                <span
+                  dir="ltr"
+                  style={{
+                    fontSize: '23px',
+                    fontWeight: 900,
+                    color: '#f0f9ff',
+                    textShadow: '0 2px 4px rgba(0, 0, 0, 0.85)',
+                    fontVariantNumeric: 'tabular-nums',
+                    lineHeight: 1,
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {formattedFish}
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {/* Lower Row: Full-Width Gold & Gems Counter Plates */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              width: '100%',
+              minWidth: 0,
+            }}
+          >
             {/* Gold Meter Plate */}
             <button
               type="button"
@@ -216,227 +353,100 @@ export const TopBarHud: React.FC<TopBarHudProps> = ({
               aria-label={isEn ? 'Gold and shop' : 'الذهب والمتجر'}
               className="transition-colors duration-150 hover:brightness-110 active:scale-95"
               style={{
+                flex: '1.15 1 0%',
+                minWidth: 0,
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '10px',
-                height: '62px',
-                padding: '8px 14px 8px 12px',
+                gap: '12px',
+                height: '66px',
+                padding: '8px 18px',
                 borderRadius: '14px',
                 background: 'linear-gradient(90deg, rgba(14, 46, 52, 0.98) 0%, rgba(26, 34, 34, 0.96) 100%)',
-                border: '2px solid rgba(240, 124, 74, 0.88)',
+                border: '2px solid rgba(240, 124, 74, 0.9)',
                 boxShadow: '0 4px 14px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 213, 189, 0.22)',
                 cursor: 'pointer',
-                width: '100%',
-                minWidth: 0,
-                maxWidth: '246px',
                 justifyContent: 'space-between',
                 boxSizing: 'border-box',
-                overflow: 'hidden',
               }}
             >
               <span style={{ display: 'inline-flex', flexShrink: 0, filter: 'drop-shadow(0 2px 5px rgba(0,0,0,0.65))' }}>
-                <GoldCoinSvg size={42} />
+                <GoldCoinSvg size={46} />
               </span>
               <span
                 id="gold-count"
+                dir="ltr"
                 style={{
-                  fontSize: formattedGold.length > 13 ? '20px' : formattedGold.length > 9 ? '24px' : '28px',
+                  fontSize:
+                    formattedGold.length > 17
+                      ? '20px'
+                      : formattedGold.length > 13
+                      ? '24px'
+                      : formattedGold.length > 10
+                      ? '27px'
+                      : '30px',
                   fontWeight: 900,
                   color: '#fff7f0',
                   textShadow: '0 2px 6px rgba(0, 0, 0, 0.85)',
                   fontVariantNumeric: 'tabular-nums',
                   lineHeight: 1,
                   whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  minWidth: 0,
                 }}
               >
                 {formattedGold}
               </span>
             </button>
-          </div>
-        </div>
 
-        {/* Zone 2: 3 Active Fleet Quick Slots */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '6px',
-            flexShrink: 0,
-            alignSelf: 'flex-start',
-            marginTop: '15px',
-          }}
-        >
-          {[0, 1, 2].map((idx) => {
-            const ship = ships[idx];
-            const isOwned = Boolean(ship?.exists);
-            const isFishing = ship?.status === 'fishing';
-            return (
-              <button
-                key={ship?.id || idx}
-                type="button"
-                onClick={() => onClickShipSlot(isOwned ? ship.id : undefined)}
-                title={isOwned ? `${ship.name || 'سفينة'} - اضغط للفتح` : 'مستودع السفن'}
-                aria-label={isOwned ? ship.name || 'سفينة' : 'مستودع السفن'}
-                className="transition-all duration-150 hover:scale-105 active:scale-95"
+            {/* Gems Meter Plate */}
+            <button
+              type="button"
+              onClick={onOpenShop}
+              title={isEn ? 'Buy gems' : 'شراء الجواهر'}
+              aria-label={isEn ? 'Buy gems' : 'شراء الجواهر'}
+              className="transition-colors duration-150 hover:brightness-110 active:scale-95"
+              style={{
+                flex: '1 1 0%',
+                minWidth: 0,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '12px',
+                height: '66px',
+                padding: '8px 18px',
+                borderRadius: '14px',
+                background: 'linear-gradient(180deg, rgba(8, 44, 49, 0.98) 0%, rgba(4, 24, 28, 0.98) 100%)',
+                border: '2px solid rgba(45, 212, 191, 0.9)',
+                boxShadow: '0 4px 14px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(153, 246, 228, 0.18)',
+                cursor: 'pointer',
+                justifyContent: 'space-between',
+                boxSizing: 'border-box',
+              }}
+            >
+              <span style={{ display: 'inline-flex', flexShrink: 0, filter: 'drop-shadow(0 2px 5px rgba(0,0,0,0.65))' }}>
+                <GemSvg size={44} />
+              </span>
+              <span
+                id="gems-count"
+                dir="ltr"
                 style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  width: 'clamp(92px, 10.2vw, 112px)',
-                  height: '78px',
-                  borderRadius: '12px',
-                  background: isOwned
-                    ? isFishing
-                      ? 'linear-gradient(180deg, rgba(13, 148, 136, 0.38) 0%, rgba(7, 45, 48, 0.92) 100%)'
-                      : 'linear-gradient(180deg, rgba(20, 74, 82, 0.72) 0%, rgba(7, 30, 34, 0.92) 100%)'
-                    : 'rgba(6, 26, 29, 0.65)',
-                  border: isOwned
-                    ? isFishing
-                      ? '1.5px solid #2dd4bf'
-                      : '1.5px solid rgba(255, 213, 189, 0.45)'
-                    : '1.5px dashed rgba(45, 212, 191, 0.28)',
-                  cursor: 'pointer',
-                  padding: '6px',
-                  gap: '4px',
-                  boxSizing: 'border-box',
+                  fontSize:
+                    formattedGems.length > 15
+                      ? '20px'
+                      : formattedGems.length > 12
+                      ? '24px'
+                      : formattedGems.length > 9
+                      ? '27px'
+                      : '30px',
+                  fontWeight: 900,
+                  color: '#ecfeff',
+                  textShadow: '0 2px 6px rgba(0, 0, 0, 0.85)',
+                  fontVariantNumeric: 'tabular-nums',
+                  lineHeight: 1,
+                  whiteSpace: 'nowrap',
                 }}
               >
-                <span
-                  style={{
-                    fontSize: '15px',
-                    fontWeight: 800,
-                    color: isOwned ? '#e6faf7' : '#649297',
-                    whiteSpace: 'nowrap',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    maxWidth: '100%',
-                  }}
-                >
-                  {isOwned ? ship.name || `سفينة ${idx + 1}` : isEn ? `Slot ${idx + 1}` : `خانة ${idx + 1}`}
-                </span>
-                <span
-                  style={{
-                    fontSize: '14px',
-                    fontWeight: 700,
-                    color: isFishing ? '#5eead4' : isOwned ? '#ffd5bd' : '#4f7a7f',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {isFishing ? (isEn ? 'Fishing' : 'تصطاد') : isOwned ? (isEn ? 'Docked' : 'جاهزة') : (isEn ? 'Empty' : 'فارغة')}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Zone 3: Gems & Fish Counter Plates */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'flex-end',
-            justifyContent: 'flex-end',
-            gap: '8px',
-            minWidth: 0,
-            height: '100%',
-            overflow: 'hidden',
-          }}
-        >
-          <button
-            type="button"
-            onClick={onOpenShop}
-            title={isEn ? 'Buy gems' : 'شراء الجواهر'}
-            aria-label={isEn ? 'Buy gems' : 'شراء الجواهر'}
-            className="transition-colors duration-150 hover:brightness-110 active:scale-95"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              height: '62px',
-              padding: '8px 14px 8px 12px',
-              borderRadius: '14px',
-              background: 'linear-gradient(180deg, rgba(8, 44, 49, 0.98) 0%, rgba(4, 24, 28, 0.98) 100%)',
-              border: '2px solid rgba(45, 212, 191, 0.88)',
-              boxShadow: '0 4px 14px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(153, 246, 228, 0.18)',
-              cursor: 'pointer',
-              minWidth: 'clamp(124px, 13.4vw, 160px)',
-              maxWidth: '185px',
-              justifyContent: 'space-between',
-              boxSizing: 'border-box',
-              overflow: 'hidden',
-            }}
-          >
-            <span style={{ display: 'inline-flex', flexShrink: 0, filter: 'drop-shadow(0 2px 5px rgba(0,0,0,0.65))' }}>
-              <GemSvg size={40} />
-            </span>
-            <span
-              id="gems-count"
-              style={{
-                fontSize: formattedGems.length > 7 ? '22px' : '28px',
-                fontWeight: 900,
-                color: '#ecfeff',
-                textShadow: '0 2px 6px rgba(0, 0, 0, 0.85)',
-                fontVariantNumeric: 'tabular-nums',
-                lineHeight: 1,
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                minWidth: 0,
-              }}
-            >
-              {formattedGems}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenFishStorage}
-            disabled={!onOpenFishStorage}
-            title={isEn ? `Fish: ${formattedFish}` : `الأسماك: ${formattedFish}`}
-            aria-label={isEn ? `Fish: ${formattedFish}` : `الأسماك: ${formattedFish}`}
-            className="transition-colors duration-150 hover:brightness-110 active:scale-95"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              height: '62px',
-              padding: '8px 14px 8px 12px',
-              borderRadius: '14px',
-              background: 'linear-gradient(180deg, rgba(10, 40, 58, 0.98) 0%, rgba(5, 22, 34, 0.98) 100%)',
-              border: '2px solid rgba(56, 189, 248, 0.82)',
-              boxShadow: '0 4px 14px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(186, 230, 253, 0.18)',
-              cursor: onOpenFishStorage ? 'pointer' : 'default',
-              minWidth: 'clamp(120px, 13vw, 156px)',
-              maxWidth: '175px',
-              justifyContent: 'space-between',
-              boxSizing: 'border-box',
-              overflow: 'hidden',
-            }}
-          >
-            <span style={{ display: 'inline-flex', flexShrink: 0, filter: 'drop-shadow(0 2px 5px rgba(0,0,0,0.65))' }}>
-              <FishCounterSvg size={42} />
-            </span>
-            <span
-              style={{
-                fontSize: formattedFish.length > 7 ? '22px' : '28px',
-                fontWeight: 900,
-                color: '#f0f9ff',
-                textShadow: '0 2px 6px rgba(0, 0, 0, 0.85)',
-                fontVariantNumeric: 'tabular-nums',
-                lineHeight: 1,
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                minWidth: 0,
-              }}
-            >
-              {formattedFish}
-            </span>
-          </button>
+                {formattedGems}
+              </span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -444,7 +454,7 @@ export const TopBarHud: React.FC<TopBarHudProps> = ({
       <div
         style={{
           position: 'absolute',
-          top: '172px',
+          top: '208px',
           left: '18px',
           display: 'flex',
           flexDirection: 'column',
@@ -552,7 +562,7 @@ export const TopBarHud: React.FC<TopBarHudProps> = ({
           onClick={onClickOfflineBanner}
           style={{
             position: 'absolute',
-            top: '172px',
+            top: '208px',
             right: '18px',
             background: 'rgba(185, 28, 28, 0.94)',
             border: '1.5px solid #fca5a5',

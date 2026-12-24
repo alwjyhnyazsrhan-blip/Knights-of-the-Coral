@@ -398,7 +398,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       <div className="relative mx-auto w-full max-w-[924px] shrink-0 h-[170px] overflow-hidden rounded-b-[28px] border-b-[3px] border-[#f07c4a]/70 shadow-2xl">
         <img
           src={CLIENT_NEW_HARBOR_BG}
-          alt={isEn ? 'Coral Knights' : CLIENT_BRAND_NAME}
+          alt={isEn ? 'Dark Fleet' : CLIENT_BRAND_NAME}
           referrerPolicy="no-referrer"
           className="block w-full h-full object-cover object-center opacity-60"
         />
@@ -424,7 +424,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               className="text-3xl font-black text-[#ffd5bd]"
               style={{ fontFamily: "'Readex Pro', 'Tajawal', sans-serif" }}
             >
-              {isEn ? 'Coral Knights' : CLIENT_BRAND_NAME}
+              {isEn ? 'Dark Fleet' : CLIENT_BRAND_NAME}
             </div>
             <div className="text-sm font-bold text-[#99f6e4]">
               {isEn ? 'Command & Preferences' : 'مركز التحكم والإعدادات'}

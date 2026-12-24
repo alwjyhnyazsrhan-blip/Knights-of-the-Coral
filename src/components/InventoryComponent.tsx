@@ -459,7 +459,7 @@ export default function InventoryComponent({
           </div>
           <div>
             <h2 style={{ margin: 0, fontSize: '24px', fontWeight: '900', color: onlyPokedex ? '#38bdf8' : '#facc15', textShadow: '0 2px 4px rgba(0,0,0,0.9)' }}>
-              {onlyPokedex ? 'سجل أنواع سمك فرسان المرجان' : 'المخزن'}
+              {onlyPokedex ? 'سجل أنواع سمك أسطول الظلام' : 'المخزن'}
             </h2>
             <div style={{ fontSize: '15px', color: '#93c5fd', marginTop: '2px', fontWeight: 'bold' }}>
               {onlyPokedex ? '- الأرشيف الشامل لأنواع الأسماك والمخلوقات البحرية -' : '- الطواقم والأسلحة والدروع -'}
@@ -752,7 +752,7 @@ export default function InventoryComponent({
               },
               {
                 id: 'fixer_epic',
-                title: 'مصلح يصلح جميع سفن فرسان المرجان',
+                title: 'مصلح يصلح جميع سفن أسطول الظلام',
                 desc: 'يصلح ويرفع كامل طاقة وهيكل جميع سفن الأسطول دفعة واحدة 100% بنقرة واحدة',
                 icon: '👑',
                 image: FIXER_LEGENDARY_ICON,
@@ -1857,7 +1857,7 @@ export default function InventoryComponent({
                   <span style={{ fontSize: '36px' }}>📖</span>
                   <div>
                     <h3 style={{ margin: 0, fontSize: '22px', fontWeight: '900', color: '#38bdf8', textShadow: '0 2px 4px rgba(0,0,0,0.8)' }}>
-                      سجل أنواع سمك فرسان المرجان
+                      سجل أنواع سمك أسطول الظلام
                     </h3>
                     <div style={{ fontSize: '15px', color: '#bae6fd', marginTop: '4px' }}>
                       الأرشيف الشامل لجميع أنواع الأسماك والمخلوقات المتاحة في أعماق المحيط
@@ -2326,7 +2326,7 @@ export default function InventoryComponent({
             <p style={{ fontSize: '16px', color: '#cbd5e1', lineHeight: '1.6', marginBottom: '18px', background: 'rgba(0,0,0,0.4)', padding: '14px', borderRadius: '14px', textAlign: 'right', border: '1px solid rgba(255,255,255,0.08)' }}>
               {selectedFishModal.isDiscovered
                 ? selectedFishModal.description
-                : `لم يقم القبطان بصيد هذا النوع بعد. أرسل سفينة [${selectedFishModal.shipName}] (مستوى ${selectedFishModal.minLevel}) للصيد لفتحه تلقائياً في سجل أنواع سمك فرسان المرجان!`}
+                : `لم يقم القبطان بصيد هذا النوع بعد. أرسل سفينة [${selectedFishModal.shipName}] (مستوى ${selectedFishModal.minLevel}) للصيد لفتحه تلقائياً في سجل أنواع سمك أسطول الظلام!`}
             </p>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', fontSize: '15px', marginBottom: '20px' }}>

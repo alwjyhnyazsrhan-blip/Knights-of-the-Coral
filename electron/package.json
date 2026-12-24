@@ -1,9 +1,9 @@
 {
   "name": "king-of-deep-desktop",
-  "productName": "Coral Knights",
+  "productName": "Dark Fleet",
   "version": "1.0.0",
-  "description": "تطبيق سطح المكتب الرسمي للعبة فرسان المرجان",
-  "author": "Coral Knights",
+  "description": "تطبيق سطح المكتب الرسمي للعبة أسطول الظلام",
+  "author": "Dark Fleet",
   "private": true,
   "main": "main.cjs",
   "scripts": {

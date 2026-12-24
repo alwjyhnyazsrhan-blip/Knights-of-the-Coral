@@ -1810,7 +1810,7 @@ export function createApiApp(): express.Express {
         </head>
         <body>
           <div class="card">
-            <h2>🌊 فرسان المرجان 🌊</h2>
+            <h2>🌊 أسطول الظلام 🌊</h2>
             <div class="spinner"></div>
             <p>تم التحقق من حساب Google الخاص بك بنجاح!</p>
             <p style="font-size: 12px; color: #64748b;">جاري مزامنة بيانات الكابتن وبدء اللعبة تلقائياً...</p>

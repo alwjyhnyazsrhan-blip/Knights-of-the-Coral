@@ -227,7 +227,7 @@ export default function RegisterScreen({
             supportGifts: [],
             fishInventory: {
               'أنشوجة المياه الدافئة 🐟': 15,
-              'سردين فرسان المرجان 🐟': 8,
+              'سردين أسطول الظلام 🐟': 8,
             },
             discoveredFish: {},
             weapons: {
@@ -460,7 +460,7 @@ export default function RegisterScreen({
             >
               <img
                 src={avatarPreview}
-                alt="شعار مملكة فرسان المرجان"
+                alt="شعار مملكة أسطول الظلام"
                 referrerPolicy="no-referrer"
                 onError={(e) => {
                   (e.currentTarget as HTMLImageElement).src = DEFAULT_REGISTER_AVATAR;
@@ -1002,7 +1002,7 @@ export default function RegisterScreen({
               الشروط والأحكام وسياسة الخصوصية
             </h3>
             <p style={{ fontSize: '22px', color: '#cbd5e1', lineHeight: 1.7, margin: '0 0 24px' }}>
-              تُستخدم بيانات حسابك (الاسم والبريد الإلكتروني) فقط لحفظ تقدمك في لعبة هامور فرسان المرجان ومزامنة أسطولك ومينائك بأمان، مع الالتزام باللعب النظيف واحترام جميع اللاعبين داخل الدردشة والتحالفات.
+              تُستخدم بيانات حسابك (الاسم والبريد الإلكتروني) فقط لحفظ تقدمك في لعبة هامور أسطول الظلام ومزامنة أسطولك ومينائك بأمان، مع الالتزام باللعب النظيف واحترام جميع اللاعبين داخل الدردشة والتحالفات.
             </p>
             <button
               type="button"

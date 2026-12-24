@@ -1,5 +1,11 @@
 import React from 'react';
 import { useCutoutSpriteUrl } from '../utils/transparentSprite';
+import navClan3dImg from '../assets/images/nav_clan_3d_1798141566955.jpg';
+import navRank3dImg from '../assets/images/nav_rank_3d_1798141566339.jpg';
+import navShop3dImg from '../assets/images/nav_shop_3d_1798141566910.jpg';
+import navVault3dImg from '../assets/images/nav_vault_3d_1798141567652.jpg';
+import navChat3dImg from '../assets/images/nav_chat_3d_1798141568612.jpg';
+import navSettings3dImg from '../assets/images/nav_settings_3d_1798141568078.jpg';
 
 export const CutoutBuildingImage: React.FC<{
   src: string;
@@ -93,100 +99,61 @@ const IconBadgeShell: React.FC<{
   </svg>
 );
 
+const Nav3DIcon: React.FC<{
+  src: string;
+  alt: string;
+  size?: number;
+  active?: boolean;
+}> = React.memo(({ src, alt, size = 76, active = false }) => {
+  const cutoutSrc = useCutoutSpriteUrl(src, true);
+  return (
+    <img
+      src={cutoutSrc}
+      alt={alt}
+      width={size}
+      height={size}
+      loading="eager"
+      decoding="async"
+      draggable={false}
+      referrerPolicy="no-referrer"
+      className="nav-3d-icon"
+      style={{
+        width: size,
+        height: size,
+        objectFit: 'contain',
+        display: 'block',
+        flexShrink: 0,
+        pointerEvents: 'none',
+        filter: active
+          ? 'drop-shadow(0 0 10px rgba(45, 212, 191, 0.72)) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.84))'
+          : 'drop-shadow(0 5px 9px rgba(0, 0, 0, 0.82))',
+      }}
+    />
+  );
+});
+
 export const ClanNavIcon: React.FC<{ size?: number; active?: boolean }> = ({ size = 64, active }) => (
-  <IconBadgeShell size={size} active={active} accent="#2dd4bf">
-    <path
-      d="M40 18 L57 25 V40 C57 51.5 49.6 59 40 62 C30.4 59 23 51.5 23 40 V25 L40 18 Z"
-      fill="#0d9488"
-      stroke="#e6faf7"
-      strokeWidth="2.2"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M40 23 L52 28 V39.5 C52 48 46.8 53.8 40 56.4 C33.2 53.8 28 48 28 39.5 V28 L40 23 Z"
-      fill="#062c31"
-    />
-    <polygon
-      points="40,28 43.2,35.4 51,36.1 45,41.2 46.8,48.8 40,44.7 33.2,48.8 35,41.2 29,36.1 36.8,35.4"
-      fill="#ff9e6d"
-      stroke="#fff0e5"
-      strokeWidth="1.2"
-    />
-  </IconBadgeShell>
+  <Nav3DIcon src={navClan3dImg} alt="التحالف" size={size} active={active} />
 );
 
 export const RankNavIcon: React.FC<{ size?: number; active?: boolean }> = ({ size = 64, active }) => (
-  <IconBadgeShell size={size} active={active} accent="#f07c4a">
-    {/* Crossed aquamarine tridents */}
-    <path d="M24 56 L54 24" stroke="#5eead4" strokeWidth="3.2" strokeLinecap="round" />
-    <path d="M46 24 L54 24 L54 32" stroke="#5eead4" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M56 56 L26 24" stroke="#5eead4" strokeWidth="3.2" strokeLinecap="round" />
-    <path d="M34 24 L26 24 L26 32" stroke="#5eead4" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-    {/* Central coral crown emblem */}
-    <path
-      d="M27 52 L29 38 L35 44 L40 34 L45 44 L51 38 L53 52 Z"
-      fill="#f07c4a"
-      stroke="#fff0e5"
-      strokeWidth="1.8"
-      strokeLinejoin="round"
-    />
-    <rect x="27" y="52" width="26" height="5" rx="2" fill="#ffd5bd" stroke="#5c2814" strokeWidth="1.2" />
-  </IconBadgeShell>
+  <Nav3DIcon src={navRank3dImg} alt="الترتيب" size={size} active={active} />
 );
 
 export const ShopNavIcon: React.FC<{ size?: number; active?: boolean }> = ({ size = 64, active }) => (
-  <IconBadgeShell size={size} active={active} accent="#34d399">
-    {/* Emerald domed bazaar pavilion */}
-    <path d="M22 36 Q40 16 58 36 Z" fill="#14b8a6" stroke="#e6faf7" strokeWidth="2" strokeLinejoin="round" />
-    <line x1="40" y1="16" x2="40" y2="23" stroke="#ffd5bd" strokeWidth="2.6" strokeLinecap="round" />
-    <circle cx="40" cy="15.5" r="2.8" fill="#ff9e6d" />
-    <rect x="21" y="35" width="38" height="7" rx="2.5" fill="#f07c4a" stroke="#5c2814" strokeWidth="1.6" />
-    <rect x="24" y="42" width="32" height="17" rx="2" fill="#0d3d43" stroke="#5eead4" strokeWidth="1.6" />
-    <path d="M35 59 V47 C35 44.5 37.2 43 40 43 C42.8 43 45 44.5 45 47 V59" fill="#04191c" stroke="#ffbe9b" strokeWidth="1.6" />
-    <rect x="27.5" y="46.5" width="4.5" height="6" rx="1" fill="#5eead4" opacity="0.85" />
-    <rect x="48" y="46.5" width="4.5" height="6" rx="1" fill="#5eead4" opacity="0.85" />
-  </IconBadgeShell>
+  <Nav3DIcon src={navShop3dImg} alt="المتجر" size={size} active={active} />
 );
 
 export const InventoryNavIcon: React.FC<{ size?: number; active?: boolean }> = ({ size = 64, active }) => (
-  <IconBadgeShell size={size} active={active} accent="#38bdf8">
-    {/* Reinforced Jade & Copper Naval Vault Chest */}
-    <rect x="20" y="30" width="40" height="28" rx="4" fill="#0f4952" stroke="#ffd5bd" strokeWidth="2.2" />
-    <path d="M20 34 C20 25 26 22 40 22 C54 22 60 25 60 34 Z" fill="#14b8a6" stroke="#ffd5bd" strokeWidth="2.2" />
-    <line x1="20" y1="36" x2="60" y2="36" stroke="#f07c4a" strokeWidth="3.2" />
-    <line x1="30" y1="23" x2="30" y2="58" stroke="#f07c4a" strokeWidth="2.4" />
-    <line x1="50" y1="23" x2="50" y2="58" stroke="#f07c4a" strokeWidth="2.4" />
-    <polygon points="40,33 45,39 40,45 35,39" fill="#fff0e5" stroke="#5c2814" strokeWidth="1.6" />
-  </IconBadgeShell>
+  <Nav3DIcon src={navVault3dImg} alt="المستودع" size={size} active={active} />
 );
 
 export const ChatNavIcon: React.FC<{ size?: number; active?: boolean }> = ({ size = 64, active }) => (
-  <IconBadgeShell size={size} active={active} accent="#5eead4">
-    <path
-      d="M20 26 C20 22 23.2 19 27 19 H53 C56.8 19 60 22 60 26 V44 C60 48 56.8 51 53 51 H36 L24 60 V51 H27 C23.2 51 20 48 20 44 Z"
-      fill="#0d9488"
-      stroke="#e6faf7"
-      strokeWidth="2.2"
-      strokeLinejoin="round"
-    />
-    <circle cx="31" cy="35" r="3.4" fill="#fff0e5" />
-    <circle cx="40" cy="35" r="3.4" fill="#ffbe9b" />
-    <circle cx="49" cy="35" r="3.4" fill="#fff0e5" />
-  </IconBadgeShell>
+  <Nav3DIcon src={navChat3dImg} alt="الدردشة" size={size} active={active} />
 );
 
 export const SettingsNavIcon: React.FC<{ size?: number; active?: boolean }> = ({ size = 64, active }) => (
-  <IconBadgeShell size={size} active={active} accent="#f09b72">
-    {/* Brushed Copper Maritime Helm Wheel */}
-    <g stroke="#ffd5bd" strokeWidth="3.2" strokeLinecap="round">
-      <line x1="40" y1="16" x2="40" y2="64" />
-      <line x1="16" y1="40" x2="64" y2="40" />
-      <line x1="23" y1="23" x2="57" y2="57" />
-      <line x1="57" y1="23" x2="23" y2="57" />
-    </g>
-    <circle cx="40" cy="40" r="16" fill="#06282e" stroke="#f07c4a" strokeWidth="4.4" />
-    <circle cx="40" cy="40" r="6.5" fill="#2dd4bf" stroke="#e6faf7" strokeWidth="2" />
-  </IconBadgeShell>
+  <Nav3DIcon src={navSettings3dImg} alt="الإعدادات" size={size} active={active} />
 );
 
 export const AlertsTileEmblem: React.FC<{ size?: number; hasAlerts?: boolean }> = ({ size = 68, hasAlerts }) => (

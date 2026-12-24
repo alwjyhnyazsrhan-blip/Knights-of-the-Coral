@@ -1094,7 +1094,7 @@ export default function PirateShop({
               whiteSpace: 'nowrap',
             }}
           >
-            سوق فرسان المرجان
+            سوق أسطول الظلام
           </h1>
 
           {/* Slogan Subtitle */}
@@ -1351,7 +1351,7 @@ export default function PirateShop({
               />
               <div style={{ position: 'relative', zIndex: 1, textAlign: 'center' }}>
                 <div style={{ fontSize: '28px', fontWeight: 900, color: '#ffd5bd', fontFamily: 'Readex Pro, Tajawal, sans-serif', textShadow: '0 3px 10px rgba(0,0,0,0.9)' }}>
-                  سوق فرسان المرجان
+                  سوق أسطول الظلام
                 </div>
                 <div style={{ fontSize: '14px', fontWeight: 700, color: '#99f6e4' }}>
                   تجهيزات الأسطول والأسلحة والطاقم والمظاهر البحرية

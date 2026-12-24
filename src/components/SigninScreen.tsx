@@ -513,7 +513,7 @@ export default function SigninScreen({
             >
               <img
                 src={avatarPreview}
-                alt="شعار هامور فرسان المرجان"
+                alt="شعار هامور أسطول الظلام"
                 referrerPolicy="no-referrer"
                 onError={(e) => {
                   (e.currentTarget as HTMLImageElement).src = DEFAULT_LOGIN_AVATAR;

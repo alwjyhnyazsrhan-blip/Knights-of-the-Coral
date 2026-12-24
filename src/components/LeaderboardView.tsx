@@ -382,7 +382,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
     },
     gold: {
       title: isEn ? 'Gold Kings Ranking' : 'ترتيب ملوك الذهب',
-      subtitle: isEn ? 'The richest sea captains in Coral Knights' : 'أغنى قباطنة البحار في عالم فرسان المرجان',
+      subtitle: isEn ? 'The richest sea captains in Dark Fleet' : 'أغنى قباطنة البحار في عالم أسطول الظلام',
       columnLabel: isEn ? 'Gold Wealth' : 'ثروة الذهب',
       modalSubtitle: isEn ? 'Gold Kings Ranking' : 'ترتيب ملوك الذهب',
       modalTag: isEn ? 'Gold' : 'الذهب',

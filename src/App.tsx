@@ -770,7 +770,7 @@ export default function App() {
   ];
   const DEFAULT_FISH_INVENTORY = {
     'أنشوجة المياه الدافئة 🐟': 15,
-    'سردين فرسان المرجان 🐟': 8,
+    'سردين أسطول الظلام 🐟': 8,
   };
   const DEFAULT_DISCOVERED_FISH: Record<string, number> = {};
   const DEFAULT_WEAPONS = {
@@ -10872,7 +10872,7 @@ export default function App() {
               return nextDisc;
             });
             if (wasLocked && !isAuto) {
-              showToast(`📖 تم فتح نوع سمك جديد في سجل أنواع سمك فرسان المرجان!`, 'success');
+              showToast(`📖 تم فتح نوع سمك جديد في سجل أنواع سمك أسطول الظلام!`, 'success');
             }
           }
         }
@@ -11918,7 +11918,7 @@ export default function App() {
     } else if (type === 'legendary') {
       const count = crewServices.repairer_legendary || 0;
       if (count <= 0) {
-        showToast('⚠️ ليس لديك مصلح يصلح جميع سفن فرسان المرجان في المستودع! يمكنك شراؤه من المتجر أو الصيانة بالجواهر.', 'error');
+        showToast('⚠️ ليس لديك مصلح يصلح جميع سفن أسطول الظلام في المستودع! يمكنك شراؤه من المتجر أو الصيانة بالجواهر.', 'error');
         return;
       }
       updatedCrewServices.repairer_legendary = count - 1;
@@ -12270,7 +12270,7 @@ export default function App() {
         } else if (type === 'engine') {
           showToast('تمت ترقية المحركات لجميع السفن بنجاح! زادت سرعة الإياب بشكل مضاعف.', 'success');
         } else if (type === 'gold_pack') {
-          showToast('تم شراء باقة ذهب فرسان المرجان (+1500 ذهب) بنجاح!', 'success');
+          showToast('تم شراء باقة ذهب أسطول الظلام (+1500 ذهب) بنجاح!', 'success');
         }
       }
     });
@@ -14757,7 +14757,7 @@ export default function App() {
         :root {
             --ship-render-width: 332px;
             --bottom-nav-height: 162px;
-            --overlay-top: 164px;
+            --overlay-top: 200px;
             --overlay-bottom: 162px;
             --overlay-left: 2.5%;
             --overlay-width: 95%;
@@ -15735,21 +15735,24 @@ export default function App() {
           opacity: 1;
         }
 
-        .nav-item svg {
+        .nav-item svg,
+        .nav-item .nav-3d-icon {
           position: relative !important;
           z-index: 1 !important;
           width: 76px !important;
           height: 76px !important;
-          filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.72)) !important;
+          filter: drop-shadow(0 5px 9px rgba(0, 0, 0, 0.78)) !important;
           transition: transform 0.14s ease-out !important;
           pointer-events: none !important;
         }
 
-        .nav-item:hover svg {
+        .nav-item:hover svg,
+        .nav-item:hover .nav-3d-icon {
           transform: scale(1.08) translateY(-1px) !important;
         }
 
-        .nav-item.active svg {
+        .nav-item.active svg,
+        .nav-item.active .nav-3d-icon {
           transform: scale(1.1) translateY(-2px) !important;
         }
 
@@ -17953,7 +17956,7 @@ export default function App() {
                       <div style={{ fontSize: '10px', color: '#78350f', marginTop: '4px' }}>لديك: <strong>{weapons.largeRepair || 0}</strong></div>
                     </div>
 
-                    {/* Item 8: مصلح يصلح جميع سفن فرسان المرجان */}
+                    {/* Item 8: مصلح يصلح جميع سفن أسطول الظلام */}
                     <div style={{
                       background: '#eedcb3',
                       border: '2px solid #854d0e',
@@ -17965,7 +17968,7 @@ export default function App() {
                       position: 'relative',
                       boxShadow: '0 4px 6px rgba(0,0,0,0.1)'
                     }}>
-                      <div style={{ color: '#451a03', fontWeight: 'bold', fontSize: '14px', marginBottom: '2px' }}>4 - مصلح يصلح جميع سفن فرسان المرجان</div>
+                      <div style={{ color: '#451a03', fontWeight: 'bold', fontSize: '14px', marginBottom: '2px' }}>4 - مصلح يصلح جميع سفن أسطول الظلام</div>
                       <div style={{ color: '#78350f', fontSize: '10px', marginBottom: '4px' }}>يرفع ويصلح كل السفن دفعة واحدة 100%</div>
                       
                       {/* Legendary Fixer Image with Custom Background */}
@@ -17985,7 +17988,7 @@ export default function App() {
                       }}>
                         <img 
                           src={FIXER_LEGENDARY_ICON} 
-                          alt="مصلح يصلح جميع سفن فرسان المرجان" 
+                          alt="مصلح يصلح جميع سفن أسطول الظلام" 
                           width={64}
                           height={64}
                           loading="eager"
@@ -18457,7 +18460,7 @@ export default function App() {
         </div>
       )}
 
-      {/* ----------------- TRIBES TAB (القبائل والتحالفات - فرسان المرجان) ----------------- */}
+      {/* ----------------- TRIBES TAB (القبائل والتحالفات - أسطول الظلام) ----------------- */}
       {activeTab === 'tribes' && (
         <TribeView
           onClose={() => {
@@ -18591,7 +18594,7 @@ export default function App() {
           />
       )}
 
-      {/* ----------------- CHAT TAB (الشات والدردشة العامة فرسان المرجان) ----------------- */}
+      {/* ----------------- CHAT TAB (الشات والدردشة العامة أسطول الظلام) ----------------- */}
       {activeTab === 'chat' && (
         <ChatView
           chatMessages={chatMessages}
@@ -18769,7 +18772,7 @@ export default function App() {
         </div>
       )}
 
-            {/* ----------------- LEADERBOARD TAB (لوحة الترتيب والمتصدرين - فرسان المرجان) ----------------- */}
+            {/* ----------------- LEADERBOARD TAB (لوحة الترتيب والمتصدرين - أسطول الظلام) ----------------- */}
       {activeTab === 'leaderboard' && (
         <>
           <LeaderboardView
@@ -22293,7 +22296,7 @@ export default function App() {
                           { key: 'repairer_small', name: 'مصلح صغير', desc: 'يرمم +25% من طاقة السفينة فوراً', power: 25, cost: 5, increment: 5, image: FIXER_SMALL_ICON },
                           { key: 'repairer_medium', name: 'مصلح وسط', desc: 'يرمم +50% من طاقة السفينة فوراً', power: 50, cost: 10, increment: 3, image: FIXER_MEDIUM_ICON },
                           { key: 'repairer_large', name: 'مصلح كبير', desc: 'يصلح سفينة واحدة بالكامل 100%', power: 100, cost: 20, increment: 2, image: FIXER_LARGE_ICON },
-                          { key: 'repairer_legendary', name: 'مصلح يصلح جميع سفن فرسان المرجان', desc: 'يرفع ويصلح جميع سفن الأسطول دفعة واحدة 100%', power: 100, cost: 40, increment: 1, image: FIXER_LEGENDARY_ICON }
+                          { key: 'repairer_legendary', name: 'مصلح يصلح جميع سفن أسطول الظلام', desc: 'يرفع ويصلح جميع سفن الأسطول دفعة واحدة 100%', power: 100, cost: 40, increment: 1, image: FIXER_LEGENDARY_ICON }
                         ].map(rep => {
                           const count = crewServices[rep.key] || 0;
                           return (
@@ -22435,7 +22438,7 @@ export default function App() {
                                               appliedUpdatedAt: savedIso
                                             });
 
-                                          showToast(`👑 تم إرسال مصلح يصلح جميع سفن فرسان المرجان بنجاح! تم صيانة وإصلاح كامل أسطول القبطان @${inspectedPlayer.username} بنسبة 100%! ✨🔧`, 'success');
+                                          showToast(`👑 تم إرسال مصلح يصلح جميع سفن أسطول الظلام بنجاح! تم صيانة وإصلاح كامل أسطول القبطان @${inspectedPlayer.username} بنسبة 100%! ✨🔧`, 'success');
                                         } catch (e) {
                                           console.error(e);
                                         }
@@ -23174,7 +23177,7 @@ export default function App() {
                   {[
                     'تم تدمير سفينك',
                     '🏴‍☠️ بحذرك مرة واحدة وما بعيدها أبداً!',
-                    '🔱 استسلم لقوة فرسان المرجان!',
+                    '🔱 استسلم لقوة أسطول الظلام!',
                     '🔥 هذا مصير من يقترب من مياهي الإقليمية!',
                     '💥 رماد سفنك يغطي مياه الميناء!'
                   ].map((taunt, idx) => (
@@ -23887,7 +23890,7 @@ export default function App() {
         </div>
       )}
 
-      {/* ----------------- SHIP WORKSHOP & RESTORATION MODAL (ورشة فرسان المرجان) ----------------- */}
+      {/* ----------------- SHIP WORKSHOP & RESTORATION MODAL (ورشة أسطول الظلام) ----------------- */}
       {repairModalShip && (
         <ShipWorkshopModal
           ship={ships.find(s => s.id === repairModalShip.id) || repairModalShip}
@@ -23906,7 +23909,7 @@ export default function App() {
         <div id="confirm-modal" className="modal" style={{ display: 'block' }}>
           <div style={{ fontSize: '24px' }}>⚓</div>
           <h3>بيع السفينة</h3>
-          <p style={{ fontSize: '11.5px', color: '#ffffff', fontWeight: 'bold' }}>هل أنت متأكد من بيع هذه السفينة لصالح ميناء فرسان المرجان؟</p>
+          <p style={{ fontSize: '11.5px', color: '#ffffff', fontWeight: 'bold' }}>هل أنت متأكد من بيع هذه السفينة لصالح ميناء أسطول الظلام؟</p>
           <div style={{ margin: '10px 0', fontWeight: 'bold', color: '#fcd34d' }}>+ 250 ذهب</div>
           <div style={{ display: 'flex', gap: '8px' }}>
             <button onClick={() => setConfirmModal(false)} style={{ flex: 1, padding: '8px', border: 'none', borderRadius: '5px', background: '#444', color: '#fff', cursor: 'pointer', fontSize: '11px' }}>إلغاء</button>
@@ -25336,7 +25339,7 @@ export default function App() {
       {weatherNotify && activeTab === 'harbor' && (
         <div style={{
           position: 'fixed',
-          top: '244px',
+          top: '280px',
           left: '50%',
           transform: 'translateX(-50%)',
           zIndex: 105,
@@ -25364,7 +25367,7 @@ export default function App() {
       {portDestroyed && activeTab === 'harbor' && (
         <div style={{
           position: 'fixed',
-          top: '170px',
+          top: '206px',
           left: '50%',
           transform: 'translateX(-50%)',
           zIndex: 40,
@@ -25475,7 +25478,7 @@ export default function App() {
       {ships.some(s => s.exists && typeof s.heart === 'number' && s.heart <= 0) && activeTab === 'harbor' && (
         <div style={{
           position: 'fixed',
-          top: portDestroyed ? '332px' : '244px',
+          top: portDestroyed ? '368px' : '280px',
           left: '50%',
           transform: 'translateX(-50%)',
           zIndex: 40,
@@ -25540,7 +25543,7 @@ export default function App() {
           }} 
           title={language === 'en' ? 'Alliance' : 'التحالف'}
         >
-          <ClanNavIcon size={76} />
+          <ClanNavIcon size={76} active={activeTab === 'tribes'} />
           <span className="nav-item-label">{language === 'en' ? 'Alliance' : 'التحالف'}</span>
         </div>
 
@@ -25550,7 +25553,7 @@ export default function App() {
           onClick={() => setActiveTab('leaderboard')} 
           title={language === 'en' ? 'Ranking' : 'الترتيب'}
         >
-          <RankNavIcon size={76} />
+          <RankNavIcon size={76} active={activeTab === 'leaderboard'} />
           <span className="nav-item-label">{language === 'en' ? 'Ranking' : 'الترتيب'}</span>
         </div>
 
@@ -25560,7 +25563,7 @@ export default function App() {
           onClick={() => setActiveTab('shop')} 
           title={language === 'en' ? 'Shop' : 'المتجر'}
         >
-          <ShopNavIcon size={76} />
+          <ShopNavIcon size={76} active={activeTab === 'shop'} />
           <span className="nav-item-label">{language === 'en' ? 'Shop' : 'المتجر'}</span>
         </div>
 
@@ -25575,7 +25578,7 @@ export default function App() {
           }}
           title={language === 'en' ? 'Inventory' : 'المستودع'}
         >
-          <InventoryNavIcon size={76} />
+          <InventoryNavIcon size={76} active={activeTab === 'inventory'} />
           <span className="nav-item-label">{language === 'en' ? 'Vault' : 'المستودع'}</span>
         </div>
 
@@ -25594,7 +25597,7 @@ export default function App() {
           title={language === 'en' ? 'Chat' : 'الدردشة'}
           style={{ position: 'relative' }}
         >
-          <ChatNavIcon size={76} />
+          <ChatNavIcon size={76} active={activeTab === 'chat'} />
           <span className="nav-item-label">{language === 'en' ? 'Chat' : 'الدردشة'}</span>
           {unreadPrivateCount > 0 && (
             <span
@@ -25629,7 +25632,7 @@ export default function App() {
           onClick={() => setActiveTab('settings')} 
           title={language === 'en' ? 'Settings' : 'الإعدادات'}
         >
-          <SettingsNavIcon size={76} />
+          <SettingsNavIcon size={76} active={activeTab === 'settings'} />
           <span className="nav-item-label">{language === 'en' ? 'Settings' : 'الإعدادات'}</span>
         </div>
       </div>

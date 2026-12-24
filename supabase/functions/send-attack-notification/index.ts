@@ -183,7 +183,7 @@ function buildArabicAttackMessage(ev: NormalizedAttackEvent): {
   tag: string;
 } {
   const cleanName = (ev.attackerName || "").replace(/^@+/, "").trim();
-  const bodyLine = cleanName ? `من ${cleanName}` : "من فرسان المرجان";
+  const bodyLine = cleanName ? `من ${cleanName}` : "من أسطول الظلام";
 
   switch (ev.eventType) {
     case "ATOMIC_BOMB":
@@ -222,7 +222,7 @@ function buildArabicAttackMessage(ev: NormalizedAttackEvent): {
     case "MONSTER_TRIBE_ATTACK":
       return {
         title: "وحش القبيلة هاجم سفينتك",
-        body: "من فرسان المرجان",
+        body: "من أسطول الظلام",
         tag: "kod-monster-attack",
       };
     default:
