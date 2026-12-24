@@ -1,0 +1,11 @@
+node_modules
+dist
+dist-ssr
+*.local
+.env
+.DS_Store
+android/
+release/
+electron/node_modules/
+!electron/build/icon.ico
+!electron/build/icon.png

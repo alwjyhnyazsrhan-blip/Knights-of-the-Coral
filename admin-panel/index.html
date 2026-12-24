@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+    <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet" />
+    <title>إدارة طلبات التحويل — فرسان المرجان</title>
+    <meta
+      name="description"
+      content="لوحة الإدارة المستقلة لمراجعة طلبات التحويل البنكي وإعدادات الحساب في لعبة فرسان المرجان."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <!-- شاشة تسجيل الدخول الإداري -->
+    <main id="authView" class="auth-shell">
+      <section class="auth-card" aria-labelledby="authTitle">
+        <div class="auth-brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+          </div>
+          <div>
+            <p class="brand-kicker">فرسان المرجان — بوابة المشرف المستقلة</p>
+            <h1 id="authTitle" class="auth-title">تسجيل دخول إدارة التحويلات</h1>
+          </div>
+        </div>
+
+        <p class="auth-subtitle">
+          أدخل نطاق خادم اللعبة ورمز الإدارة المعتمد (<code>ADMIN_PANEL_SECRET</code>) للوصول إلى مراجعة الطلبات وإعدادات الحساب البنكي.
+        </p>
+
+        <form id="loginForm" class="auth-form" novalidate>
+          <div class="field-group">
+            <label for="apiBaseInput" class="field-label">رابط نطاق خادم اللعبة (API Origin)</label>
+            <input
+              id="apiBaseInput"
+              type="url"
+              dir="ltr"
+              class="input-control mono-input"
+              placeholder="https://your-game-domain.vercel.app"
+              autocomplete="url"
+            />
+            <span class="field-hint">اتركه فارغاً فقط إذا كانت اللوحة مرفوعة على نفس نطاق الخادم.</span>
+          </div>
+
+          <div class="field-group">
+            <label for="passcodeInput" class="field-label">رمز الدخول الإداري (ADMIN_PANEL_SECRET)</label>
+            <input
+              id="passcodeInput"
+              type="password"
+              dir="ltr"
+              class="input-control mono-input"
+              placeholder="••••••••••••••••"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+
+          <div id="authErrorBox" class="alert-box alert-error hidden" role="alert"></div>
+
+          <button id="loginSubmitBtn" type="submit" class="btn btn-primary btn-full">
+            دخول إلى لوحة المراجعة
+          </button>
+        </form>
+      </section>
+    </main>
+
+    <!-- واجهة لوحة الإدارة -->
+    <div id="dashboardView" class="app-shell hidden">
+      <div id="sidebarBackdrop" class="sidebar-backdrop hidden"></div>
+
+      <aside id="sidebar" class="sidebar" aria-label="التنقل الرئيسي">
+        <div class="sidebar-header">
+          <div class="brand-mark brand-mark-sm" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+            </svg>
+          </div>
+          <div class="sidebar-brand-text">
+            <strong>فرسان المرجان</strong>
+            <span>لوحة التحويلات المستقلة</span>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav">
+          <button type="button" class="nav-item active" data-tab="orders">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="16" y1="13" x2="8" y2="13" />
+                <line x1="16" y1="17" x2="8" y2="17" />
+              </svg>
+            </span>
+            <span class="nav-label">طلبات التحويل</span>
+            <span id="sidebarPendingBadge" class="nav-count tabular-nums">0</span>
+          </button>
+
+          <button type="button" class="nav-item" data-tab="players">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+            </span>
+            <span class="nav-label">بحث عن لاعب</span>
+          </button>
+
+          <button type="button" class="nav-item" data-tab="config">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="5" width="20" height="14" rx="2" />
+                <line x1="2" y1="10" x2="22" y2="10" />
+              </svg>
+            </span>
+            <span class="nav-label">بيانات التحويل البنكي</span>
+          </button>
+
+          <button type="button" class="nav-item" data-tab="notifications">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+              </svg>
+            </span>
+            <span class="nav-label">التنبيهات والإشعارات</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="server-meta">
+            <span class="meta-label">الخادم المتصل</span>
+            <code id="connectedOriginLabel" class="meta-value" dir="ltr">—</code>
+          </div>
+          <div class="server-meta">
+            <span class="meta-label">الفحص التلقائي</span>
+            <span id="lastPollLabel" class="meta-value tabular-nums">كل 20 ثانية</span>
+          </div>
+          <button id="logoutBtn" type="button" class="btn btn-ghost btn-full">
+            تسجيل الخروج
+          </button>
+        </div>
+      </aside>
+
+      <div class="main-column">
+        <header class="topbar">
+          <div class="topbar-right">
+            <button id="mobileMenuBtn" type="button" class="btn btn-ghost icon-btn mobile-only" aria-label="فتح القائمة">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="18" x2="21" y2="18" />
+              </svg>
+            </button>
+            <div>
+              <h2 id="topbarTitle" class="topbar-title">طلبات التحويل المباشر</h2>
+              <p id="topbarSubtitle" class="topbar-subtitle">فحص دوري كل 20 ثانية للطلبات الجديدة قيد المراجعة</p>
+            </div>
+          </div>
+
+          <div class="topbar-actions">
+            <button id="quickSoundBtn" type="button" class="btn btn-secondary">
+              <span id="quickSoundLabel">الصوت: مفعّل</span>
+            </button>
+            <button id="quickNotifyBtn" type="button" class="btn btn-secondary">
+              <span id="quickNotifyLabel">تفعيل إشعارات المتصفح</span>
+            </button>
+            <button id="manualRefreshBtn" type="button" class="btn btn-primary">
+              تحديث الآن
+            </button>
+          </div>
+        </header>
+
+        <div class="workspace-content">
+          <!-- شريط تنبيه وصول طلبات تحويل جديدة -->
+          <div id="newOrderBanner" class="new-order-banner hidden" role="status" aria-live="polite">
+            <div class="new-order-banner-main">
+              <div class="banner-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                </svg>
+              </div>
+              <div>
+                <strong id="newOrderBannerTitle">وصل طلب تحويل جديد قيد المراجعة</strong>
+                <p id="newOrderBannerDesc" class="banner-desc"></p>
+              </div>
+            </div>
+            <div class="new-order-banner-actions">
+              <button id="jumpToPendingBtn" type="button" class="btn btn-primary btn-sm">عرض المعلقة</button>
+              <button id="dismissBannerBtn" type="button" class="btn btn-ghost btn-sm">إغلاق</button>
+            </div>
+          </div>
+
+          <!-- شريط حالة العمليات العام -->
+          <div id="globalToastBox" class="alert-box hidden" role="status"></div>
+
+          <!-- تبويب: الطلبات -->
+          <section id="ordersSection" class="tab-section">
+            <div class="kpi-grid">
+              <article class="kpi-card">
+                <span class="kpi-label">قيد المراجعة</span>
+                <strong id="kpiPending" class="kpi-value kpi-amber tabular-nums">0</strong>
+                <span class="kpi-note">بانتظار الاعتماد أو الرفض</span>
+              </article>
+              <article class="kpi-card">
+                <span class="kpi-label">طلبات معتمدة</span>
+                <strong id="kpiApproved" class="kpi-value kpi-emerald tabular-nums">0</strong>
+                <span class="kpi-note">تم شحن الجواهر أو السفن</span>
+              </article>
+              <article class="kpi-card">
+                <span class="kpi-label">طلبات مرفوضة</span>
+                <strong id="kpiRejected" class="kpi-value kpi-red tabular-nums">0</strong>
+                <span class="kpi-note">دون أي إضافة للحساب</span>
+              </article>
+              <article class="kpi-card">
+                <span class="kpi-label">إجمالي الطلبات</span>
+                <strong id="kpiAll" class="kpi-value tabular-nums">0</strong>
+                <span class="kpi-note">السجل الكامل في Supabase</span>
+              </article>
+            </div>
+
+            <div class="toolbar-panel">
+              <div class="segmented-filters" role="tablist" aria-label="تصفية حسب الحالة">
+                <button type="button" class="seg-btn active" data-status="pending">
+                  قيد المراجعة (<span id="filterCountPending" class="tabular-nums">0</span>)
+                </button>
+                <button type="button" class="seg-btn" data-status="approved">
+                  المعتمدة (<span id="filterCountApproved" class="tabular-nums">0</span>)
+                </button>
+                <button type="button" class="seg-btn" data-status="rejected">
+                  المرفوضة (<span id="filterCountRejected" class="tabular-nums">0</span>)
+                </button>
+                <button type="button" class="seg-btn" data-status="all">
+                  الكل (<span id="filterCountAll" class="tabular-nums">0</span>)
+                </button>
+              </div>
+
+              <div class="search-wrap">
+                <input
+                  id="orderSearchInput"
+                  type="search"
+                  class="input-control"
+                  placeholder="بحث برقم المرجع، اسم اللاعب، البريد، الباقة، أو اسم المحوّل..."
+                />
+              </div>
+            </div>
+
+            <div id="ordersListContainer" class="orders-list"></div>
+          </section>
+
+          <!-- تبويب: البحث عن لاعب وعرض ملفه الكامل -->
+          <section id="playersSection" class="tab-section hidden">
+            <div class="toolbar-panel players-toolbar">
+              <form id="playerSearchForm" class="player-search-form" novalidate>
+                <input
+                  id="playerSearchInput"
+                  type="search"
+                  class="input-control player-search-input"
+                  placeholder="ابحث بالمعرّف (id) أو اسم اللاعب أو البريد الإلكتروني..."
+                  maxlength="80"
+                />
+                <button id="playerSearchBtn" type="submit" class="btn btn-primary btn-sm">
+                  بحث
+                </button>
+                <button id="playerClearBtn" type="button" class="btn btn-secondary btn-sm">
+                  مسح
+                </button>
+              </form>
+
+              <div class="player-sort-row">
+                <span class="player-sort-label">فرز سريع:</span>
+                <div class="segmented-filters player-sort-group" role="tablist" aria-label="فرز اللاعبين">
+                  <button type="button" class="seg-btn player-sort-btn active" data-sort="gold">
+                    الأعلى ذهباً
+                  </button>
+                  <button type="button" class="seg-btn player-sort-btn" data-sort="gems">
+                    الأعلى رصيداً/جواهر
+                  </button>
+                  <button type="button" class="seg-btn player-sort-btn" data-sort="profits">
+                    الأعلى أرباحاً
+                  </button>
+                  <button type="button" class="seg-btn player-sort-btn" data-sort="assets">
+                    الأعلى سفناً/أسلحة
+                  </button>
+                  <button type="button" class="seg-btn player-sort-btn" data-sort="recent">
+                    الأحدث نشاطاً
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="players-layout">
+              <aside class="players-results-panel" aria-label="نتائج البحث عن اللاعبين">
+                <div class="players-results-head">
+                  <strong>نتائج اللاعبين</strong>
+                  <span id="playersResultMeta" class="muted-meta tabular-nums">—</span>
+                </div>
+                <div id="playersListContainer" class="players-list"></div>
+              </aside>
+
+              <div id="playerDetailContainer" class="player-detail-panel" aria-live="polite"></div>
+            </div>
+          </section>
+
+          <!-- تبويب: إعدادات التحويل البنكي -->
+          <section id="configSection" class="tab-section hidden">
+            <div class="panel-card">
+              <div class="panel-header">
+                <div>
+                  <h3>بيانات التحويل المباشر المعروضة للاعبين</h3>
+                  <p>تُحفظ هذه البيانات في جدول <code>app_settings</code> وتظهر مباشرة داخل متجر الشحن في اللعبة.</p>
+                </div>
+                <span id="configUpdatedLabel" class="muted-meta tabular-nums"></span>
+              </div>
+
+              <form id="transferConfigForm" class="config-form">
+                <div class="form-grid-2">
+                  <div class="field-group">
+                    <label for="cfgBankName" class="field-label">اسم البنك أو الوسيلة *</label>
+                    <input id="cfgBankName" type="text" class="input-control" required maxlength="120" />
+                  </div>
+                  <div class="field-group">
+                    <label for="cfgAccountHolder" class="field-label">اسم المستفيد / صاحب الحساب *</label>
+                    <input id="cfgAccountHolder" type="text" class="input-control" required maxlength="120" />
+                  </div>
+                  <div class="field-group">
+                    <label for="cfgIban" class="field-label">رقم الآيبان (IBAN)</label>
+                    <input id="cfgIban" type="text" dir="ltr" class="input-control mono-input" maxlength="64" />
+                  </div>
+                  <div class="field-group">
+                    <label for="cfgAccountNumber" class="field-label">رقم الحساب البنكي</label>
+                    <input id="cfgAccountNumber" type="text" dir="ltr" class="input-control mono-input" maxlength="64" />
+                  </div>
+                  <div class="field-group">
+                    <label for="cfgStcPay" class="field-label">رقم STC Pay / المحفظة (اختياري)</label>
+                    <input id="cfgStcPay" type="text" dir="ltr" class="input-control mono-input" maxlength="64" />
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label for="cfgInstructions" class="field-label">تعليمات التحويل للاعب</label>
+                  <textarea id="cfgInstructions" rows="3" class="input-control" maxlength="600"></textarea>
+                </div>
+
+                <div class="form-actions">
+                  <button id="saveConfigBtn" type="submit" class="btn btn-primary">
+                    حفظ بيانات التحويل
+                  </button>
+                  <button id="reloadConfigBtn" type="button" class="btn btn-secondary">
+                    إعادة تحميل من الخادم
+                  </button>
+                </div>
+              </form>
+            </div>
+          </section>
+
+          <!-- تبويب: إعدادات التنبيهات -->
+          <section id="notificationsSection" class="tab-section hidden">
+            <div class="panel-card">
+              <div class="panel-header">
+                <div>
+                  <h3>تنبيهات وصول الطلبات الجديدة داخل اللوحة</h3>
+                  <p>تتحقق اللوحة تلقائياً من الطلبات المعلقة كل 20 ثانية وتُظهر تنبيهاً فور وصول أي طلب جديد.</p>
+                </div>
+              </div>
+
+              <div class="settings-rows">
+                <div class="setting-row">
+                  <div>
+                    <strong>التنبيه الصوتي داخل المتصفح</strong>
+                    <p>تشغيل نغمة تنبيه واضحة عند وصول طلب تحويل جديد أثناء فتح اللوحة.</p>
+                  </div>
+                  <button id="toggleSoundSettingBtn" type="button" class="btn btn-secondary">
+                    تفعيل / تعطيل
+                  </button>
+                </div>
+
+                <div class="setting-row">
+                  <div>
+                    <strong>إشعارات نظام التشغيل والمتصفح (Browser Notifications)</strong>
+                    <p id="browserPermDesc">حالة الإذن الحالية: جاري الفحص...</p>
+                  </div>
+                  <button id="requestBrowserPermBtn" type="button" class="btn btn-primary">
+                    طلب إذن الإشعارات
+                  </button>
+                </div>
+
+                <div class="setting-row">
+                  <div>
+                    <strong>اختبار نظام التنبيهات</strong>
+                    <p>تجربة الشريط التنبيهي والنغمة الصوتية وإشعار المتصفح للتأكد من عملها.</p>
+                  </div>
+                  <button id="testAlertBtn" type="button" class="btn btn-secondary">
+                    اختبار التنبيه الآن
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-header">
+                <div>
+                  <h3>الإشعارات الفورية الخارجية من الخادم (Telegram / Webhook)</h3>
+                  <p>يُرسل الخادم إشعاراً فورياً عند تسجيل أي طلب تحويل جديد من المتجر دون الحاجة لبقاء لوحة الإدارة مفتوحة.</p>
+                </div>
+              </div>
+              <div class="env-guide">
+                <p>لتفعيل إشعارات <strong>Telegram</strong> الفورية على خادم اللعبة (Vercel / Node)، أضف المتغيرات التالية في بيئة الخادم:</p>
+                <pre class="code-block" dir="ltr">TELEGRAM_BOT_TOKEN=123456:ABC...
+TELEGRAM_CHAT_ID=123456789
+# اختياري: رابط Webhook خارجي إضافي
+ORDER_ALERT_WEBHOOK_URL=https://...</pre>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- نافذة عرض صورة الإيصال بالحجم الكامل -->
+    <div id="receiptLightbox" class="lightbox-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+      <div class="lightbox-card">
+        <div class="lightbox-header">
+          <h3 id="lightboxTitle" class="lightbox-title">معاينة صورة الإيصال</h3>
+          <div class="lightbox-actions">
+            <a
+              id="lightboxOpenLink"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-secondary btn-sm"
+            >
+              فتح في تبويب جديد
+            </a>
+            <button id="lightboxCloseBtn" type="button" class="btn btn-ghost btn-sm">إغلاق</button>
+          </div>
+        </div>
+        <div class="lightbox-body">
+          <img id="lightboxImage" src="" alt="صورة إيصال التحويل بالحجم الكامل" class="lightbox-img" />
+        </div>
+      </div>
+    </div>
+
+    <script src="./config.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Allow: /download
+Disallow: /admin
+Disallow: /admin-panel
+Disallow: /api/
+
+Sitemap: https://kingsofthedeep.vercel.app/sitemap.xml

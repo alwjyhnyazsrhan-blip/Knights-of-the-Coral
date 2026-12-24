@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="notranslate">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- تفعيل وضع مصمم الكمبيوتر الدائم مع قفل التكبير والتصغير لمنع التحريك المشوه + إزاحة المحتوى فوق لوحة المفاتيح -->
+    <meta name="viewport" id="game-viewport" content="width=1024, initial-scale=0.38, minimum-scale=0.38, maximum-scale=0.38, user-scalable=no, interactive-widget=resizes-content" />
+    <meta name="google" content="notranslate" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;600;700&family=Tajawal:wght@500;700;800;900&display=swap" rel="stylesheet" />
+    <title>فرسان المرجان – لعبة الإمبراطورية والحروب البحرية</title>
+    <meta name="description" content="العب فرسان المرجان الآن على أندرويد وآيفون والكمبيوتر! ابنِ ميناءك، طوّر السفن والغواصات، اصطد الأسماك النادرة، وشارك في حروب القبائل." />
+    <meta name="keywords" content="فرسان المرجان, لعبة قراصنة, لعبة حروب بحرية, لعبة استراتيجية, صيد أسماك, ألعاب أونلاين عربية, تطبيق أندرويد, تطبيق آيفون, تحميل لعبة فرسان المرجان" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="google-site-verification" content="t_RxoiZ_2tRTdm8zXkVC6HAil9H9zZtGNCu9Zhjz6pw" />
+    <link rel="canonical" href="https://kingsofthedeep.vercel.app/" />
+
+    <!-- OpenGraph Social Cards -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ar_AR" />
+    <meta property="og:site_name" content="فرسان المرجان" />
+    <meta property="og:title" content="فرسان المرجان – لعبة القراصنة والحروب البحرية" />
+    <meta property="og:description" content="العب فرسان المرجان الآن على أندرويد وآيفون والكمبيوتر! ابنِ ميناءك، طوّر السفن والغواصات، اصطد الأسماك النادرة، وشارك في حروب القبائل." />
+    <meta property="og:url" content="https://kingsofthedeep.vercel.app/" />
+    <meta property="og:image" content="https://kingsofthedeep.vercel.app/og-cover.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="فرسان المرجان - لعبة القراصنة والحروب البحرية" />
+
+    <!-- Twitter / X Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="فرسان المرجان – لعبة القراصنة والحروب البحرية" />
+    <meta name="twitter:description" content="العب فرسان المرجان الآن على أندرويد وآيفون والكمبيوتر! ابنِ ميناءك، طوّر السفن والغواصات، اصطد الأسماك النادرة، وشارك في حروب القبائل." />
+    <meta name="twitter:image" content="https://kingsofthedeep.vercel.app/og-cover.jpg" />
+
+    <!-- PWA / App Installation Tags (Android, iOS, Desktop) -->
+    <meta name="theme-color" content="#0b1329" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="فرسان المرجان" />
+    <meta name="application-name" content="فرسان المرجان" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=2" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png?v=2" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2" />
+
+    <!-- Structured Data for Google Search Rich Snippets -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": ["VideoGame", "WebApplication"],
+        "name": "فرسان المرجان",
+        "alternateName": "Coral Knights",
+        "applicationCategory": "GameApplication",
+        "genre": ["Strategy", "Adventure", "Multiplayer"],
+        "operatingSystem": "Android, iOS, Windows, macOS, Web",
+        "inLanguage": "ar",
+        "url": "https://kingsofthedeep.vercel.app/",
+        "image": "https://kingsofthedeep.vercel.app/og-cover.jpg",
+        "description": "العب فرسان المرجان الآن على أندرويد وآيفون والكمبيوتر! ابنِ ميناءك، طوّر السفن والغواصات، اصطد الأسماك النادرة، وشارك في حروب القبائل.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    </script>
+
+    <script>
+      // Keep canonical and OpenGraph URL aligned with the active deployment origin
+      (function() {
+        try {
+          var currentUrl = window.location.origin + window.location.pathname;
+          var canonical = document.querySelector('link[rel="canonical"]');
+          if (canonical && /^https?:\/\//i.test(window.location.origin)) {
+            canonical.setAttribute('href', currentUrl);
+          }
+          var ogUrl = document.querySelector('meta[property="og:url"]');
+          if (ogUrl && /^https?:\/\//i.test(window.location.origin)) {
+            ogUrl.setAttribute('content', currentUrl);
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <script>
+      // فرض وتثبيت وضع مصمم الكمبيوتر (Desktop Site) تلقائياً مع قفل التكبير/التصغير (Disable Pinch/Double-tap Zoom)
+      (function() {
+        function enforceDesktopSite() {
+          var meta = document.getElementById('game-viewport') || document.querySelector('meta[name="viewport"]');
+          if (!meta) {
+            meta = document.createElement('meta');
+            meta.id = 'game-viewport';
+            meta.name = 'viewport';
+            document.head.appendChild(meta);
+          }
+
+          var desktopWidth = 1024;
+          var physicalWidth = window.screen ? window.screen.width : window.innerWidth;
+          if (window.innerWidth && window.innerWidth > 0 && window.innerWidth < physicalWidth) {
+            physicalWidth = window.innerWidth;
+          }
+
+          var nextContent;
+          if (physicalWidth < desktopWidth) {
+            var scale = Math.floor((physicalWidth / desktopWidth) * 10000) / 10000;
+            // تثبيت المقياس تماماً (minimum-scale = maximum-scale = scale) لمنع أي تكبير أو تصغير مع دعم رفع المحتوى فوق لوحة المفاتيح
+            nextContent = 'width=' + desktopWidth + ', initial-scale=' + scale + ', minimum-scale=' + scale + ', maximum-scale=' + scale + ', user-scalable=no, interactive-widget=resizes-content';
+          } else {
+            nextContent = 'width=' + desktopWidth + ', initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content';
+          }
+          if (meta.getAttribute('content') !== nextContent) {
+            meta.setAttribute('content', nextContent);
+          }
+          if (window.scrollX !== 0) {
+            window.scrollTo(0, window.scrollY || 0);
+          }
+        }
+
+        enforceDesktopSite();
+        window.addEventListener('resize', enforceDesktopSite);
+        window.addEventListener('scroll', function() {
+          if (window.scrollX !== 0) {
+            window.scrollTo(0, window.scrollY || 0);
+          }
+        }, { passive: true });
+        window.addEventListener('orientationchange', function() {
+          setTimeout(enforceDesktopSite, 100);
+        });
+
+        // منع التكبير والتصغير بإصبعين (Pinch-to-zoom) دون إبطاء النقرات الفردية على الأزرار
+        window.addEventListener('touchmove', function(e) {
+          if (e.touches && e.touches.length > 1) {
+            e.preventDefault();
+          }
+        }, { passive: false });
+
+        // منع إيماءات التكبير الخاصة بـ WebKit / iOS
+        window.addEventListener('gesturestart', function(e) {
+          e.preventDefault();
+        }, { passive: false });
+        window.addEventListener('gesturechange', function(e) {
+          e.preventDefault();
+        }, { passive: false });
+        window.addEventListener('gestureend', function(e) {
+          e.preventDefault();
+        }, { passive: false });
+      })();
+    </script>
+
+    <style>
+      html, body, #root {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        min-width: 1024px;
+        max-width: 100%;
+        height: 100%;
+        overflow: hidden;
+        overflow-x: hidden;
+        overscroll-behavior: none;
+        overscroll-behavior-x: none;
+        touch-action: pan-y;
+        -webkit-user-select: none;
+        user-select: none;
+        background-color: #041517;
+        color: #e6faf7;
+        font-family: 'Tajawal', 'Readex Pro', system-ui, sans-serif;
+        font-size: 19px;
+      }
+      .initial-loader {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        width: 100%;
+        background: radial-gradient(circle at center, #0d3a40 0%, #041517 100%);
+        gap: 16px;
+      }
+      .initial-spinner {
+        width: 48px;
+        height: 48px;
+        border: 4px solid rgba(45, 212, 191, 0.2);
+        border-top-color: #f07c4a;
+        border-radius: 50%;
+        animation: spin 1s infinite linear;
+      }
+      @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+    </style>
+    <script>
+      window.__appLoaded = false;
+      // Global function to force fresh reload without browser storage
+      window.clearCacheAndReload = function() {
+        try {
+          if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.getRegistrations().then(function(regs) {
+              regs.forEach(function(r) { r.unregister(); });
+            });
+          }
+        } catch(err) {
+          console.warn('Error refreshing service worker:', err);
+        }
+        setTimeout(function() {
+          try {
+            var nextUrl = new URL(window.location.href);
+            nextUrl.searchParams.set('_r', String(Date.now()));
+            window.location.replace(nextUrl.toString());
+          } catch (e) {
+            window.location.reload();
+          }
+        }, 100);
+      };
+      window.addEventListener('error', function(e) {
+        var msg = e.message || '';
+        if (msg.indexOf('WebSocket') !== -1 || msg.indexOf('ws://') !== -1 || msg.indexOf('wss://') !== -1 || msg.indexOf('closed without opened') !== -1) {
+          e.preventDefault();
+          return;
+        }
+        if (msg === 'Script error.' && (!e.filename || e.lineno === 0)) {
+          e.preventDefault();
+          return;
+        }
+        console.error('[CRITICAL APPLICATION ERROR]', e);
+      });
+      window.addEventListener('unhandledrejection', function(e) {
+        var reasonMsg = e.reason ? (e.reason.message || String(e.reason)) : '';
+        if (reasonMsg.indexOf('WebSocket') !== -1 || reasonMsg.indexOf('ws://') !== -1 || reasonMsg.indexOf('wss://') !== -1 || reasonMsg.indexOf('closed without opened') !== -1) {
+          e.preventDefault();
+          return;
+        }
+        console.error('[UNHANDLED PROMISE REJECTION]', e.reason);
+      });
+    </script>
+  </head>
+  <body>
+    <div id="root">
+      <div class="initial-loader" id="initial-loader-wrapper">
+        <div style="font-size: 40px; filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.5));">⚓</div>
+        <div class="initial-spinner"></div>
+        <div id="initial-loader-msg" style="font-size: 17px; color: #38bdf8; font-weight: bold; margin-top: 8px; text-shadow: 0 0 8px rgba(56, 189, 248, 0.4);">جاري تحميل لعبة فرسان المرجان...</div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

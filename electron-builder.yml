@@ -1,0 +1,41 @@
+appId: com.kingsofthedeep.app
+productName: Coral Knights
+copyright: Copyright © 2026 Coral Knights
+npmRebuild: false
+
+directories:
+  buildResources: build
+  output: ../release/windows
+
+files:
+  - main.cjs
+  - preload.cjs
+  - offline.html
+  - app-config.json
+  - package.json
+  - build/icon.png
+  - build/icon.ico
+
+asar: true
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: build/icon.ico
+  artifactName: Kings-of-the-Deep-Setup-${version}.${ext}
+  verifyUpdateCodeSignature: false
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: فرسان المرجان
+  uninstallDisplayName: فرسان المرجان
+  deleteAppDataOnUninstall: false
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  installerHeaderIcon: build/icon.ico

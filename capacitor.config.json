@@ -1,0 +1,23 @@
+{
+  "appId": "com.kingsofthedeep.app",
+  "appName": "فرسان المرجان",
+  "webDir": "capacitor-web",
+  "server": {
+    "url": "https://kingsofthedeep.vercel.app",
+    "cleartext": false,
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false,
+    "backgroundColor": "#0b1329"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 0,
+      "backgroundColor": "#0b1329",
+      "showSpinner": false
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "king-of-deep-desktop",
+  "productName": "Coral Knights",
+  "version": "1.0.0",
+  "description": "تطبيق سطح المكتب الرسمي للعبة فرسان المرجان",
+  "author": "Coral Knights",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis --x64 --config ../electron-builder.yml"
+  },
+  "devDependencies": {
+    "electron": "^35.2.0",
+    "electron-builder": "^26.0.12"
+  }
+}

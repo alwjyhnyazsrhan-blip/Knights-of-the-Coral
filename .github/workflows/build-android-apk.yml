@@ -1,0 +1,243 @@
+name: Build Android APK (Capacitor)
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_url:
+        description: 'Hosted game URL (must use https://)'
+        required: false
+        default: 'https://kingsofthedeep.vercel.app'
+      build_type:
+        description: 'APK build type'
+        required: true
+        type: choice
+        options:
+          - debug
+          - release
+        default: debug
+  push:
+    tags:
+      - 'v*'
+      - 'android-v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    name: Build فرسان المرجان Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Java 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Configure preinstalled Android SDK and accept licenses
+        shell: bash
+        run: |
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [ ! -d "$SDK_DIR" ] && [ -d "/usr/local/lib/android/sdk" ]; then
+            SDK_DIR="/usr/local/lib/android/sdk"
+          fi
+          if [ ! -d "$SDK_DIR" ]; then
+            echo "Android SDK directory not found at $SDK_DIR" >&2
+            exit 1
+          fi
+
+          echo "ANDROID_HOME=${SDK_DIR}" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=${SDK_DIR}" >> "$GITHUB_ENV"
+          echo "${SDK_DIR}/platform-tools" >> "$GITHUB_PATH"
+
+          # Locate sdkmanager under cmdline-tools without relying on deprecated `tools` package
+          SDKMANAGER=""
+          if [ -x "${SDK_DIR}/cmdline-tools/latest/bin/sdkmanager" ]; then
+            SDKMANAGER="${SDK_DIR}/cmdline-tools/latest/bin/sdkmanager"
+          else
+            SDKMANAGER="$(find "${SDK_DIR}/cmdline-tools" -maxdepth 3 -type f -name sdkmanager 2>/dev/null | sort -V | tail -n 1 || true)"
+          fi
+          if [ -z "$SDKMANAGER" ]; then
+            SDKMANAGER="$(command -v sdkmanager || true)"
+          fi
+          if [ -n "$SDKMANAGER" ]; then
+            echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          fi
+
+          echo "Using SDK_DIR=${SDK_DIR}"
+          echo "Using SDKMANAGER=${SDKMANAGER:-none}"
+          echo "Preinstalled platforms:"
+          ls -1 "${SDK_DIR}/platforms" 2>/dev/null || true
+          echo "Preinstalled build-tools:"
+          ls -1 "${SDK_DIR}/build-tools" 2>/dev/null || true
+
+          if [ -n "$SDKMANAGER" ]; then
+            # Avoid SIGPIPE (exit 141) from `yes` terminating the step under `set -o pipefail`
+            set +o pipefail
+            yes | "$SDKMANAGER" --sdk_root="${SDK_DIR}" --licenses >/dev/null 2>&1 || true
+
+            MISSING_PKGS=""
+            if [ ! -d "${SDK_DIR}/platform-tools" ]; then
+              MISSING_PKGS="${MISSING_PKGS} platform-tools"
+            fi
+            if [ ! -d "${SDK_DIR}/platforms/android-35" ]; then
+              MISSING_PKGS="${MISSING_PKGS} platforms;android-35"
+            fi
+            if [ ! -d "${SDK_DIR}/build-tools/35.0.0" ]; then
+              MISSING_PKGS="${MISSING_PKGS} build-tools;35.0.0"
+            fi
+
+            if [ -n "$MISSING_PKGS" ]; then
+              echo "Installing missing Android SDK packages:${MISSING_PKGS}"
+              # shellcheck disable=SC2086
+              "$SDKMANAGER" --sdk_root="${SDK_DIR}" ${MISSING_PKGS}
+              yes | "$SDKMANAGER" --sdk_root="${SDK_DIR}" --licenses >/dev/null 2>&1 || true
+            else
+              echo "All required Android SDK packages (platform-tools, android-35, build-tools 35.0.0) are already preinstalled."
+            fi
+          fi
+
+          ls -la "${SDK_DIR}/licenses" 2>/dev/null || true
+
+      - name: Install ImageMagick for crisp launcher icons
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends imagemagick
+
+      - name: Resolve target URL and build options
+        id: meta
+        env:
+          INPUT_URL: ${{ github.event.inputs.app_url }}
+          VAR_URL: ${{ vars.APP_URL }}
+          INPUT_BUILD_TYPE: ${{ github.event.inputs.build_type }}
+        run: |
+          APP_URL="${INPUT_URL:-${VAR_URL:-https://kingsofthedeep.vercel.app}}"
+          echo "app_url=${APP_URL%/}" >> "$GITHUB_OUTPUT"
+
+          if [ -n "${INPUT_BUILD_TYPE}" ]; then
+            BUILD_TYPE="${INPUT_BUILD_TYPE}"
+          elif [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            BUILD_TYPE="release"
+          else
+            BUILD_TYPE="debug"
+          fi
+          echo "build_type=${BUILD_TYPE}" >> "$GITHUB_OUTPUT"
+
+          VERSION_NAME="$(node -p "require('./package.json').version")"
+          echo "version_name=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
+          echo "version_code=${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+
+      - name: Install Capacitor CLI & Android runtime (without modifying package.json)
+        run: npm install --no-save @capacitor/core@^7 @capacitor/cli@^7 @capacitor/android@^7
+
+      - name: Generate and patch Android Capacitor project
+        env:
+          APP_URL: ${{ steps.meta.outputs.app_url }}
+          APP_VERSION_NAME: ${{ steps.meta.outputs.version_name }}
+          APP_VERSION_CODE: ${{ steps.meta.outputs.version_code }}
+        run: |
+          rm -rf android
+          npx cap add android
+          node .github/scripts/patch-android.mjs
+          npx cap sync android
+
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          printf 'sdk.dir=%s\n' "$SDK_DIR" > android/local.properties
+
+          # Ensure Gradle's compileSdkVersion platform package is installed & licensed
+          COMPILE_SDK="$(grep -Eo 'compileSdkVersion[[:space:]]*=[[:space:]]*[0-9]+' android/variables.gradle 2>/dev/null | grep -Eo '[0-9]+' | head -n 1 || true)"
+          if [ -n "$COMPILE_SDK" ] && [ ! -d "${SDK_DIR}/platforms/android-${COMPILE_SDK}" ]; then
+            SDKMANAGER="${SDK_DIR}/cmdline-tools/latest/bin/sdkmanager"
+            if [ ! -x "$SDKMANAGER" ]; then
+              SDKMANAGER="$(find "${SDK_DIR}/cmdline-tools" -maxdepth 3 -type f -name sdkmanager 2>/dev/null | sort -V | tail -n 1 || true)"
+            fi
+            if [ -z "$SDKMANAGER" ]; then
+              SDKMANAGER="$(command -v sdkmanager || true)"
+            fi
+            if [ -n "$SDKMANAGER" ]; then
+              set +o pipefail
+              yes | "$SDKMANAGER" --sdk_root="${SDK_DIR}" --licenses >/dev/null 2>&1 || true
+              "$SDKMANAGER" --sdk_root="${SDK_DIR}" "platforms;android-${COMPILE_SDK}" || true
+            fi
+          fi
+
+      - name: Decode optional Android release keystore
+        id: signing
+        if: steps.meta.outputs.build_type == 'release'
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "${RUNNER_TEMP}/release.keystore"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+            echo "ANDROID_KEYSTORE_PATH=${RUNNER_TEMP}/release.keystore" >> "$GITHUB_ENV"
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "No keystore secrets found; release APK will be built unsigned."
+          fi
+
+      - name: Build Android APK
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          if [ "${{ steps.meta.outputs.build_type }}" = "release" ]; then
+            ./gradlew assembleRelease --no-daemon
+          else
+            ./gradlew assembleDebug --no-daemon
+          fi
+
+      - name: Collect APK output
+        id: apk
+        run: |
+          mkdir -p release/android
+          if [ "${{ steps.meta.outputs.build_type }}" = "release" ]; then
+            SRC="$(find android/app/build/outputs/apk/release -name '*.apk' | head -n 1)"
+            if [ "${{ steps.signing.outputs.signed }}" = "true" ]; then
+              DEST="release/android/Kings-of-the-Deep-v${{ steps.meta.outputs.version_name }}.apk"
+            else
+              DEST="release/android/Kings-of-the-Deep-v${{ steps.meta.outputs.version_name }}-unsigned.apk"
+            fi
+          else
+            SRC="$(find android/app/build/outputs/apk/debug -name '*.apk' | head -n 1)"
+            DEST="release/android/Kings-of-the-Deep-v${{ steps.meta.outputs.version_name }}-debug.apk"
+          fi
+          if [ -z "$SRC" ] || [ ! -f "$SRC" ]; then
+            echo "APK output file not found!" >&2
+            exit 1
+          fi
+          cp "$SRC" "$DEST"
+          echo "apk_path=$DEST" >> "$GITHUB_OUTPUT"
+          ls -lh "$DEST"
+
+      - name: Cleanup decoded keystore
+        if: always()
+        run: rm -f "${RUNNER_TEMP}/release.keystore"
+
+      - name: Upload APK as GitHub Actions Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kings-of-the-Deep-Android-APK
+          path: ${{ steps.apk.outputs.apk_path }}
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Attach APK to GitHub Release (on tag push)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ steps.apk.outputs.apk_path }}
+          generate_release_notes: true

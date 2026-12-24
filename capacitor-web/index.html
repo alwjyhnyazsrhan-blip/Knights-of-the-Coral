@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>فرسان المرجان</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif;
+        background: radial-gradient(circle at 50% 20%, #0e7490 0%, #0b1329 52%, #030914 100%);
+        color: #f0f9ff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+      }
+      .card {
+        width: min(92vw, 420px);
+        padding: 32px 24px;
+        border-radius: 20px;
+        background: rgba(6, 20, 44, 0.88);
+        border: 1px solid rgba(56, 189, 248, 0.25);
+        box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55);
+      }
+      h1 {
+        margin: 0 0 12px;
+        font-size: 26px;
+        color: #fef08a;
+      }
+      p {
+        margin: 0 0 24px;
+        font-size: 16px;
+        line-height: 1.7;
+        color: #bae6fd;
+      }
+      button {
+        appearance: none;
+        border: none;
+        border-radius: 12px;
+        background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
+        color: #ffffff;
+        font-size: 16px;
+        font-weight: 700;
+        padding: 13px 28px;
+        cursor: pointer;
+        width: 100%;
+      }
+      button:active {
+        transform: scale(0.98);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <h1>فرسان المرجان</h1>
+      <p>تعذّر الاتصال بخادم اللعبة حالياً. تأكد من اتصالك بالإنترنت ثم حاول مرة أخرى.</p>
+      <button type="button" onclick="window.location.replace('https://kingsofthedeep.vercel.app/')">
+        إعادة المحاولة
+      </button>
+    </main>
+  </body>
+</html>
