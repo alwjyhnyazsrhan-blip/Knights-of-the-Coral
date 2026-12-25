@@ -1,4 +1,4 @@
-// Warning & Detonation Audio Engine (المقطع الصوتي المصاحب لرسالة التفجير)
+// Warning & Detonation Audio Engine (المقطع الصوتي المصاحب لبرقية الدمار)
 
 import { isAudioMuted, WEAPON_AUDIO_URLS } from './explosionSound';
 
@@ -25,7 +25,7 @@ export function playDetonationWarningVoiceAndSound() {
       }
     }
 
-    const audio = new Audio(WEAPON_AUDIO_URLS.detonationMessageClip);
+    const audio = new Audio(WEAPON_AUDIO_URLS.detonationWarningVoice);
     audio.preload = 'auto';
     audio.volume = 1.0;
     audio.onended = () => {

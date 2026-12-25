@@ -143,7 +143,7 @@ export const DEFAULT_BG_THEME = 'pirate_bay';
 export const HARBOR_BACKGROUNDS: HarborBackgroundOption[] = [
   {
     id: 'pirate_bay',
-    title: 'بحيرة المرجان الإمبراطورية (الرئيسية)',
+    title: 'بحيرة الظلام الإمبراطورية (الرئيسية)',
     subtitle: 'المرفأ الرئيسي الجديد — أرصفة رخامية ومياه زمردية صافية',
     image: CLIENT_NEW_HARBOR_BG,
     nightImage: CLIENT_NEW_HARBOR_BG,
@@ -153,7 +153,7 @@ export const HARBOR_BACKGROUNDS: HarborBackgroundOption[] = [
   },
   {
     id: 'pirate_bay_night',
-    title: 'خليج المرجان — السكون المسائي',
+    title: 'خليج الظلام — السكون المسائي',
     subtitle: 'واجهة الميناء الجديدة بإضاءة هادئة ومتوازنة',
     image: CLIENT_NEW_HARBOR_BG,
     priceGold: 0,
@@ -774,7 +774,7 @@ export const shipsData: ShipData[] = [
   { level: 4, name: "اليخت", storageCapacity: 5000, storageWithLucky: 10000, withoutCrewFishing: 10, sailorFishing: 5, withoutCrewFill: "10د", withoutCrewPlusLucky: "10د", sailor: "5د", sailorPlusLucky: "5د", fishTypes: ["كنعد", "بياض"] },
   { level: 5, name: "الشراعي", storageCapacity: 6000, storageWithLucky: 12000, withoutCrewFishing: 12, sailorFishing: 6, withoutCrewFill: "12د", withoutCrewPlusLucky: "12د", sailor: "6د", sailorPlusLucky: "6د", fishTypes: ["بدح", "حريد"] },
   { level: 6, name: "السندباد", storageCapacity: 7000, storageWithLucky: 14000, withoutCrewFishing: 14, sailorFishing: 7, withoutCrewFill: "14د", withoutCrewPlusLucky: "14د", sailor: "7د", sailorPlusLucky: "7د", fishTypes: ["تونة", "باراكودا"] },
-  { level: 7, name: "المرجان", storageCapacity: 8000, storageWithLucky: 16000, withoutCrewFishing: 16, sailorFishing: 8, withoutCrewFill: "16د", withoutCrewPlusLucky: "16د", sailor: "8د", sailorPlusLucky: "8د", fishTypes: ["سلطان إبراهيم", "سبيطي"] },
+  { level: 7, name: "العاصفة", storageCapacity: 8000, storageWithLucky: 16000, withoutCrewFishing: 16, sailorFishing: 8, withoutCrewFill: "16د", withoutCrewPlusLucky: "16د", sailor: "8د", sailorPlusLucky: "8د", fishTypes: ["سلطان إبراهيم", "سبيطي"] },
   { level: 8, name: "ترولر الأعماق", storageCapacity: 9000, storageWithLucky: 18000, withoutCrewFishing: 18, sailorFishing: 9, withoutCrewFill: "18د", withoutCrewPlusLucky: "18د", sailor: "9د", sailorPlusLucky: "9د", fishTypes: ["أبو سيف", "لقز"] },
   { level: 9, name: "واحة البحار", storageCapacity: 10000, storageWithLucky: 20000, withoutCrewFishing: 20, sailorFishing: 10, withoutCrewFill: "20د", withoutCrewPlusLucky: "20د", sailor: "10د", sailorPlusLucky: "10د", fishTypes: ["ماكريل", "دولفين"] },
   { level: 10, name: "المقدام", storageCapacity: 12000, storageWithLucky: 24000, withoutCrewFishing: 22, sailorFishing: 11, withoutCrewFill: "22د", withoutCrewPlusLucky: "22د", sailor: "11د", sailorPlusLucky: "11د", fishTypes: ["روبيان", "سلطعون"] },
@@ -832,7 +832,7 @@ export const SHOP_SHIPS: ShopShipSpec[] = [
   { level: 4, name: 'اليخت', subName: 'مركب شراعي عريض ومستقر', hook: 400, cargo: 5000, heart: 4000, durationStr: '10د', power: 80, armor: 80, fishTypes: ['كنعد', 'بياض'], price: 5500, emoji: '⛵', image: "https://raw.githubusercontent.com/alwjyhnyazsrhan-blip/my-game-assets/refs/heads/main/ship_04.png" },
   { level: 5, name: 'الشراعي', subName: 'سفينة تجارية بحجم مدمج للربح السريع', hook: 800, cargo: 6000, heart: 8000, durationStr: '12د', power: 160, armor: 160, fishTypes: ['بدح', 'حريد'], price: 18000, emoji: '🚢', image: "https://raw.githubusercontent.com/alwjyhnyazsrhan-blip/my-game-assets/refs/heads/main/ship_05.png" },
   { level: 6, name: 'السندباد', subName: 'سفينة تجارية بسعة تخزين مضاعفة', hook: 1500, cargo: 7000, heart: 15000, durationStr: '14د', power: 300, armor: 300, fishTypes: ['تونة', 'باراكودا'], price: 36000, emoji: '🚢', image: "https://raw.githubusercontent.com/alwjyhnyazsrhan-blip/my-game-assets/refs/heads/main/ship_06.png" },
-  { level: 7, name: 'المرجان', subName: 'حراقة سريعة ومسلحة بمدافع خفيفة', hook: 3000, cargo: 8000, heart: 30000, durationStr: '16د', power: 600, armor: 600, fishTypes: ['سلطان إبراهيم', 'سبيطي'], price: 70000, emoji: '⚔️', image: "https://raw.githubusercontent.com/alwjyhnyazsrhan-blip/my-game-assets/refs/heads/main/ship_07.png" },
+  { level: 7, name: 'العاصفة', subName: 'حراقة سريعة ومسلحة بمدافع خفيفة', hook: 3000, cargo: 8000, heart: 30000, durationStr: '16د', power: 600, armor: 600, fishTypes: ['سلطان إبراهيم', 'سبيطي'], price: 70000, emoji: '⚔️', image: "https://raw.githubusercontent.com/alwjyhnyazsrhan-blip/my-game-assets/refs/heads/main/ship_07.png" },
   { level: 8, name: 'ترولر الأعماق', subName: 'فرقاطة حديدية للهجوم والدفاع المتوازن', hook: 6000, cargo: 9000, heart: 60000, durationStr: '18د', power: 1200, armor: 1200, fishTypes: ['أبو سيف', 'لقز'], price: 90000, emoji: '⚔️', image: "https://raw.githubusercontent.com/alwjyhnyazsrhan-blip/my-game-assets/refs/heads/main/ship_08.png" },
   { level: 9, name: 'واحة البحار', subName: 'سفينة التاج المزينة بأفخم الأخشاب', hook: 10000, cargo: 10000, heart: 100000, durationStr: '20د', power: 2000, armor: 2000, fishTypes: ['ماكريل', 'دولفين'], price: 135000, emoji: '👑', image: "https://raw.githubusercontent.com/alwjyhnyazsrhan-blip/my-game-assets/refs/heads/main/ship_09.png" },
   { level: 10, name: 'المقدام', subName: 'سفينة قيادة الأساطيل البحرية الكبرى', hook: 20000, cargo: 12000, heart: 200000, durationStr: '22د', power: 4000, armor: 4000, fishTypes: ['روبيان', 'سلطعون'], price: 200000, emoji: '⚓', image: "https://raw.githubusercontent.com/alwjyhnyazsrhan-blip/my-game-assets/refs/heads/main/ship_10.png" },
@@ -847,7 +847,7 @@ export const SHOP_SHIPS: ShopShipSpec[] = [
   { level: 19, name: 'سفينة الأفق الملكي', subName: 'سفينة الأفق الملكي التي لا تُقهر في معركة', hook: 10240000, cargo: 36000, heart: 102400000, durationStr: '40د', power: 204800, armor: 204800, fishTypes: ['الفراشة الملكية', 'حبار الأعماق'], price: 22000000, emoji: '🏆', image: "https://raw.githubusercontent.com/alwjyhnyazsrhan-blip/my-game-assets/refs/heads/main/19_alnasr.png", rarity: 'ملحمي', description: 'سفينة الأفق الملكي، ترفع راية الفوز في كافة المعارك وتجلب غنائم طائلة للحاكم.' },
   { level: 20, name: 'سفينة الجحيم', subName: 'لهيب الجحيم المشتعل في أعالي البحار', hook: 20480000, cargo: 40000, heart: 204800000, durationStr: '42د', power: 409600, armor: 409600, fishTypes: ['سمكة التنين', 'سمكة الشيطان الأسود'], price: 30000000, emoji: '✨', image: "https://raw.githubusercontent.com/alwjyhnyazsrhan-blip/my-game-assets/refs/heads/main/20_alhaymana.png", rarity: 'ملحمي', description: 'سفينة الجحيم المتوهجة بنيران الأعماق، ترهب وحوش المحيط السحيق وتملك متانة لا تضاهى لتخزين الذهب.' },
   { level: 21, name: 'سفينة درع المحيط', subName: 'سفينة درع المحيط المصفحة الأسطورية', hook: 40960000, cargo: 45000, heart: 409600000, durationStr: '44د', power: 819200, armor: 819200, fishTypes: ['سمكة الموج الذهبي', 'سمكة الدرع الأزرق'], price: 50000000, emoji: '🛡️', image: "https://raw.githubusercontent.com/alwjyhnyazsrhan-blip/my-game-assets/refs/heads/main/21_ali3sar.png", rarity: 'ملحمي', description: 'سفينة درع المحيط المهيبة، تحتمي بدرع السلاحف البحرية الصلب وتصطاد أندر الأسماك المدرعة.' },
-  { level: 22, name: 'سفينة السلطعون', subName: 'سفينة السلطعون الحديدي الجبار', hook: 81920000, cargo: 50000, heart: 819200000, durationStr: '46د', power: 1638400, armor: 1638400, fishTypes: ['سمكة الرمل الذهبي', 'سمكة المرجان'], price: 80000000, emoji: '🦀', image: "https://raw.githubusercontent.com/alwjyhnyazsrhan-blip/my-game-assets/refs/heads/main/22_althalam.png", rarity: 'ملحمي', description: 'سفينة السلطعون المدرعة بكماشات الفولاذ الأحمر، تكتسح الشعاب المرجانية العميقة...' },
+  { level: 22, name: 'سفينة السلطعون', subName: 'سفينة السلطعون الحديدي الجبار', hook: 81920000, cargo: 50000, heart: 819200000, durationStr: '46د', power: 1638400, armor: 1638400, fishTypes: ['سمكة الرمل الذهبي', 'سمكة المرجان'], price: 80000000, emoji: '🦀', image: "https://raw.githubusercontent.com/alwjyhnyazsrhan-blip/my-game-assets/refs/heads/main/22_althalam.png", rarity: 'ملحمي', description: 'سفينة السلطعون المدرعة بكماشات الفولاذ الأحمر، تكتسح الأعماق البحرية المظلمة...' },
   { level: 23, name: 'سفينة الأفعى البحرية', subName: 'حامية الأعماق وسفينة الأفعى البحرية السريعة', hook: 163840000, cargo: 55000, heart: 1638400000, durationStr: '48د', power: 3276800, armor: 3276800, fishTypes: ['سمكة المانتا الملكية', 'سمكة الزرقاء'], price: 110000000, emoji: '🐍', image: "https://raw.githubusercontent.com/alwjyhnyazsrhan-blip/my-game-assets/refs/heads/main/23_almalakiya.png", rarity: 'ملحمي', description: 'سفينة الأفعى البحرية الانسيابية، تناور بين التيارات وتصطاد أسماك المانتا والزرقاء...' },
   { level: 24, name: 'سفينة شمس المحيط', subName: 'سفينة شمس المحيط المتألقة', hook: 327680000, cargo: 60000, heart: 3276800000, durationStr: '50د', power: 6553600, armor: 6553600, fishTypes: ['سمكة القمر البنفسجي', 'سمكة الزمرد الأزرق'], price: 140000000, emoji: '☀️', image: "https://raw.githubusercontent.com/alwjyhnyazsrhan-blip/my-game-assets/refs/heads/main/24_almuheet.png", rarity: 'أسطوري', description: 'سفينة شمس المحيط الأسطورية، تجوب المياه الزمردية وتصمد أمام أكبر الوحوش البحرية...' },
   { level: 25, name: 'سفينة الدلفين الأزرق', subName: 'سفينة الدلفين الأزرق السريعة الرشيقة', hook: 655360000, cargo: 65000, heart: 6553600000, durationStr: '52د', power: 13107200, armor: 13107200, fishTypes: ['سمكة الأسد البحرية', 'سمكة السييلاكانت'], price: 160000000, emoji: '🐬', image: "https://raw.githubusercontent.com/alwjyhnyazsrhan-blip/my-game-assets/refs/heads/main/ship-25.png", rarity: 'أسطوري', description: 'تنطلق برشاقة الدلفين الأزرق في أعالي البحار وتجلب أندر مخلوقات المحيط...' },
@@ -1107,26 +1107,26 @@ export const WEAPONS_DATA: WeaponItemData[] = [
   {
     id: 'adBomb',
     key: 'adBomb',
-    name: 'رسالة التفجير',
+    name: 'برقية الدمار',
     damage: 45000,
     price: 100,
     costType: 'gems',
     icon: '📡',
     image: WEAPON_MEDIA_BOMB_ICON,
     bgImage: WEAPON_MEDIA_BOMB_BG,
-    desc: 'رسالة تفجيرية فتاكة تنقص 45,000 من طاقة كل سفن العدو وتحرق خلفية الميناء مع بث رسالة وتثبيتها',
+    desc: 'برقية دمار فتاكة تنقص 45,000 من طاقة كل سفن العدو وتحرق خلفية الميناء مع بث رسالة وتثبيتها',
   },
   {
     id: 'atomicBomb',
     key: 'atomicBomb',
-    name: 'قنبلة الموت الأسود',
+    name: 'قنبلة جحيم الأعماق',
     damage: 70000,
     price: 200,
     costType: 'gems',
     icon: '💣',
     image: WEAPON_ATOMIC_BOMB_ICON,
     bgImage: WEAPON_ATOMIC_BOMB_BG,
-    desc: 'قنبلة الموت الأسود الكاسحة تنقص 70,000 من طاقة كل سفينة في الأسطول وتحرق وتدمر خلفية الميناء بقنبلة واحدة',
+    desc: 'قنبلة جحيم الأعماق الكاسحة تنقص 70,000 من طاقة كل سفينة في الأسطول وتحرق وتدمر خلفية الميناء بقنبلة واحدة',
   },
   {
     id: 'smallRocket',
@@ -1398,8 +1398,8 @@ export const FISH_REWARD_DATA: Record<string, FishRewardItem> = {
   'أبو الشص': { fullName: 'أبو الشص 🏮', valPerFish: 14, emoji: '🏮', image: '/fish/angler_abushas.webp' },
 
   // سمكة سفن الشحن الحصرية
-  'سمكة الوحش العملاق': { fullName: 'سمكة الوحش العملاق', valPerFish: 14, emoji: '🦁', image: '/assets/aistudio/giant_monster_fish_transparent.webp' },
-  'الوحش العملاق': { fullName: 'سمكة الوحش العملاق', valPerFish: 14, emoji: '🦁', image: '/assets/aistudio/giant_monster_fish_transparent.webp' },
+  'سمكة الوحش العملاق': { fullName: 'سمكة الوحش العملاق', valPerFish: 14, emoji: '🐉', image: '/assets/aistudio/giant_monster_fish_v2.webp' },
+  'الوحش العملاق': { fullName: 'سمكة الوحش العملاق', valPerFish: 14, emoji: '🐉', image: '/assets/aistudio/giant_monster_fish_v2.webp' },
 
   // المستوى 14
   'أخطبوط': { fullName: 'أخطبوط 🐙', valPerFish: 14, emoji: '🐙', image: '/fish/octopus.webp' },
@@ -1439,7 +1439,7 @@ export const FISH_REWARD_DATA: Record<string, FishRewardItem> = {
 
   // المستوى 22
   'سمكة الرمل الذهبي': { fullName: 'سمكة الرمل الذهبي 🐟', valPerFish: 22, emoji: '🐟', image: '/fish/golden_sand_fish.webp' },
-  'سمكة المرجان': { fullName: 'سمكة المرجان 🐠', valPerFish: 23, emoji: '🐠', image: '/fish/coral_fish.webp' },
+  'سمكة المرجان': { fullName: 'تاج الأعماق 🐠', valPerFish: 23, emoji: '🐠', image: '/fish/coral_fish.webp' },
 
   // المستوى 23
   'سمكة المانتا الملكية': { fullName: 'سمكة المانتا الملكية 🐠', valPerFish: 23, emoji: '🐠', image: '/fish/royal_manta.webp' },
@@ -1762,7 +1762,7 @@ export const FLEET_POKEDEX_CATALOG: FleetPokedexFish[] = (() => {
         habitat: `${spec.name} (مستوى ${spec.level})`,
         emoji,
         image,
-        description: `كائن بحري يُصطاد عبر سفينة [${spec.name}] من المستوى ${spec.level} في أعماق قلعة المرجان.`,
+        description: `كائن بحري يُصطاد عبر سفينة [${spec.name}] من المستوى ${spec.level} في أعماق أسطول الظلام.`,
       });
     }
   }
@@ -1779,8 +1779,8 @@ export const FLEET_POKEDEX_CATALOG: FleetPokedexFish[] = (() => {
     priceGold: 14,
     minLevel: 1,
     habitat: 'أسطول سفن الشحن الخاصة',
-    emoji: '🦁',
-    image: '/assets/aistudio/giant_monster_fish_transparent.webp',
+    emoji: '🐉',
+    image: '/assets/aistudio/giant_monster_fish_v2.webp',
     description: 'سمكة الوحش العملاق الحصرية التي تصطادها سفن الشحن بسعر 14 للسمكة الواحدة وبسعة 30,000 سمكة (60,000 مع الحظ).',
   });
 

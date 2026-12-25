@@ -3,9 +3,9 @@ import newFishHouseImg from '../assets/images/new_fish_house_sanctuary_179812450
 import newShipHouseImg from '../assets/images/new_ship_house_citadel_1798124499999.jpg';
 import newShipExplorerImg from '../assets/images/new_ship_explorer_1798124502416.jpg';
 import newShipDreadnoughtImg from '../assets/images/new_ship_dreadnought_1798124502796.jpg';
-import newSubmarineImg from '../assets/images/new_submarine_leviathan_1798124501511.jpg';
-import shipSovereignSubImg from '../assets/images/ship_sovereign_sub_1798126112580.jpg';
-import shipDragonSubMaxImg from '../assets/images/ship_dragon_sub_max_1798126130190.jpg';
+import newSubmarineImg from '../assets/images/new_submarine_leviathan_cutout.webp';
+import shipSovereignSubImg from '../assets/images/ship_sovereign_sub_cutout.webp';
+import shipDragonSubMaxImg from '../assets/images/ship_dragon_sub_max_cutout.webp';
 import fishHouseTier1Img from '../assets/images/fish_house_tier_1.webp';
 import fishHouseTier2Img from '../assets/images/fish_house_tier_2.webp';
 import fishHouseTier3Img from '../assets/images/fish_house_tier_3.webp';
@@ -329,7 +329,7 @@ export const CLIENT_SHIP_VISUAL_MAP: Record<number, ClientShipVisualSpec> = {
   4: makeShipSpec(SHIP_LVL_IMAGES[4], false, '#34d399', 'يخت', { frameBg: '#062328', scaleBoost: 0.99 }),
   5: makeShipSpec(SHIP_LVL_IMAGES[5], false, '#fb923c', 'تجارية', { frameBg: '#092326', scaleBoost: 1.0 }),
   6: makeShipSpec(SHIP_LVL_IMAGES[6], false, '#38bdf8', 'مغامرة', { frameBg: '#06222a', scaleBoost: 1.0 }),
-  7: makeShipSpec(SHIP_LVL_IMAGES[7], false, '#f07c4a', 'مرجانية', { frameBg: '#082226', scaleBoost: 1.01 }),
+  7: makeShipSpec(SHIP_LVL_IMAGES[7], false, '#f07c4a', 'عاصفة', { frameBg: '#082226', scaleBoost: 1.01 }),
   8: makeShipSpec(SHIP_LVL_IMAGES[8], false, '#38bdf8', 'أعماق', { frameBg: '#061f26', scaleBoost: 1.01 }),
   9: makeShipSpec(SHIP_LVL_IMAGES[9], false, '#fbbf24', 'واحة', { frameBg: '#082327', scaleBoost: 1.02 }),
   10: makeShipSpec(SHIP_LVL_IMAGES[10], false, '#fb7185', 'مقدام', { frameBg: '#0a1f24', scaleBoost: 1.02 }),
@@ -491,14 +491,14 @@ export const CLIENT_FISH_SPECIES_MAP: Record<string, string> = {
   'سردين فرسان المرجان': 'سردين الفجر',
   'سردين أسطول الظلام': 'سردين الفجر',
   'سردين': 'سردين الفجر',
-  'هامور': 'مرجان الظل',
+  'هامور': 'حارس الظل',
   'شعري': 'زمردة الشعب',
   'ناجل': 'ياقوت الخليج',
   'صافي': 'لؤلؤة الفيروز',
   'كنعد': 'سهم التيار',
   'بياض': 'فضة الموج',
   'بدح': 'صدفة القمر',
-  'حريد': 'ببغاء المرجان',
+  'حريد': 'ببغاء الأعماق',
   'تونة': 'نمر الأزرق',
   'باراكودا': 'رمح الهاوية',
   'براكودا': 'رمح الهاوية',
@@ -519,10 +519,10 @@ export const CLIENT_FISH_SPECIES_MAP: Record<string, string> = {
   'الأفعى السمكية': 'ثعبان الزمرد',
   'أفعى سمكية': 'ثعبان الزمرد',
   'سمك سردين': 'فضية العاصفة',
-  'سمك الترس': 'ترس المرجان',
+  'سمك الترس': 'ترس الأعماق',
   'قنفذ البحر': 'تاج الشوك',
   'قد': 'قطب الجليد',
-  'فرس البحر': 'جواد المرجان',
+  'فرس البحر': 'جواد الأعماق',
   'فراشة ملكية': 'فراشة اللؤلؤ',
   'حبار الأعماق': 'سحابة الحبر',
   'سمكة التنين': 'تنين الشهب',
@@ -530,7 +530,7 @@ export const CLIENT_FISH_SPECIES_MAP: Record<string, string> = {
   'سمكة الموج الذهبي': 'موجة العسل',
   'سمكة الدرع الأزرق': 'درع الياقوت',
   'سمكة الرمل الذهبي': 'غبار الشمس',
-  'سمكة المرجان': 'تاج المرجان',
+  'سمكة المرجان': 'تاج الأعماق',
   'سمكة المانتا الملكية': 'شراع الملوك',
   'سمكة الزرقاء': 'نيزك السماء',
   'سمكة القمر البنفسجي': 'هلال الأرجوان',
@@ -551,10 +551,10 @@ export const CLIENT_FISH_SPECIES_MAP: Record<string, string> = {
   'تمساح البحر': 'كاسر الأساطيل',
   'تنين الأرض': 'عنقاء المحيط',
   'تنين البحر': 'عنقاء المحيط',
-  'سمكة الشيطان البحري': 'شبح الكورال السحيق',
+  'سمكة الشيطان البحري': 'شبح الأعماق السحيق',
   'سمكة الأعماق': 'نجم الهاوية البلوري',
   'الحوت الصيني': 'حوت القلعة الإمبراطوري',
-  'سمكة الوحش العملاق': 'وحش المرجان الجبار',
+  'سمكة الوحش العملاق': 'وحش الظلام الجبار',
 };
 
 export const getClientFishDisplayName = (rawName?: string): string => {

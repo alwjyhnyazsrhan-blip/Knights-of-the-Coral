@@ -145,7 +145,7 @@ import RealisticBurnEffect from './components/RealisticBurnEffect';
 import HarborInfernoOverlay from './components/HarborInfernoOverlay';
 import HarborLoadingScreen from './components/HarborLoadingScreen';
 import { TribeMonsterHarborBattle } from './components/TribeMonsterHarborBattle';
-import tribeMonsterIconImg from './assets/images/tribe_monster_icon_1796481600139.webp';
+import tribeMonsterIconImg from './assets/images/tribe_monster_icon_v2.webp';
 import {
   ClanNavIcon,
   RankNavIcon,
@@ -161,6 +161,7 @@ import {
   CLIENT_NEW_FISH_HOUSE_IMG,
   CLIENT_NEW_SHIP_HOUSE_IMG,
   mapLegacyCargoShipImageUrl,
+  getClientFishDisplayName,
 } from './utils/clientThemeAssets';
 
 function arePlayerListsEquivalent(prev: any[], next: any[]): boolean {
@@ -2164,8 +2165,8 @@ export default function App() {
       if (isBombingWeapon) {
         if (type === 'ATOMIC_BOMB' || type === 'AD_BOMB') {
           const weaponLabelMap: Record<BombingWeaponType, string> = {
-            ATOMIC_BOMB: 'قنبلة ذرية',
-            AD_BOMB: 'رسالة تفجير',
+            ATOMIC_BOMB: 'قنبلة جحيم الأعماق',
+            AD_BOMB: 'برقية الدمار',
             ROCKET_LARGE: 'صاروخ كبير',
             ROCKET_MEDIUM: 'صاروخ متوسط',
             ROCKET_SMALL: 'صاروخ صغير',
@@ -4143,7 +4144,7 @@ export default function App() {
     playAtomicBombDropSound();
     setShowSmokeExplosion(true);
 
-    let adTitle = '📡 رسالة التفجير';
+    let adTitle = '📡 برقية الدمار';
     if (selectedAdKey === 'luffy_king') adTitle = '☠️ لوفي ملك القراصنة';
     else if (selectedAdKey === 'jack_sabro' || selectedAdKey === 'deep_dragon') adTitle = '🦎 تنين الأعماق';
     else if (selectedAdKey === 'luffy_grandeur') adTitle = '🔥 فخامة لوفي';
@@ -4214,9 +4215,9 @@ export default function App() {
       goldChange: 0,
       time: nowTime,
       date: nowIso,
-      title: '📡🔥 رسالة التفجير: تم إحراق وتدمير خلفية الميناء!',
+      title: '📡🔥 برقية الدمار: تم إحراق وتدمير خلفية الميناء!',
       log: [
-        `📡 قام القبطان @${username} بإطلاق رسالة التفجير [${trimmedCustom || adTitle}] على مينائك ملحقاً ضرر ${flatDamage.toLocaleString()} من طاقة جميع السفن!`,
+        `📡 قام القبطان @${username} بإطلاق برقية الدمار [${trimmedCustom || adTitle}] على مينائك ملحقاً ضرر ${flatDamage.toLocaleString()} من طاقة جميع السفن!`,
         `🔥 احترقت خلفية الميناء ومنشآته بالكامل! اضغط على زر [إعادة إعمار الميناء] لترميم الميناء.`,
       ]
     };
@@ -4331,7 +4332,7 @@ export default function App() {
       setShowSmokeExplosion(false);
       playDetonationWarningVoiceAndSound();
 
-      const tribePts = awardTribeAttackPoints(targetSnapshot, targetDocId, TRIBE_PVP_POINTS.detonationMessage, 'إطلاق رسالة التفجير');
+      const tribePts = awardTribeAttackPoints(targetSnapshot, targetDocId, TRIBE_PVP_POINTS.detonationMessage, 'إطلاق برقية الدمار');
       if (trimmedCustom) {
         showToast(
           `🔥🪵 تم إحراق ميناء الخصم وتثبيت اللوحة "${trimmedCustom}" وإنقاص ${flatDamage.toLocaleString()} من طاقة سفنه${tribePts > 0 ? ` (+${tribePts.toLocaleString()} في قوة القبيلة)` : ''}!`,
@@ -4340,7 +4341,7 @@ export default function App() {
         setAdBombCustomSignText('');
       } else {
         showToast(
-          `💥🔥 تم إطلاق رسالة التفجير وإحراق ميناء الخصم وإنقاص ${flatDamage.toLocaleString()} من طاقة أسطوله${tribePts > 0 ? ` (+${tribePts.toLocaleString()} في قوة القبيلة)` : ''}!`,
+          `💥🔥 تم إطلاق برقية الدمار وإحراق ميناء الخصم وإنقاص ${flatDamage.toLocaleString()} من طاقة أسطوله${tribePts > 0 ? ` (+${tribePts.toLocaleString()} في قوة القبيلة)` : ''}!`,
           "success"
         );
         setPostDetonationModal({
@@ -4519,9 +4520,9 @@ export default function App() {
           goldChange: 0,
           time: nowTime,
           date: new Date().toISOString(),
-          title: '🚨🔥 كارثة الموت الأسود: تم إحراق وتدمير خلفية الميناء!',
+          title: '🚨🔥 كارثة جحيم الأعماق: تم إحراق وتدمير خلفية الميناء!',
           log: [
-            `💣 شن القبطان @${username} هجوماً بقنبلة الموت الأسود على مينائك!`,
+            `💣 شن القبطان @${username} هجوماً بقنبلة جحيم الأعماق على مينائك!`,
             `💥 أدت القنبلة إلى إنقاص -${flatDamage.toLocaleString()} من طاقة كل سفينة في الأسطول.`,
             `🔥 احترقت خلفية الميناء ومنشآته بالكامل! اضغط على زر [إعادة إعمار الميناء] لترميم الميناء.`
           ]
@@ -4604,7 +4605,7 @@ export default function App() {
         }));
       }
 
-      const tribePts = awardTribeAttackPoints(targetSnapshot, targetDocId, TRIBE_PVP_POINTS.blackDeathNuke, 'إطلاق قنبلة الموت الأسود');
+      const tribePts = awardTribeAttackPoints(targetSnapshot, targetDocId, TRIBE_PVP_POINTS.blackDeathNuke, 'إطلاق قنبلة جحيم الأعماق');
 
       setTimeout(() => {
         setIsShaking(false);
@@ -8077,8 +8078,8 @@ export default function App() {
 
     const mountTime = Date.now() - 4000;
     const weaponLabelMap: Record<BombingWeaponType, string> = {
-      ATOMIC_BOMB: 'قنبلة الموت الأسود',
-      AD_BOMB: 'رسالة تفجير',
+      ATOMIC_BOMB: 'قنبلة جحيم الأعماق',
+      AD_BOMB: 'برقية الدمار',
       ROCKET_LARGE: 'صاروخ كبير',
       ROCKET_MEDIUM: 'صاروخ متوسط',
       ROCKET_SMALL: 'صاروخ صغير',
@@ -8562,8 +8563,8 @@ export default function App() {
               ROCKET_SMALL: { title: 'قصف بصاروخ صغير', icon: '🚀' },
               ROCKET_MEDIUM: { title: 'قصف بصاروخ متوسط', icon: '🚀' },
               ROCKET_LARGE: { title: 'قصف بصاروخ كبير فتاك', icon: '🚀' },
-              ATOMIC_BOMB: { title: 'ضربة قنبلة الموت الأسود', icon: '☢️' },
-              AD_BOMB: { title: `هجوم رسالة التفجير${ev.payload?.adTitle ? ` (${ev.payload.adTitle})` : ''}`, icon: '📡' },
+              ATOMIC_BOMB: { title: 'ضربة قنبلة جحيم الأعماق', icon: '☢️' },
+              AD_BOMB: { title: `هجوم برقية الدمار${ev.payload?.adTitle ? ` (${ev.payload.adTitle})` : ''}`, icon: '📡' },
             };
             const wMeta = weaponMetaMap[ev.type] || { title: 'هجوم معادٍ', icon: '💥' };
 
@@ -9083,7 +9084,7 @@ export default function App() {
               attackerId,
               attackerName: sender,
               attackerAvatar: ev.attackerAvatar || '📡',
-              weaponTitle: 'رسالة تفجير مباشرة',
+              weaponTitle: 'برقية الدمار',
               weaponIcon: '✉️',
               summary: 'تلقيت رسالة تهديد مباشرة بعد القصف!',
               customMessage: customMsg,
@@ -9092,7 +9093,7 @@ export default function App() {
             queueNotification({
               id: 'det_msg_' + evId,
               type: 'ATTACK',
-              title: `📡 رسالة تفجير من القبطان @${sender}!`,
+              title: `📡 برقية الدمار من القبطان @${sender}!`,
               message: `"${customMsg}"`,
               icon: '✉️',
               authorId: attackerId,
@@ -9101,7 +9102,7 @@ export default function App() {
               senderName: sender,
               createdAt: new Date().toISOString()
             });
-            showToast(`✉️ وصلتك رسالة تفجير من القبطان @${sender}: "${customMsg}"`, 'info');
+            showToast(`✉️ وصلتك برقية الدمار من القبطان @${sender}: "${customMsg}"`, 'info');
           } else if (ev.type === 'LOOT') {
             const lootType = ev.payload?.lootType || 'gold';
             const lootAmt = ev.payload?.amount || 1000;
@@ -14756,9 +14757,9 @@ export default function App() {
         }
         :root {
             --ship-render-width: 332px;
-            --bottom-nav-height: 162px;
+            --bottom-nav-height: 178px;
             --overlay-top: 200px;
-            --overlay-bottom: 162px;
+            --overlay-bottom: 178px;
             --overlay-left: 2.5%;
             --overlay-width: 95%;
             --overlay-radius: 16px;
@@ -15654,10 +15655,12 @@ export default function App() {
           right: 0;
           width: 100%;
           height: var(--bottom-nav-height) !important;
-          background-color: #041c20 !important;
-          background-image: linear-gradient(180deg, #09343b 0%, #031417 100%) !important;
-          border-top: 4px solid #f07c4a !important;
-          box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.95), inset 0 2px 0 rgba(255, 213, 189, 0.4) !important;
+          background-color: #123c60 !important;
+          background-image:
+            radial-gradient(ellipse 65% 80% at 50% 0%, rgba(94, 178, 240, 0.34) 0%, transparent 70%),
+            linear-gradient(180deg, #1d5784 0%, #123a5e 52%, #0c2640 100%) !important;
+          border-top: 4px solid #f5c451 !important;
+          box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.65), inset 0 2px 0 rgba(255, 236, 179, 0.65), inset 0 -4px 12px rgba(4, 14, 28, 0.45) !important;
           display: flex !important;
           direction: rtl !important;
           align-items: center !important;
@@ -15673,19 +15676,20 @@ export default function App() {
         .nav-item {
           flex: 1 1 0% !important;
           min-width: 0 !important;
-          height: 138px !important;
+          height: 152px !important;
           cursor: pointer !important;
           position: relative !important;
           display: flex !important;
           flex-direction: column !important;
           align-items: center !important;
           justify-content: center !important;
-          gap: 6px !important;
-          padding: 8px 6px !important;
+          gap: 4px !important;
+          padding: 6px 4px !important;
           border-radius: 18px !important;
-          border: 1px solid rgba(45, 212, 191, 0.16) !important;
-          background: rgba(8, 36, 40, 0.45) !important;
-          transition: transform 0.07s ease-out, background-color 0.08s ease-out, border-color 0.08s ease-out !important;
+          border: 2px solid rgba(245, 196, 81, 0.38) !important;
+          background: linear-gradient(180deg, rgba(32, 82, 126, 0.72) 0%, rgba(14, 40, 68, 0.86) 100%) !important;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 240, 195, 0.32) !important;
+          transition: transform 0.07s ease-out, background-color 0.08s ease-out, border-color 0.08s ease-out, box-shadow 0.08s ease-out !important;
           transform: translateZ(0);
           overflow: visible !important;
           margin: 0 !important;
@@ -15697,10 +15701,10 @@ export default function App() {
           top: 40%;
           left: 50%;
           transform: translate(-50%, -50%) scale(0.85);
-          width: 108px;
-          height: 108px;
+          width: 124px;
+          height: 124px;
           border-radius: 50%;
-          background: radial-gradient(circle, rgba(45, 212, 191, 0.28) 0%, rgba(240, 124, 74, 0.08) 56%, transparent 74%);
+          background: radial-gradient(circle, rgba(245, 196, 81, 0.32) 0%, rgba(125, 211, 252, 0.16) 54%, transparent 74%);
           opacity: 0;
           pointer-events: none;
           transition: transform 0.15s ease-out, opacity 0.15s ease-out;
@@ -15708,14 +15712,14 @@ export default function App() {
         }
 
         .nav-item:hover {
-          background: rgba(13, 51, 56, 0.85) !important;
-          border-color: rgba(94, 234, 212, 0.45) !important;
+          background: linear-gradient(180deg, rgba(44, 108, 162, 0.88) 0%, rgba(18, 52, 88, 0.94) 100%) !important;
+          border-color: rgba(245, 196, 81, 0.78) !important;
           transform: translateY(-2px) !important;
         }
 
         .nav-item:hover::before {
           transform: translate(-50%, -50%) scale(1.05);
-          opacity: 0.9;
+          opacity: 0.95;
         }
 
         .nav-item:active {
@@ -15723,9 +15727,9 @@ export default function App() {
         }
 
         .nav-item.active {
-          background: linear-gradient(180deg, rgba(13, 148, 136, 0.36) 0%, rgba(8, 36, 40, 0.92) 100%) !important;
-          border-color: rgba(240, 124, 74, 0.82) !important;
-          box-shadow: 0 0 18px rgba(45, 212, 191, 0.28), inset 0 1px 0 rgba(255, 213, 189, 0.3) !important;
+          background: linear-gradient(180deg, rgba(245, 196, 81, 0.38) 0%, rgba(28, 78, 122, 0.95) 100%) !important;
+          border-color: #f5c451 !important;
+          box-shadow: 0 0 22px rgba(245, 196, 81, 0.45), inset 0 2px 0 rgba(255, 245, 204, 0.65) !important;
           transform: translateY(-3px) !important;
         }
 
@@ -15738,9 +15742,9 @@ export default function App() {
         .nav-item .nav-3d-icon {
           position: relative !important;
           z-index: 1 !important;
-          width: 86px !important;
-          height: 86px !important;
-          filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.82)) !important;
+          width: 104px !important;
+          height: 104px !important;
+          filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.72)) !important;
           transition: transform 0.14s ease-out !important;
           pointer-events: none !important;
         }
@@ -15759,17 +15763,17 @@ export default function App() {
           position: relative;
           z-index: 1;
           font-family: 'Tajawal', sans-serif;
-          font-size: 18px;
+          font-size: 19px;
           font-weight: 900;
           line-height: 1.15;
-          color: #ccfbf1;
+          color: #ffffff;
           letter-spacing: 0.01em;
           white-space: nowrap;
-          text-shadow: 0 2px 5px rgba(0, 0, 0, 0.95);
+          text-shadow: 0 2px 6px rgba(0, 0, 0, 0.92);
         }
 
         .nav-item.active .nav-item-label {
-          color: #ffd5bd;
+          color: #ffe599;
         }
 
         @keyframes pulseMedallion {
@@ -16382,7 +16386,7 @@ export default function App() {
                                 e.stopPropagation();
                                 setExpectedFishModalShipId(ship.id);
                               }}
-                              title={`نوع الصيد المتوقع بواسطة المرشد: ${ship.expectedFish || (ship.fishTypes && ship.fishTypes[ship.fishTypes.length - 1]) || 'السردين'} - اضغط لاختيار وتغيير نوع السمك`}
+                              title={`نوع الصيد المتوقع بواسطة المرشد: ${getClientFishDisplayName(ship.expectedFish || (ship.fishTypes && ship.fishTypes[ship.fishTypes.length - 1]) || 'السردين')} - اضغط لاختيار وتغيير نوع السمك`}
                               className="cursor-pointer absolute left-1/2 flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-black border shadow-lg whitespace-nowrap z-30 transition-all hover:scale-105 active:scale-95 bg-sky-950/95 text-sky-200 border-sky-400/90 shadow-sky-500/40"
                               style={{
                                 bottom: (() => {
@@ -16398,7 +16402,7 @@ export default function App() {
                             >
                               <span style={{ fontSize: '12px' }}>🧭</span>
                               <span className="text-amber-300">متوقع:</span>
-                              <span className="text-white font-extrabold">{ship.expectedFish || (ship.fishTypes && ship.fishTypes[ship.fishTypes.length - 1]) || 'السردين'}</span>
+                              <span className="text-white font-extrabold">{getClientFishDisplayName(ship.expectedFish || (ship.fishTypes && ship.fishTypes[ship.fishTypes.length - 1]) || 'السردين')}</span>
                               {(() => {
                                 const expectedName = ship.expectedFish || (ship.fishTypes && ship.fishTypes[ship.fishTypes.length - 1]) || 'السردين';
                                 const expectedImg = getFishImageUrl(expectedName, typeof ship.level === 'number' ? ship.level : undefined);
@@ -17597,7 +17601,7 @@ export default function App() {
                       </div>
                     </div>
 
-                    {/* Item 4: قنبلة ذرية */}
+                    {/* Item 4: قنبلة جحيم الأعماق */}
                     <div style={{
                       background: '#eedcb3',
                       border: '2px solid #854d0e',
@@ -17609,13 +17613,13 @@ export default function App() {
                       position: 'relative',
                       boxShadow: '0 4px 6px rgba(0,0,0,0.1)'
                     }}>
-                      <div style={{ color: '#451a03', fontWeight: 'bold', fontSize: '14px', marginBottom: '8px' }}>قنبلة ذرية</div>
+                      <div style={{ color: '#451a03', fontWeight: 'bold', fontSize: '14px', marginBottom: '8px' }}>قنبلة جحيم الأعماق</div>
                       
                       {/* Atomic Bomb Image */}
                       <div style={{ height: '70px', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '6px 0' }}>
                         <img 
                           src={WEAPON_ATOMIC_BOMB_ICON} 
-                          alt="قنبلة ذرية" 
+                          alt="قنبلة جحيم الأعماق" 
                           width={68}
                           height={68}
                           loading="eager"
@@ -22673,7 +22677,7 @@ export default function App() {
 
                 {/* Weapons List Container */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                  {/* 1. رسالة التفجير */}
+                  {/* 1. برقية الدمار */}
                   <div 
                     onClick={() => {
                       const validation = validateAttackOrSteal();
@@ -22722,11 +22726,11 @@ export default function App() {
                         boxShadow: 'inset 0 0 8px rgba(0,0,0,0.6)',
                         flexShrink: 0
                       }}>
-                        <img src={WEAPON_MEDIA_BOMB_ICON} alt="رسالة التفجير" width={98} height={98} loading="eager" decoding="async" referrerPolicy="no-referrer" style={{ width: '98px', height: '98px', objectFit: 'contain', filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.85))', position: 'relative', zIndex: 2 }} />
+                        <img src={WEAPON_MEDIA_BOMB_ICON} alt="برقية الدمار" width={98} height={98} loading="eager" decoding="async" referrerPolicy="no-referrer" style={{ width: '98px', height: '98px', objectFit: 'contain', filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.85))', position: 'relative', zIndex: 2 }} />
                       </div>
                     </div>
                     <div style={{ textAlign: 'left', flex: 1, paddingRight: '16px' }}>
-                      <div style={{ fontSize: '38px', fontWeight: '900', color: '#4ade80' }}>رسالة التفجير</div>
+                      <div style={{ fontSize: '38px', fontWeight: '900', color: '#4ade80' }}>برقية الدمار</div>
                       <div style={{ fontSize: '32px', color: '#86efac', fontWeight: '900', marginTop: '6px' }}>ضرر 45,000 💥 (100 💎)</div>
                       <div style={{ fontSize: '28px', color: '#e2e8f0', lineHeight: '1.45', marginTop: '6px' }}>
                         إنقاص 45,000 من طاقة جميع سفن الخصم وإحراق خلفية الميناء مع بث رسالة وتثبيتها
@@ -22734,7 +22738,7 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* 2. قنبلة الموت الأسود */}
+                  {/* 2. قنبلة جحيم الأعماق */}
                   <div 
                     onClick={() => {
                       const qty = weapons.atomicBomb || weapons.nuke_bomb || 0;
@@ -22778,11 +22782,11 @@ export default function App() {
                         boxShadow: 'inset 0 0 8px rgba(0,0,0,0.6)',
                         flexShrink: 0
                       }}>
-                        <img src={WEAPON_ATOMIC_BOMB_ICON} alt="قنبلة الموت الأسود" width={98} height={98} loading="eager" decoding="async" referrerPolicy="no-referrer" style={{ width: '98px', height: '98px', objectFit: 'contain', filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.85))', position: 'relative', zIndex: 2 }} />
+                        <img src={WEAPON_ATOMIC_BOMB_ICON} alt="قنبلة جحيم الأعماق" width={98} height={98} loading="eager" decoding="async" referrerPolicy="no-referrer" style={{ width: '98px', height: '98px', objectFit: 'contain', filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.85))', position: 'relative', zIndex: 2 }} />
                       </div>
                     </div>
                     <div style={{ textAlign: 'left', flex: 1, paddingRight: '16px' }}>
-                      <div style={{ fontSize: '38px', fontWeight: '900', color: '#fca5a5' }}>قنبلة الموت الأسود</div>
+                      <div style={{ fontSize: '38px', fontWeight: '900', color: '#fca5a5' }}>قنبلة جحيم الأعماق</div>
                       <div style={{ fontSize: '32px', color: '#fca5a5', fontWeight: '900', marginTop: '6px' }}>ضرر 70,000 لكل سفينة 💥 (200 💎)</div>
                       <div style={{ fontSize: '28px', color: '#e2e8f0', lineHeight: '1.45', marginTop: '6px' }}>
                         تنقص 70,000 من طاقة كل سفينة في الأسطول وتحرق وتدمر خلفية الميناء بقنبلة واحدة
@@ -23310,10 +23314,10 @@ export default function App() {
                 textAlign: 'center'
               }}>
                 <h3 style={{ fontSize: '38px', fontWeight: '900', color: '#4ade80', marginBottom: '12px' }}>
-                  📺 إطلاق رسالة التفجير على ميناء الخصم:
+                  📺 إطلاق برقية الدمار على ميناء الخصم:
                 </h3>
                 <p style={{ fontSize: '28px', color: '#a1a1aa', marginBottom: '20px', lineHeight: '1.5' }}>
-                  اكتب الرسالة التي ستظهر على اللوحة الخشبية في ميناء الخصم لمدة ساعة كاملة، ثم اضغط إطلاق رسالة التفجير!
+                  اكتب الرسالة التي ستظهر على اللوحة الخشبية في ميناء الخصم لمدة ساعة كاملة، ثم اضغط إطلاق برقية الدمار!
                 </p>
 
                 {/* Optional Wooden Sign Message Input */}
@@ -23382,7 +23386,7 @@ export default function App() {
                     boxShadow: '0 6px 20px rgba(34, 197, 94, 0.35)',
                   }}
                 >
-                  🚀 إطلاق رسالة التفجير
+                  🚀 إطلاق برقية الدمار
                 </button>
 
                 <button 
@@ -24046,7 +24050,7 @@ export default function App() {
                       مرشد السفينة: تحديد الصيد المتوقع
                     </h3>
                     <div style={{ fontSize: '20px', color: '#fbbf24', fontWeight: '800', marginTop: '4px' }}>
-                      {targetShip.name} (المستوى {targetShip.level || 1})
+                      {targetShip.name === 'المرجان' ? 'العاصفة' : targetShip.name} (المستوى {targetShip.level || 1})
                     </div>
                   </div>
                 </div>
@@ -24175,7 +24179,7 @@ export default function App() {
                         )}
                         <div style={{ textAlign: 'right' }}>
                           <div style={{ fontSize: '25px', fontWeight: '900', color: isSelected ? '#fef08a' : '#ffffff', lineHeight: 1.3 }}>
-                            {fishName}
+                            {getClientFishDisplayName(fishName)}
                           </div>
                           {priceLabel !== undefined && (
                             <div style={{ fontSize: '20px', fontWeight: '800', color: '#fcd34d', marginTop: '4px' }}>
@@ -24742,7 +24746,7 @@ export default function App() {
                   <span className="text-4xl">⚓</span>
                   <div>
                     <h3 className="text-[28px] sm:text-[32px] leading-tight font-black text-cyan-100 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
-                      {detailShip.name}
+                      {detailShip.name === 'المرجان' ? 'العاصفة' : detailShip.name}
                     </h3>
                     <div className="text-[19px] sm:text-[21px] font-extrabold text-amber-300 mt-0.5">
                       {detailIsCargo
@@ -24834,7 +24838,7 @@ export default function App() {
                             <span className="text-4xl shrink-0">{subFishInfo?.emoji || getFishEmoji(fName)}</span>
                           )}
                           <div>
-                            <div className="text-[21px] sm:text-[22px] font-black text-white leading-snug">{fName}</div>
+                            <div className="text-[21px] sm:text-[22px] font-black text-white leading-snug">{getClientFishDisplayName(fName)}</div>
                             <div className="text-[19px] sm:text-[20px] font-extrabold text-amber-300 mt-0.5">{fPrice} 🪙</div>
                             <div className="text-[15px] font-bold text-emerald-300 mt-0.5 tabular-nums">
                               العائد: {tripGold.toLocaleString('en-US')} 🪙
@@ -24850,7 +24854,7 @@ export default function App() {
                 {detailShip.assignedCrew && detailShip.assignedCrew.length > 0 && (
                   <div className="bg-[#06101e] border border-cyan-700/60 rounded-2xl p-4 sm:p-5">
                     <div className="text-[20px] sm:text-[22px] font-black text-emerald-300 mb-3">
-                      👥 الطاقم المُعيّن على {detailShip.name} (ينتهي التعيين بعد 24 ساعة):
+                      👥 الطاقم المُعيّن على {detailShip.name === 'المرجان' ? 'العاصفة' : detailShip.name} (ينتهي التعيين بعد 24 ساعة):
                     </div>
                     <div className="flex flex-wrap gap-2.5">
                       {detailShip.assignedCrew.map((rawKey) => {
@@ -25077,8 +25081,8 @@ export default function App() {
               .then((rows) => {
                 if (!Array.isArray(rows)) return;
                 const weaponLabelMap: Record<BombingWeaponType, string> = {
-                  ATOMIC_BOMB: 'قنبلة الموت الأسود',
-                  AD_BOMB: 'رسالة تفجير',
+                  ATOMIC_BOMB: 'قنبلة جحيم الأعماق',
+                  AD_BOMB: 'برقية الدمار',
                   ROCKET_LARGE: 'صاروخ كبير',
                   ROCKET_MEDIUM: 'صاروخ متوسط',
                   ROCKET_SMALL: 'صاروخ صغير',
@@ -25208,37 +25212,63 @@ export default function App() {
             className="transition-transform duration-200 hover:scale-105 active:scale-95"
             style={{
               position: 'fixed',
-              right: '24px',
+              right: '22px',
               bottom: 'calc(var(--bottom-nav-height) + 22px)',
-              width: '176px',
-              height: '176px',
+              width: '182px',
+              height: '182px',
               padding: 0,
               borderRadius: '50%',
-              border: '3px solid rgba(250, 204, 21, 0.95)',
-              background: '#061a38',
-              boxShadow: '0 10px 26px rgba(0, 0, 0, 0.85), 0 0 22px rgba(56, 189, 248, 0.45)',
-              overflow: 'hidden',
+              border: 'none',
+              background: 'transparent',
+              boxShadow: 'none',
+              overflow: 'visible',
               cursor: 'pointer',
               zIndex: 15,
-              display: 'block',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
             }}
           >
             <img
               src={tribeMonsterIconImg}
               alt="وحش القبيلة"
-              width={176}
-              height={176}
+              width={182}
+              height={182}
               loading="eager"
               decoding="async"
               draggable={false}
               style={{
                 width: '100%',
                 height: '100%',
-                objectFit: 'cover',
+                objectFit: 'contain',
                 display: 'block',
                 pointerEvents: 'none',
+                filter: 'drop-shadow(0 10px 20px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 18px rgba(245, 196, 81, 0.42))',
               }}
             />
+            <span
+              style={{
+                position: 'absolute',
+                bottom: '-6px',
+                left: '50%',
+                transform: 'translateX(-50%)',
+                whiteSpace: 'nowrap',
+                padding: '4px 14px',
+                borderRadius: '9999px',
+                background: 'linear-gradient(180deg, #1b2848 0%, #091124 100%)',
+                border: '2px solid #f5c451',
+                color: '#ffe599',
+                fontSize: '18px',
+                fontWeight: 900,
+                lineHeight: 1.2,
+                fontFamily: "'Tajawal', sans-serif",
+                boxShadow: '0 4px 12px rgba(0, 0, 0, 0.88)',
+                textShadow: '0 1px 4px rgba(0, 0, 0, 0.95)',
+                pointerEvents: 'none',
+              }}
+            >
+              وحش القبيلة
+            </span>
           </button>
         )}
 
@@ -25388,7 +25418,7 @@ export default function App() {
             <span>🔥</span>
           </div>
           <div style={{ fontSize: '12px', color: '#fed7aa', marginBottom: '14px', lineHeight: '1.5' }}>
-            لقد تعرض ميناؤك البحري لقصف بقنبلة الموت الأسود أو رسالة التفجير؛ احترقت خلفية الميناء ومنشآته. أعد إعمار الميناء لترميم المنشآت!
+            لقد تعرض ميناؤك البحري لقصف بقنبلة جحيم الأعماق أو برقية الدمار؛ احترقت خلفية الميناء ومنشآته. أعد إعمار الميناء لترميم المنشآت!
           </div>
           <div style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
             <button
@@ -25542,7 +25572,7 @@ export default function App() {
           }} 
           title={language === 'en' ? 'Alliance' : 'التحالف'}
         >
-          <ClanNavIcon size={86} active={activeTab === 'tribes'} />
+          <ClanNavIcon size={104} active={activeTab === 'tribes'} />
           <span className="nav-item-label">{language === 'en' ? 'Alliance' : 'التحالف'}</span>
         </div>
 
@@ -25552,7 +25582,7 @@ export default function App() {
           onClick={() => setActiveTab('leaderboard')} 
           title={language === 'en' ? 'Ranking' : 'الترتيب'}
         >
-          <RankNavIcon size={86} active={activeTab === 'leaderboard'} />
+          <RankNavIcon size={104} active={activeTab === 'leaderboard'} />
           <span className="nav-item-label">{language === 'en' ? 'Ranking' : 'الترتيب'}</span>
         </div>
 
@@ -25562,7 +25592,7 @@ export default function App() {
           onClick={() => setActiveTab('shop')} 
           title={language === 'en' ? 'Shop' : 'المتجر'}
         >
-          <ShopNavIcon size={86} active={activeTab === 'shop'} />
+          <ShopNavIcon size={104} active={activeTab === 'shop'} />
           <span className="nav-item-label">{language === 'en' ? 'Shop' : 'المتجر'}</span>
         </div>
 
@@ -25577,7 +25607,7 @@ export default function App() {
           }}
           title={language === 'en' ? 'Inventory' : 'المستودع'}
         >
-          <InventoryNavIcon size={86} active={activeTab === 'inventory'} />
+          <InventoryNavIcon size={104} active={activeTab === 'inventory'} />
           <span className="nav-item-label">{language === 'en' ? 'Vault' : 'المستودع'}</span>
         </div>
 
@@ -25596,7 +25626,7 @@ export default function App() {
           title={language === 'en' ? 'Chat' : 'الدردشة'}
           style={{ position: 'relative' }}
         >
-          <ChatNavIcon size={86} active={activeTab === 'chat'} />
+          <ChatNavIcon size={104} active={activeTab === 'chat'} />
           <span className="nav-item-label">{language === 'en' ? 'Chat' : 'الدردشة'}</span>
           {unreadPrivateCount > 0 && (
             <span
@@ -25631,7 +25661,7 @@ export default function App() {
           onClick={() => setActiveTab('settings')} 
           title={language === 'en' ? 'Settings' : 'الإعدادات'}
         >
-          <SettingsNavIcon size={76} active={activeTab === 'settings'} />
+          <SettingsNavIcon size={104} active={activeTab === 'settings'} />
           <span className="nav-item-label">{language === 'en' ? 'Settings' : 'الإعدادات'}</span>
         </div>
       </div>
@@ -25998,7 +26028,7 @@ export default function App() {
             }}
           >
             <div style={{ fontSize: '20px', fontWeight: 900, color: '#facc15', marginBottom: '12px' }}>
-              🪵 رسالة التفجير المثبتة في الميناء
+              🪵 برقية الدمار المثبتة في الميناء
             </div>
             <div
               style={{

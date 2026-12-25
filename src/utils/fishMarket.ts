@@ -150,7 +150,7 @@ export const FISH_MARKET_SPECS: CatalogSpec[] = [
   { id: 'golden_wave_21', name: 'سمكة الموج الذهبي', aliases: ['سمكة الموج الذهبي'], minPrice: 6, maxPrice: 21, shipLevelHint: 21 },
   { id: 'blue_shield_21', name: 'سمكة الدرع الأزرق', aliases: ['سمكة الدرع الأزرق', 'سمكة الدرع الازرق'], minPrice: 8, maxPrice: 22, shipLevelHint: 21 },
   { id: 'golden_sand_22', name: 'سمكة الرمل الذهبي', aliases: ['سمكة الرمل الذهبي'], minPrice: 8, maxPrice: 22, shipLevelHint: 22 },
-  { id: 'coral_fish_22', name: 'سمكة المرجان', aliases: ['سمكة المرجان'], minPrice: 9, maxPrice: 23, shipLevelHint: 22 },
+  { id: 'coral_fish_22', name: 'تاج الأعماق', aliases: ['تاج الأعماق', 'سمكة المرجان'], minPrice: 9, maxPrice: 23, shipLevelHint: 22 },
   { id: 'royal_manta_23', name: 'سمكة المانتا الملكية', aliases: ['سمكة المانتا الملكية'], minPrice: 9, maxPrice: 23, shipLevelHint: 23 },
   { id: 'blue_zarkaa_23', name: 'سمكة الزرقاء', aliases: ['سمكة الزرقاء'], minPrice: 8, maxPrice: 24, shipLevelHint: 23 },
   { id: 'purple_moon_24', name: 'سمكة القمر البنفسجي', aliases: ['سمكة القمر البنفسجي'], minPrice: 8, maxPrice: 24, shipLevelHint: 24 },

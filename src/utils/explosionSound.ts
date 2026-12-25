@@ -16,7 +16,7 @@ export const WEAPON_AUDIO_URLS = {
   atomicBombDrop: '/audio/atomic_bomb_drop.mp3',
   atomicBombExplosion: '/audio/atomic_bomb_explosion.mp3',
   mediaBombExplosion: '/audio/media_bomb_explosion.mp3',
-  detonationMessageClip: '/audio/detonation_message_clip.mp3',
+  detonationWarningVoice: '/audio/barqiyat_aldamar_voice.mp3',
 };
 
 export function getAudioContext(): AudioContext | null {

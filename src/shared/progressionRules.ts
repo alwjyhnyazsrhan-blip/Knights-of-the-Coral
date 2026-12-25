@@ -243,7 +243,7 @@ export const PURCHASABLE_SHIP_SPECS: ServerShipSpec[] = [
   { level: 4, name: 'اليخت', hook: 400, cargo: 5000, durationStr: '10د', power: 80, armor: 80, fishTypes: ['كنعد', 'بياض'], price: 5500, emoji: '⛵' },
   { level: 5, name: 'الشراعي', hook: 800, cargo: 6000, durationStr: '12د', power: 160, armor: 160, fishTypes: ['بدح', 'حريد'], price: 18000, emoji: '🚢' },
   { level: 6, name: 'السندباد', hook: 1500, cargo: 7000, durationStr: '14د', power: 300, armor: 300, fishTypes: ['تونة', 'باراكودا'], price: 36000, emoji: '🚢' },
-  { level: 7, name: 'المرجان', hook: 3000, cargo: 8000, durationStr: '16د', power: 600, armor: 600, fishTypes: ['سلطان إبراهيم', 'سبيطي'], price: 70000, emoji: '⚔️' },
+  { level: 7, name: 'العاصفة', hook: 3000, cargo: 8000, durationStr: '16د', power: 600, armor: 600, fishTypes: ['سلطان إبراهيم', 'سبيطي'], price: 70000, emoji: '⚔️' },
   { level: 8, name: 'ترولر الأعماق', hook: 6000, cargo: 9000, durationStr: '18د', power: 1200, armor: 1200, fishTypes: ['أبو سيف', 'لقز'], price: 90000, emoji: '⚔️' },
   { level: 9, name: 'واحة البحار', hook: 10000, cargo: 10000, durationStr: '20د', power: 2000, armor: 2000, fishTypes: ['ماكريل', 'دولفين'], price: 135000, emoji: '👑' },
   { level: 10, name: 'المقدام', hook: 20000, cargo: 12000, durationStr: '22د', power: 4000, armor: 4000, fishTypes: ['روبيان', 'سلطعون'], price: 200000, emoji: '⚓' },

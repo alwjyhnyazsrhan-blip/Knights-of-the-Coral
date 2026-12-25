@@ -458,7 +458,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
           <div className="flex flex-col items-center justify-center mb-4">
             <div className="flex items-center justify-center gap-3.5">
               <span className="text-[#ffd5bd] text-3xl sm:text-[42px] leading-tight font-black tracking-wide drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]">
-                {isEn ? 'Hall of Champions' : 'قاعة أبطال المرجان'}
+                {isEn ? 'Hall of Champions' : 'قاعة أبطال الظلام'}
               </span>
               <span className="text-3xl sm:text-[42px]">🔱</span>
             </div>

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import tribeMonsterIconImg from '../assets/images/tribe_monster_icon_1796481600139.webp';
+import tribeMonsterIconImg from '../assets/images/tribe_monster_icon_v2.webp';
 import {
   FIXER_LARGE_ICON,
   FIXER_LEGENDARY_ICON,
@@ -100,7 +100,7 @@ export const MONSTER_WEAPON_OPTIONS: MonsterWeaponOption[] = [
   {
     key: 'adBomb',
     legacyKey: 'emp_bomb',
-    name: 'رسالة التفجير',
+    name: 'برقية الدمار',
     damage: 45000,
     icon: WEAPON_MEDIA_BOMB_ICON,
     accent: '#4ade80',
@@ -111,7 +111,7 @@ export const MONSTER_WEAPON_OPTIONS: MonsterWeaponOption[] = [
   {
     key: 'atomicBomb',
     legacyKey: 'nuke_bomb',
-    name: 'الموت الأسود',
+    name: 'جحيم الأعماق',
     damage: 70000,
     icon: WEAPON_ATOMIC_BOMB_ICON,
     accent: '#f87171',
@@ -161,16 +161,16 @@ export const TRIBE_MONSTER_SOLO_STRIKE_DAMAGE = 1_000;
 export const TRIBE_MONSTER_HITS_PER_COUNTERATTACK = 2;
 
 export const TRIBE_MONSTER_SOLO_REWARDS = [
-  { key: 'atomicBomb', label: 'قنبلة الموت الأسود', qty: 2, icon: WEAPON_ATOMIC_BOMB_ICON, accent: '#f87171' },
-  { key: 'adBomb', label: 'رسالة التفجير', qty: 2, icon: WEAPON_MEDIA_BOMB_ICON, accent: '#4ade80' },
+  { key: 'atomicBomb', label: 'قنبلة جحيم الأعماق', qty: 2, icon: WEAPON_ATOMIC_BOMB_ICON, accent: '#f87171' },
+  { key: 'adBomb', label: 'برقية الدمار', qty: 2, icon: WEAPON_MEDIA_BOMB_ICON, accent: '#4ade80' },
   { key: 'fixer_epic', label: 'مصلح يصلح كل السفن', qty: 3, icon: FIXER_LEGENDARY_ICON, accent: '#facc15' },
   { key: 'fixer_lg', label: 'مصلح كبير', qty: 2, icon: FIXER_LARGE_ICON, accent: '#38bdf8' },
   { key: 'luck', label: 'حظ', qty: 2, icon: LUCK_PIRATE_ICON, accent: '#a7f3d0' },
 ] as const;
 
 export const TRIBE_MONSTER_COOP_REWARDS = [
-  { key: 'atomicBomb', label: 'قنبلة الموت الأسود', qty: 1, icon: WEAPON_ATOMIC_BOMB_ICON, accent: '#f87171' },
-  { key: 'adBomb', label: 'رسالة التفجير', qty: 1, icon: WEAPON_MEDIA_BOMB_ICON, accent: '#4ade80' },
+  { key: 'atomicBomb', label: 'قنبلة جحيم الأعماق', qty: 1, icon: WEAPON_ATOMIC_BOMB_ICON, accent: '#f87171' },
+  { key: 'adBomb', label: 'برقية الدمار', qty: 1, icon: WEAPON_MEDIA_BOMB_ICON, accent: '#4ade80' },
   { key: 'fixer_epic', label: 'مصلح يصلح كل السفن', qty: 1, icon: FIXER_LEGENDARY_ICON, accent: '#facc15' },
   { key: 'fixer_lg', label: 'مصلح كبير', qty: 1, icon: FIXER_LARGE_ICON, accent: '#38bdf8' },
   { key: 'luck', label: 'حظ', qty: 1, icon: LUCK_PIRATE_ICON, accent: '#a7f3d0' },

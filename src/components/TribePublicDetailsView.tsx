@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ChevronLeft } from 'lucide-react';
+import { ChevronLeft, Crown, Shield, Users, Award, Coins, X, Anchor, ScrollText } from 'lucide-react';
 import { getTribeDoc } from '../services/supabaseDb';
 import { extractEmailUsername, resolveRealUsername } from '../utils/playerIdentity';
 import { getTribeLevelFromPower, getTribeMaxMembers, MAX_TRIBE_LEVEL } from '../utils/tribeProgression';
+import { CLIENT_BG_LEADERBOARD_HALL } from '../utils/clientThemeAssets';
 
 interface TribePublicDetailsViewProps {
   tribe: any;
@@ -20,59 +21,42 @@ interface TribePublicDetailsViewProps {
   zIndex?: number;
 }
 
-const CrestSquareIcon: React.FC<{ emblem?: string; size?: number }> = ({ emblem, size = 136 }) => {
+const CrestMark: React.FC<{ emblem?: string; size?: number }> = ({ emblem, size = 84 }) => {
   const gradId = React.useId();
   const sym = (emblem || '⚔️').trim();
   if (sym === '⚔️' || !sym) {
     return (
-      <svg width={size * 0.72} height={size * 0.72} viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <svg width={size * 0.62} height={size * 0.62} viewBox="0 0 64 64" fill="none" aria-hidden="true">
         <defs>
           <linearGradient id={gradId} x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#f8fafc" />
-            <stop offset="50%" stopColor="#cbd5e1" />
-            <stop offset="100%" stopColor="#64748b" />
+            <stop offset="0%" stopColor="#fde68a" />
+            <stop offset="52%" stopColor="#2dd4bf" />
+            <stop offset="100%" stopColor="#0f766e" />
           </linearGradient>
         </defs>
-        <path d="M13 11L20 13L48 44L44 48L15 17L13 11Z" fill={`url(#${gradId})`} stroke="#0f172a" strokeWidth="1.5" strokeLinejoin="round" />
-        <path d="M40 50L52 38" stroke="#d4a84f" strokeWidth="3.2" strokeLinecap="round" />
-        <path d="M46 46L53 53" stroke="#855814" strokeWidth="3.5" strokeLinecap="round" />
-        <path d="M51 11L44 13L16 44L20 48L49 17L51 11Z" fill={`url(#${gradId})`} stroke="#0f172a" strokeWidth="1.5" strokeLinejoin="round" />
-        <path d="M24 50L12 38" stroke="#d4a84f" strokeWidth="3.2" strokeLinecap="round" />
-        <path d="M18 46L11 53" stroke="#855814" strokeWidth="3.5" strokeLinecap="round" />
+        <path d="M13 11L20 13L48 44L44 48L15 17L13 11Z" fill={`url(#${gradId})`} stroke="#031013" strokeWidth="1.5" strokeLinejoin="round" />
+        <path d="M40 50L52 38" stroke="#f5b942" strokeWidth="3.2" strokeLinecap="round" />
+        <path d="M46 46L53 53" stroke="#b45309" strokeWidth="3.5" strokeLinecap="round" />
+        <path d="M51 11L44 13L16 44L20 48L49 17L51 11Z" fill={`url(#${gradId})`} stroke="#031013" strokeWidth="1.5" strokeLinejoin="round" />
+        <path d="M24 50L12 38" stroke="#f5b942" strokeWidth="3.2" strokeLinecap="round" />
+        <path d="M18 46L11 53" stroke="#b45309" strokeWidth="3.5" strokeLinecap="round" />
       </svg>
     );
   }
   if (sym === '⚓') {
     return (
-      <svg width={size * 0.72} height={size * 0.72} viewBox="0 0 64 64" fill="none" aria-hidden="true">
-        <circle cx="32" cy="18" r="5" stroke="#e2c072" strokeWidth="3.2" />
-        <path d="M32 23V48M22 29H42M16 38C16 47 23 51 32 51C41 51 48 47 48 38" stroke="#e2c072" strokeWidth="3.5" strokeLinecap="round" />
+      <svg width={size * 0.6} height={size * 0.6} viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <circle cx="32" cy="18" r="5" stroke="#5eead4" strokeWidth="3.2" />
+        <path d="M32 23V48M22 29H42M16 38C16 47 23 51 32 51C41 51 48 47 48 38" stroke="#5eead4" strokeWidth="3.5" strokeLinecap="round" />
       </svg>
     );
   }
   return (
-    <span style={{ fontSize: `${Math.round(size * 0.6)}px`, lineHeight: 1, userSelect: 'none' }}>
+    <span className="select-none leading-none" style={{ fontSize: `${Math.round(size * 0.52)}px` }}>
       {sym}
     </span>
   );
 };
-
-const GoldMedalBadge: React.FC = () => (
-  <svg width="48" height="48" viewBox="0 0 44 44" fill="none" aria-hidden="true" style={{ flexShrink: 0, filter: 'drop-shadow(0 3px 6px rgba(0,0,0,0.85))' }}>
-    <path d="M15 4H29L26 14H18L15 4Z" fill="#b91c1c" stroke="#f59e0b" strokeWidth="1.2" />
-    <path d="M19.5 4H24.5V14H19.5V4Z" fill="#ef4444" />
-    <circle cx="22" cy="25" r="13" fill="#b45309" stroke="#fde047" strokeWidth="2.2" />
-    <circle cx="22" cy="25" r="9.5" fill="#eab308" stroke="#fef08a" strokeWidth="1.2" />
-    <path d="M22 18.5L23.9 22.4L28.2 23L25.1 26L25.8 30.3L22 28.2L18.2 30.3L18.9 26L15.8 23L20.1 22.4L22 18.5Z" fill="#fef08a" stroke="#92400e" strokeWidth="0.8" />
-  </svg>
-);
-
-const GoldLeaderCrown: React.FC = () => (
-  <svg width="34" height="28" viewBox="0 0 32 26" fill="none" aria-hidden="true" style={{ flexShrink: 0, filter: 'drop-shadow(0 2px 6px rgba(250,204,21,0.6))' }}>
-    <path d="M3 20L5.5 7L11.5 13L16 4L20.5 13L26.5 7L29 20H3Z" fill="#facc15" stroke="#78350f" strokeWidth="1.5" strokeLinejoin="round" />
-    <rect x="4" y="21" width="24" height="3.2" rx="1.4" fill="#eab308" stroke="#78350f" strokeWidth="1.1" />
-  </svg>
-);
 
 function renderMemberAvatar(avatar?: string) {
   const val = String(avatar || '').trim();
@@ -82,11 +66,11 @@ function renderMemberAvatar(avatar?: string) {
         src={val}
         alt="صورة العضو"
         referrerPolicy="no-referrer"
-        style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+        className="w-full h-full object-cover block"
       />
     );
   }
-  return <span style={{ fontSize: '40px', lineHeight: 1, userSelect: 'none' }}>{val || '⚓'}</span>;
+  return <span className="text-2xl leading-none select-none">{val || '⚓'}</span>;
 }
 
 export const TribePublicDetailsView: React.FC<TribePublicDetailsViewProps> = ({
@@ -280,485 +264,235 @@ export const TribePublicDetailsView: React.FC<TribePublicDetailsViewProps> = ({
     onVisitPlayerHarbor(playerObj);
   };
 
+  const fillPct = Math.min(100, Math.round((resolvedTribe.membersCount / Math.max(1, resolvedTribe.maxMembers)) * 100));
+
   return (
     <div
       dir="rtl"
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex,
-        background: 'rgba(5, 8, 14, 0.92)',
-        color: '#ffffff',
-        fontFamily: "'Cairo', 'Tajawal', system-ui, -apple-system, sans-serif",
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '12px',
-        overflow: 'hidden',
-        userSelect: 'none',
-      }}
+      onClick={onClose}
+      className="fixed inset-0 flex items-center justify-center p-2.5 sm:p-5 bg-black/72 backdrop-blur-sm select-none"
+      style={{ zIndex, fontFamily: "'Cairo', 'Tajawal', system-ui, sans-serif" }}
     >
-      {/* Main Framed Container */}
       <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-[940px] max-h-[95dvh] flex flex-col overflow-hidden rounded-2xl border-2 border-[#e0ae4d]/70 text-white shadow-[0_28px_80px_rgba(0,0,0,0.92)]"
         style={{
-          width: '100%',
-          maxWidth: '1040px',
-          height: '100%',
-          maxHeight: '96vh',
-          borderRadius: '22px',
-          border: '3px solid #e7b952',
-          background: 'linear-gradient(180deg, #151b26 0%, #10131b 55%, #0a0d13 100%)',
-          boxShadow: '0 26px 70px rgba(0,0,0,0.95), 0 0 36px rgba(231, 185, 82, 0.2)',
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden',
+          backgroundImage: `linear-gradient(180deg, rgba(10, 16, 34, 0.56) 0%, rgba(10, 15, 30, 0.68) 55%, rgba(8, 12, 24, 0.78) 100%), url("${CLIENT_BG_LEADERBOARD_HALL}")`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
         }}
       >
-        {/* Top Header with Tribe Name & Close Button */}
-        <div
-          style={{
-            width: '100%',
-            minHeight: '86px',
-            padding: '16px 24px',
-            background: 'linear-gradient(180deg, #242a38 0%, #141822 100%)',
-            borderBottom: '3.5px solid #e7b952',
-            boxShadow: '0 8px 24px rgba(0,0,0,0.85)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '14px',
-            flexShrink: 0,
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-            <span style={{ fontSize: '34px', lineHeight: 1, flexShrink: 0 }}>{resolvedTribe.emblem}</span>
-            <h1
-              style={{
-                margin: 0,
-                fontSize: 'clamp(30px, 5.2vw, 42px)',
-                fontWeight: '900',
-                color: '#fde047',
-                textShadow: '0 3px 10px rgba(0,0,0,0.95)',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {resolvedTribe.name}
-            </h1>
+        {/* Top Royal Gold Accent Hairline */}
+        <div className="h-[3px] w-full bg-gradient-to-r from-transparent via-[#f5c451] to-transparent shrink-0" />
+
+        {/* Architectural Header */}
+        <header className="flex items-center justify-between gap-4 px-4 sm:px-6 py-4 border-b border-[#e0ae4d]/35 bg-[#0b1326]/84 backdrop-blur-md shrink-0">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="w-14 h-14 rounded-2xl border-2 border-[#f5c451]/70 bg-[#131e38]/90 flex items-center justify-center shrink-0 shadow-lg">
+              <CrestMark emblem={resolvedTribe.emblem} size={56} />
+            </div>
+            <div className="min-w-0">
+              <h1 className="text-2xl sm:text-3xl font-black text-[#fff9eb] truncate leading-tight drop-shadow">
+                {resolvedTribe.name}
+              </h1>
+              <div className="flex items-center gap-2 text-sm sm:text-base font-bold text-[#dbe6f5] mt-0.5 tabular-nums whitespace-nowrap">
+                <span>المستوى <strong className="text-[#ffd770]">{resolvedTribe.level}</strong> من {MAX_TRIBE_LEVEL}</span>
+                <span aria-hidden="true" className="text-[#8ba0c2]">·</span>
+                <span className="text-[#7dd3fc]">{resolvedTribe.membersCount}/{resolvedTribe.maxMembers} عضو</span>
+              </div>
+            </div>
           </div>
 
           <button
             type="button"
             onClick={onClose}
             aria-label="إغلاق تفاصيل القبيلة"
-            style={{
-              width: '48px',
-              height: '48px',
-              borderRadius: '12px',
-              border: '2px solid rgba(250, 204, 21, 0.65)',
-              background: 'rgba(15, 23, 42, 0.85)',
-              color: '#fef08a',
-              fontSize: '24px',
-              fontWeight: '900',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-            }}
+            className="w-12 h-12 rounded-xl border-2 border-[#e0ae4d]/50 bg-[#14203b]/90 text-white hover:bg-[#b91c1c] hover:border-[#fda4af] transition-colors flex items-center justify-center shrink-0 cursor-pointer shadow-md"
           >
-            ✕
+            <X className="w-6 h-6" />
           </button>
-        </div>
+        </header>
 
-        {/* Scrollable Body */}
-        <div
-          style={{
-            width: '100%',
-            flex: 1,
-            minHeight: 0,
-            display: 'flex',
-            flexDirection: 'column',
-            overflowY: 'auto',
-            overflowX: 'hidden',
-          }}
-        >
-          {/* Two Large Beveled Tabs: بيانات القبيلة | الأعضاء */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              gap: '14px',
-              padding: '18px 24px 16px 24px',
-              flexShrink: 0,
-            }}
-          >
+        {/* Segmented Sub-Navigation */}
+        <div className="px-4 sm:px-6 pt-3.5 pb-3 border-b border-[#e0ae4d]/25 bg-[#0b1326]/74 backdrop-blur-md shrink-0">
+          <div className="grid grid-cols-2 gap-2 p-1.5 rounded-xl bg-[#070c1a]/88 border border-[#e0ae4d]/35">
             <button
               type="button"
               onClick={() => setActiveSubTab('info')}
-              style={{
-                height: '72px',
-                borderRadius: '14px',
-                border: activeSubTab === 'info' ? '3px solid #fde047' : '2.5px solid #60a5fa',
-                background:
-                  activeSubTab === 'info'
-                    ? 'linear-gradient(180deg, #eab308 0%, #b47812 58%, #784b08 100%)'
-                    : 'linear-gradient(180deg, #2563eb 0%, #1d4ed8 58%, #1e3a8a 100%)',
-                color: activeSubTab === 'info' ? '#1c1102' : '#ffffff',
-                fontFamily: 'inherit',
-                fontSize: 'clamp(24px, 3.8vw, 31px)',
-                fontWeight: '900',
-                cursor: 'pointer',
-                boxShadow:
-                  activeSubTab === 'info'
-                    ? '0 0 22px rgba(250, 204, 21, 0.45), inset 0 2px 0 rgba(254, 240, 138, 0.65)'
-                    : '0 4px 12px rgba(0,0,0,0.5), inset 0 2px 0 rgba(191, 219, 254, 0.35)',
-              }}
+              className={`h-13 rounded-lg text-base sm:text-lg font-black transition-colors whitespace-nowrap cursor-pointer ${
+                activeSubTab === 'info'
+                  ? 'bg-gradient-to-l from-[#f5c451] to-[#d99026] text-[#1c1002] shadow-md'
+                  : 'text-[#e2eaf7] hover:bg-[#162340] hover:text-white'
+              }`}
             >
               بيانات القبيلة
             </button>
-
             <button
               type="button"
               onClick={() => setActiveSubTab('members')}
-              style={{
-                height: '72px',
-                borderRadius: '14px',
-                border: activeSubTab === 'members' ? '3px solid #fde047' : '2.5px solid #60a5fa',
-                background:
-                  activeSubTab === 'members'
-                    ? 'linear-gradient(180deg, #eab308 0%, #b47812 58%, #784b08 100%)'
-                    : 'linear-gradient(180deg, #2563eb 0%, #1d4ed8 58%, #1e3a8a 100%)',
-                color: activeSubTab === 'members' ? '#1c1102' : '#ffffff',
-                fontFamily: 'inherit',
-                fontSize: 'clamp(24px, 3.8vw, 31px)',
-                fontWeight: '900',
-                cursor: 'pointer',
-                boxShadow:
-                  activeSubTab === 'members'
-                    ? '0 0 22px rgba(250, 204, 21, 0.45), inset 0 2px 0 rgba(254, 240, 138, 0.65)'
-                    : '0 4px 12px rgba(0,0,0,0.5), inset 0 2px 0 rgba(191, 219, 254, 0.35)',
-              }}
+              className={`h-13 rounded-lg text-base sm:text-lg font-black transition-colors whitespace-nowrap tabular-nums cursor-pointer ${
+                activeSubTab === 'members'
+                  ? 'bg-gradient-to-l from-[#f5c451] to-[#d99026] text-[#1c1002] shadow-md'
+                  : 'text-[#e2eaf7] hover:bg-[#162340] hover:text-white'
+              }`}
             >
               الأعضاء ({tribeMembers.length || resolvedTribe.membersCount})
             </button>
           </div>
+        </div>
 
-          {/* Ornate Gold Divider Line Below Tabs */}
-          <div
-            style={{
-              width: '100%',
-              height: '3px',
-              background: 'linear-gradient(90deg, transparent 0%, #d4a84f 18%, #fde047 50%, #d4a84f 82%, transparent 100%)',
-              flexShrink: 0,
-            }}
-          />
-
-          {/* TAB 1: بيانات القبيلة */}
+        {/* Scrollable Body */}
+        <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-4 sm:px-6 py-5 space-y-4">
           {activeSubTab === 'info' ? (
-            <div
-              style={{
-                flex: 1,
-                display: 'flex',
-                flexDirection: 'column',
-                padding: '24px 26px 28px 26px',
-                gap: '20px',
-              }}
-            >
-              {/* Identity Banner: Emblem + Name + Join/Status Action */}
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '20px',
-                  flexWrap: 'wrap',
-                  padding: '20px 22px',
-                  borderRadius: '18px',
-                  background: 'rgba(255, 255, 255, 0.04)',
-                  border: '2px solid rgba(231, 185, 82, 0.55)',
-                  boxShadow: 'inset 0 2px 14px rgba(0,0,0,0.45)',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '20px', minWidth: 0, flex: '1 1 320px' }}>
+            <>
+              {/* Hero Identity Panel */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 p-5 rounded-2xl border-2 border-[#e0ae4d]/40 bg-[#0d152b]/82 backdrop-blur-md shadow-xl">
+                <div className="flex items-center gap-4 min-w-0">
                   <div
+                    className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl border-2 border-[#f5c451]/75 flex items-center justify-center shrink-0 shadow-lg"
                     style={{
-                      width: '150px',
-                      height: '150px',
-                      borderRadius: '18px',
-                      border: '3px solid #facc15',
-                      background: 'radial-gradient(circle, #1e293b 0%, #090d14 100%)',
-                      boxShadow: '0 10px 26px rgba(0,0,0,0.85), inset 0 0 20px rgba(250, 204, 21, 0.25)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      overflow: 'hidden',
-                      flexShrink: 0,
+                      background: 'radial-gradient(circle at 50% 45%, rgba(245, 196, 81, 0.24) 0%, rgba(11, 18, 36, 0.96) 78%)',
                     }}
                   >
-                    <CrestSquareIcon emblem={resolvedTribe.emblem} size={150} />
+                    <CrestMark emblem={resolvedTribe.emblem} size={96} />
                   </div>
-                  <div style={{ minWidth: 0, flex: 1 }}>
-                    <div style={{ fontSize: '20px', fontWeight: '800', color: '#e6cfa0', marginBottom: '4px' }}>
-                      اسم القبيلة
-                    </div>
-                    <div
-                      style={{
-                        fontSize: 'clamp(28px, 4.4vw, 38px)',
-                        fontWeight: '900',
-                        color: '#ffffff',
-                        textShadow: '0 2px 8px rgba(0,0,0,0.9)',
-                        wordBreak: 'break-word',
-                      }}
-                    >
+                  <div className="min-w-0">
+                    <div className="text-sm font-extrabold text-[#ffd770] mb-1">تحالف بحري</div>
+                    <div className="text-2xl sm:text-4xl font-black text-white break-words leading-tight drop-shadow">
                       {resolvedTribe.name}
                     </div>
+                    <div className="mt-2.5 w-44 sm:w-56">
+                      <div className="flex items-center justify-between text-sm font-bold text-[#e2eaf7] tabular-nums mb-1">
+                        <span>امتلاء السعة</span>
+                        <span className="text-[#7dd3fc] font-black">{fillPct}%</span>
+                      </div>
+                      <div className="h-2.5 rounded-full bg-[#060b18] border border-white/15 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-l from-[#f5c451] to-[#38bdf8]"
+                          style={{ width: `${Math.max(5, fillPct)}%` }}
+                        />
+                      </div>
+                    </div>
                   </div>
                 </div>
 
-                {isMember ? (
-                  <button
-                    type="button"
-                    onClick={handleJoinAction}
-                    style={{
-                      minWidth: '175px',
-                      height: '62px',
-                      padding: '0 26px',
-                      borderRadius: '14px',
-                      border: '2.5px solid #86efac',
-                      background: 'linear-gradient(180deg, #22c55e 0%, #15803d 100%)',
-                      color: '#ffffff',
-                      fontFamily: 'inherit',
-                      fontSize: '24px',
-                      fontWeight: '900',
-                      cursor: 'pointer',
-                      boxShadow: '0 6px 18px rgba(22, 163, 74, 0.45)',
-                    }}
-                  >
-                    دخول قبيلتك
-                  </button>
-                ) : pendingReq ? (
-                  <button
-                    type="button"
-                    disabled={isBusy}
-                    onClick={handleJoinAction}
-                    style={{
-                      minWidth: '195px',
-                      height: '62px',
-                      padding: '0 24px',
-                      borderRadius: '14px',
-                      border: '2.5px solid #7dd3fc',
-                      background: 'linear-gradient(180deg, #0284c7 0%, #0c4a6e 100%)',
-                      color: '#ffffff',
-                      fontFamily: 'inherit',
-                      fontSize: '22px',
-                      fontWeight: '900',
-                      cursor: isBusy ? 'wait' : 'pointer',
-                    }}
-                  >
-                    {isBusy ? 'جاري...' : '⏳ بانتظار الشيخ'}
-                  </button>
-                ) : isFull ? (
-                  <span
-                    style={{
-                      padding: '14px 24px',
-                      borderRadius: '14px',
-                      border: '2px solid #64748b',
-                      background: '#1e293b',
-                      color: '#e2e8f0',
-                      fontSize: '22px',
-                      fontWeight: '900',
-                    }}
-                  >
-                    مكتملة ({resolvedTribe.membersCount}/{resolvedTribe.maxMembers})
-                  </span>
-                ) : (
-                  <button
-                    type="button"
-                    disabled={isBusy}
-                    onClick={handleJoinAction}
-                    style={{
-                      minWidth: '170px',
-                      height: '62px',
-                      padding: '0 32px',
-                      borderRadius: '14px',
-                      border: '2.5px solid #93c5fd',
-                      background: 'linear-gradient(180deg, #3b82f6 0%, #1d4ed8 55%, #1e3a8a 100%)',
-                      color: '#ffffff',
-                      fontFamily: 'inherit',
-                      fontSize: '26px',
-                      fontWeight: '900',
-                      cursor: isBusy ? 'wait' : 'pointer',
-                      boxShadow: '0 6px 20px rgba(37, 99, 235, 0.5)',
-                    }}
-                  >
-                    {isBusy ? 'جاري...' : 'انضمام'}
-                  </button>
-                )}
-              </div>
-
-              {/* Stats Grid: Level, Members, Points, Donations */}
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
-                  gap: '14px',
-                }}
-              >
-                <div
-                  style={{
-                    padding: '16px 20px',
-                    borderRadius: '16px',
-                    background: 'rgba(15, 23, 42, 0.85)',
-                    border: '2px solid rgba(231, 185, 82, 0.45)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '6px',
-                  }}
-                >
-                  <span style={{ fontSize: '20px', fontWeight: '800', color: '#e6cfa0' }}>المستوى</span>
-                  <span style={{ fontSize: 'clamp(26px, 4vw, 32px)', fontWeight: '900', color: '#ffffff', fontVariantNumeric: 'tabular-nums' }}>
-                    ⭐ {resolvedTribe.level} / {MAX_TRIBE_LEVEL}
-                  </span>
-                </div>
-
-                <div
-                  style={{
-                    padding: '16px 20px',
-                    borderRadius: '16px',
-                    background: 'rgba(15, 23, 42, 0.85)',
-                    border: '2px solid rgba(96, 165, 250, 0.45)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '6px',
-                  }}
-                >
-                  <span style={{ fontSize: '20px', fontWeight: '800', color: '#e6cfa0' }}>الأعضاء</span>
-                  <span style={{ fontSize: 'clamp(26px, 4vw, 32px)', fontWeight: '900', color: '#bae6fd', fontVariantNumeric: 'tabular-nums' }}>
-                    👥 {resolvedTribe.membersCount} / {resolvedTribe.maxMembers}
-                  </span>
-                </div>
-
-                <div
-                  style={{
-                    padding: '16px 20px',
-                    borderRadius: '16px',
-                    background: 'rgba(15, 23, 42, 0.85)',
-                    border: '2px solid rgba(250, 204, 21, 0.5)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '6px',
-                  }}
-                >
-                  <span style={{ fontSize: '20px', fontWeight: '800', color: '#e6cfa0' }}>نقاط القبيلة</span>
-                  <span style={{ fontSize: 'clamp(26px, 4vw, 32px)', fontWeight: '900', color: '#fde047', fontVariantNumeric: 'tabular-nums' }}>
-                    🏆 {resolvedTribe.points.toLocaleString('en-US')}
-                  </span>
-                </div>
-
-                <div
-                  style={{
-                    padding: '16px 20px',
-                    borderRadius: '16px',
-                    background: 'rgba(15, 23, 42, 0.85)',
-                    border: '2px solid rgba(74, 222, 128, 0.45)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '6px',
-                  }}
-                >
-                  <span style={{ fontSize: '20px', fontWeight: '800', color: '#e6cfa0' }}>إجمالي التبرعات</span>
-                  <span style={{ fontSize: 'clamp(26px, 4vw, 32px)', fontWeight: '900', color: '#86efac', fontVariantNumeric: 'tabular-nums' }}>
-                    🪙 {resolvedTribe.donations.toLocaleString('en-US')}
-                  </span>
+                <div className="shrink-0 flex sm:justify-end">
+                  {isMember ? (
+                    <button
+                      type="button"
+                      onClick={handleJoinAction}
+                      className="h-13 px-7 rounded-xl bg-gradient-to-l from-[#10b981] to-[#059669] hover:brightness-110 text-white font-black text-base sm:text-lg transition-all whitespace-nowrap cursor-pointer shadow-lg"
+                    >
+                      دخول قبيلتك
+                    </button>
+                  ) : pendingReq ? (
+                    <button
+                      type="button"
+                      disabled={isBusy}
+                      onClick={handleJoinAction}
+                      className="h-13 px-6 rounded-xl border-2 border-[#f5c451]/70 bg-[#2d210b]/90 hover:bg-[#3f2f10] text-[#ffe599] font-black text-base transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60 shadow-lg"
+                    >
+                      {isBusy ? 'جاري التنفيذ...' : 'بانتظار موافقة الشيخ'}
+                    </button>
+                  ) : isFull ? (
+                    <div className="h-13 px-6 rounded-xl border-2 border-[#8ba0c2]/45 bg-[#121d36]/90 text-[#dbe6f5] font-black text-base flex items-center whitespace-nowrap tabular-nums">
+                      مكتملة ({resolvedTribe.membersCount}/{resolvedTribe.maxMembers})
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={isBusy}
+                      onClick={handleJoinAction}
+                      className="h-13 px-8 rounded-xl bg-gradient-to-l from-[#f5c451] to-[#d99026] hover:brightness-110 text-[#1c1002] font-black text-base sm:text-lg transition-all whitespace-nowrap cursor-pointer disabled:opacity-60 shadow-lg"
+                    >
+                      {isBusy ? 'جاري الإرسال...' : 'طلب الانضمام'}
+                    </button>
+                  )}
                 </div>
               </div>
 
-              {/* Tribe Leader Card (Clickable Link to Leader Harbor) */}
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '14px',
-                  flexWrap: 'wrap',
-                  padding: '16px 20px',
-                  borderRadius: '16px',
-                  background: 'rgba(15, 23, 42, 0.85)',
-                  border: '2px solid rgba(96, 165, 250, 0.45)',
-                }}
-              >
-                <span style={{ fontSize: 'clamp(24px, 3.8vw, 30px)', fontWeight: '900', color: '#e6cfa0' }}>
-                  شيخ القبيلة:
-                </span>
+              {/* 4-Column Ledger KPI Strip */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 border-2 border-[#e0ae4d]/35 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-[#e0ae4d]/25 bg-[#0d152b]/84 backdrop-blur-md rounded-2xl overflow-hidden shadow-xl">
+                <div className="p-4 sm:p-5 flex flex-col gap-1.5">
+                  <div className="flex items-center gap-2 text-sm sm:text-base font-bold text-[#e2eaf7]">
+                    <Shield className="w-5 h-5 text-[#f5c451]" />
+                    <span>المستوى</span>
+                  </div>
+                  <div className="text-2xl sm:text-3xl font-black text-white tabular-nums">
+                    {resolvedTribe.level} <span className="text-base font-bold text-[#b8c7de]">/ {MAX_TRIBE_LEVEL}</span>
+                  </div>
+                </div>
+                <div className="p-4 sm:p-5 flex flex-col gap-1.5">
+                  <div className="flex items-center gap-2 text-sm sm:text-base font-bold text-[#e2eaf7]">
+                    <Users className="w-5 h-5 text-[#7dd3fc]" />
+                    <span>الأعضاء</span>
+                  </div>
+                  <div className="text-2xl sm:text-3xl font-black text-[#bae6fd] tabular-nums">
+                    {resolvedTribe.membersCount} <span className="text-base font-bold text-[#b8c7de]">/ {resolvedTribe.maxMembers}</span>
+                  </div>
+                </div>
+                <div className="p-4 sm:p-5 flex flex-col gap-1.5">
+                  <div className="flex items-center gap-2 text-sm sm:text-base font-bold text-[#e2eaf7]">
+                    <Award className="w-5 h-5 text-[#ffd770]" />
+                    <span>قوة القبيلة</span>
+                  </div>
+                  <div className="text-2xl sm:text-3xl font-black text-[#ffe599] tabular-nums">
+                    {resolvedTribe.points.toLocaleString('en-US')}
+                  </div>
+                </div>
+                <div className="p-4 sm:p-5 flex flex-col gap-1.5">
+                  <div className="flex items-center gap-2 text-sm sm:text-base font-bold text-[#e2eaf7]">
+                    <Coins className="w-5 h-5 text-[#ff9c73]" />
+                    <span>التبرعات</span>
+                  </div>
+                  <div className="text-2xl sm:text-3xl font-black text-[#ffd5bd] tabular-nums">
+                    {resolvedTribe.donations.toLocaleString('en-US')}
+                  </div>
+                </div>
+              </div>
+
+              {/* Leader Row */}
+              <div className="flex items-center justify-between gap-4 py-4 px-5 rounded-2xl border-2 border-[#e0ae4d]/35 bg-[#0d152b]/84 backdrop-blur-md shadow-xl flex-wrap">
+                <div className="flex items-center gap-2.5 text-base sm:text-lg font-extrabold text-[#fff4d6]">
+                  <Crown className="w-6 h-6 text-[#f5c451]" />
+                  <span>شيخ القبيلة</span>
+                </div>
                 {leaderMember?.player ? (
                   <button
                     type="button"
                     onClick={() => handleOpenMemberOrLeaderHarbor(leaderMember.player)}
-                    style={{
-                      background: 'rgba(56, 189, 248, 0.18)',
-                      border: '2px solid rgba(96, 165, 250, 0.75)',
-                      borderRadius: '12px',
-                      padding: '8px 20px',
-                      fontFamily: 'inherit',
-                      fontSize: 'clamp(24px, 3.8vw, 30px)',
-                      fontWeight: '900',
-                      color: '#bae6fd',
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '10px',
-                    }}
+                    className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-xl border-2 border-[#5ea0e8]/60 bg-[#15284c]/90 hover:bg-[#1e3869] text-white font-black text-base transition-colors cursor-pointer whitespace-nowrap shadow-md"
                   >
-                    <span>👑 {resolvedTribe.leaderName || leaderMember.name}</span>
-                    <span style={{ fontSize: '18px', color: '#7dd3fc' }}>⚓ زيارة</span>
+                    <span className="text-[#ffe599]">{resolvedTribe.leaderName || leaderMember.name}</span>
+                    <span aria-hidden="true" className="text-[#93b4e0]">·</span>
+                    <span className="inline-flex items-center gap-1.5 text-sm text-[#93c5fd]">
+                      <Anchor className="w-4 h-4" />
+                      زيارة الميناء
+                    </span>
                   </button>
                 ) : (
-                  <span style={{ fontSize: 'clamp(24px, 3.8vw, 30px)', fontWeight: '900', color: '#7dd3fc' }}>
+                  <span className="text-base sm:text-lg font-black text-white">
                     {resolvedTribe.leaderName || 'غير محدد'}
                   </span>
                 )}
               </div>
 
               {/* Tribe Statement */}
-              <div
-                style={{
-                  padding: '22px 24px',
-                  borderRadius: '18px',
-                  background: 'rgba(38, 28, 16, 0.92)',
-                  border: '2px solid rgba(231, 185, 82, 0.65)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '12px',
-                  boxShadow: 'inset 0 2px 14px rgba(0,0,0,0.55)',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: 'clamp(23px, 3.8vw, 29px)', fontWeight: '900', color: '#fde047' }}>
-                  <span>📜</span>
-                  <span>تصريح القبيلة:</span>
+              <div className="p-5 rounded-2xl border-2 border-[#e0ae4d]/35 bg-[#0d152b]/84 backdrop-blur-md space-y-2.5 shadow-xl">
+                <div className="flex items-center gap-2 text-base font-black text-[#ffd770]">
+                  <ScrollText className="w-5 h-5" />
+                  <span>تصريح القبيلة</span>
                 </div>
-                <p
-                  style={{
-                    margin: 0,
-                    fontSize: 'clamp(22px, 3.6vw, 27px)',
-                    fontWeight: '800',
-                    color: '#fffbeb',
-                    lineHeight: 1.75,
-                    whiteSpace: 'pre-wrap',
-                    wordBreak: 'break-word',
-                  }}
-                >
+                <p className="text-base sm:text-lg font-bold text-[#f4f7fc] leading-relaxed whitespace-pre-wrap break-words">
                   {statementText || 'كن قائداً، اجمع أصدقاءك، لتغزو العالم!'}
                 </p>
               </div>
-            </div>
+            </>
           ) : (
-            /* TAB 2: الأعضاء */
-            <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+            /* Members Roster Ledger */
+            <div className="rounded-2xl border-2 border-[#e0ae4d]/35 bg-[#0d152b]/84 backdrop-blur-md overflow-hidden divide-y divide-[#e0ae4d]/20 shadow-xl">
               {tribeMembers.length > 0 ? (
-                tribeMembers.map((member) => {
+                tribeMembers.map((member, index) => {
                   const clickable = Boolean(member.player);
                   return (
                     <button
@@ -770,128 +504,71 @@ export const TribePublicDetailsView: React.FC<TribePublicDetailsViewProps> = ({
                           handleOpenMemberOrLeaderHarbor(member.player);
                         }
                       }}
-                      style={{
-                        width: '100%',
-                        minHeight: '122px',
-                        padding: '18px 24px',
-                        background:
-                          'linear-gradient(90deg, rgba(16, 20, 29, 0.98) 0%, rgba(29, 25, 20, 0.98) 50%, rgba(16, 20, 29, 0.98) 100%)',
-                        border: 'none',
-                        borderBottom: '2.5px solid rgba(231, 185, 82, 0.55)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: '18px',
-                        cursor: clickable ? 'pointer' : 'default',
-                        textAlign: 'right',
-                        fontFamily: 'inherit',
-                        color: '#ffffff',
-                      }}
+                      className={`w-full px-4 sm:px-5 py-4 flex items-center justify-between gap-4 text-right transition-colors ${
+                        clickable ? 'hover:bg-[#172547]/85 cursor-pointer' : 'cursor-default'
+                      }`}
                     >
-                      {/* Right Side (in RTL): Avatar + Leader Crown + Name & Score */}
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '18px', minWidth: 0, flex: 1 }}>
-                        <div
-                          style={{
-                            width: '86px',
-                            height: '86px',
-                            borderRadius: '16px',
-                            border: '3px solid #e7b952',
-                            background: '#090d14',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            overflow: 'hidden',
-                            flexShrink: 0,
-                            boxShadow: '0 6px 14px rgba(0,0,0,0.75)',
-                          }}
-                        >
+                      <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                        <span className="w-7 text-center text-sm sm:text-base font-black text-[#ffd770] tabular-nums shrink-0">
+                          {index + 1}
+                        </span>
+                        <div className={`w-14 h-14 rounded-xl border-2 ${member.isLeader ? 'border-[#f5c451] bg-[#2a200a]' : 'border-[#5ea0e8]/55 bg-[#0b1326]'} flex items-center justify-center overflow-hidden shrink-0 shadow-md`}>
                           {renderMemberAvatar(member.avatar)}
                         </div>
-
-                        {member.isLeader && <GoldLeaderCrown />}
-
-                        <div style={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                          <div
-                            style={{
-                              fontSize: 'clamp(25px, 4.2vw, 32px)',
-                              fontWeight: '900',
-                              color: '#fef3c7',
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                              whiteSpace: 'nowrap',
-                              textShadow: '0 2px 6px rgba(0,0,0,0.9)',
-                            }}
-                          >
-                            {member.name}
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="text-base sm:text-xl font-black text-white truncate">
+                              {member.name}
+                            </span>
+                            {member.isLeader && (
+                              <Crown className="w-5 h-5 text-[#f5c451] shrink-0" />
+                            )}
                           </div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-                            <span
-                              style={{
-                                fontSize: 'clamp(17px, 2.8vw, 20px)',
-                                fontWeight: '800',
-                                color: member.isLeader ? '#fde047' : '#cbd5e1',
-                              }}
-                            >
-                              {member.isLeader ? '👑 قائد القبيلة' : '⚔️ عضو'}
+                          <div className="flex items-center gap-2 text-sm font-bold text-[#d4e1f4] mt-0.5 whitespace-nowrap">
+                            <span className={member.isLeader ? 'text-[#ffd770] font-black' : ''}>
+                              {member.isLeader ? 'قائد القبيلة' : 'عضو'}
                             </span>
-                            <span
-                              style={{
-                                fontSize: 'clamp(21px, 3.6vw, 26px)',
-                                fontWeight: '900',
-                                color: '#7dd3fc',
-                                fontVariantNumeric: 'tabular-nums',
-                              }}
-                            >
-                              🪙 {member.donations.toLocaleString('en-US')}
-                            </span>
+                            {member.isSelf && (
+                              <>
+                                <span aria-hidden="true">·</span>
+                                <span className="text-[#7dd3fc] font-black">أنت</span>
+                              </>
+                            )}
                           </div>
                         </div>
                       </div>
 
-                      {/* Left Side (in RTL): Gold Medal + Chevron */}
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexShrink: 0 }}>
-                        <GoldMedalBadge />
-                        {clickable && <ChevronLeft size={32} color="#fde047" />}
+                      <div className="flex items-center gap-3 shrink-0">
+                        <div className="text-left">
+                          <div className="text-base sm:text-xl font-black text-[#ffe599] tabular-nums">
+                            {member.donations.toLocaleString('en-US')}
+                          </div>
+                          <div className="text-xs sm:text-sm font-bold text-[#d4e1f4]">نقطة</div>
+                        </div>
+                        {clickable && <ChevronLeft className="w-6 h-6 text-[#ffd770]" />}
                       </div>
                     </button>
                   );
                 })
               ) : (
-                <div style={{ padding: '54px 24px', textAlign: 'center', fontSize: '26px', fontWeight: '800', color: '#e2e8f0' }}>
+                <div className="py-14 px-5 text-center text-base sm:text-lg font-bold text-[#e2eaf7]">
                   لا توجد بيانات للأعضاء حالياً.
                 </div>
               )}
             </div>
           )}
-
-          {/* Bottom Carved Dark-Wood Back Button: عودة ← */}
-          <div style={{ padding: '20px 24px 28px 24px', flexShrink: 0 }}>
-            <button
-              type="button"
-              onClick={onClose}
-              style={{
-                width: '100%',
-                height: '80px',
-                borderRadius: '14px',
-                border: '3px solid #e7b952',
-                background: 'linear-gradient(180deg, #4b311b 0%, #301d0e 58%, #1e1107 100%)',
-                boxShadow: '0 10px 24px rgba(0,0,0,0.85), inset 0 2px 0 rgba(254, 240, 138, 0.35)',
-                color: '#fef3c7',
-                fontFamily: 'inherit',
-                fontSize: 'clamp(27px, 4.2vw, 34px)',
-                fontWeight: '900',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '14px',
-              }}
-            >
-              <span>عودة</span>
-              <span style={{ fontSize: '32px', lineHeight: 1 }}>←</span>
-            </button>
-          </div>
         </div>
+
+        {/* Footer */}
+        <footer className="px-4 sm:px-6 py-3.5 border-t border-[#e0ae4d]/30 bg-[#0b1326]/86 backdrop-blur-md shrink-0">
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-full h-13 rounded-xl border-2 border-[#e0ae4d]/50 bg-[#14203b]/90 hover:bg-[#1e2f56] text-white font-black text-base sm:text-lg transition-colors cursor-pointer whitespace-nowrap shadow-md"
+          >
+            عودة
+          </button>
+        </footer>
       </div>
     </div>
   );

@@ -274,7 +274,11 @@ export const TopBarHud: React.FC<TopBarHudProps> = ({
                         textShadow: '0 1px 3px rgba(0,0,0,0.7)',
                       }}
                     >
-                      {isOwned ? ship.name || `سفينة ${idx + 1}` : isEn ? `Slot ${idx + 1}` : `خانة ${idx + 1}`}
+                      {isOwned
+                        ? (ship.name === 'المرجان' ? 'العاصفة' : ship.name || `سفينة ${idx + 1}`)
+                        : isEn
+                        ? `Slot ${idx + 1}`
+                        : `خانة ${idx + 1}`}
                     </span>
                     <span
                       style={{

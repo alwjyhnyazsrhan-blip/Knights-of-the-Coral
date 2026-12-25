@@ -1,11 +1,11 @@
 import React from 'react';
 import { useCutoutSpriteUrl } from '../utils/transparentSprite';
-import navClan3dImg from '../assets/images/nav_clan_3d_1798141566955.jpg';
-import navRank3dImg from '../assets/images/nav_rank_3d_1798141566339.jpg';
-import navShop3dImg from '../assets/images/nav_shop_3d_1798141566910.jpg';
-import navVault3dImg from '../assets/images/nav_vault_3d_1798141567652.jpg';
-import navChat3dImg from '../assets/images/nav_chat_3d_1798141568612.jpg';
-import navSettings3dImg from '../assets/images/nav_settings_3d_1798141568078.jpg';
+import navClan3dImg from '../assets/images/nav_clan_3d_cutout.webp';
+import navRank3dImg from '../assets/images/nav_rank_3d_cutout.webp';
+import navShop3dImg from '../assets/images/nav_shop_3d_cutout.webp';
+import navVault3dImg from '../assets/images/nav_vault_3d_cutout.webp';
+import navChat3dImg from '../assets/images/nav_chat_3d_cutout.webp';
+import navSettings3dImg from '../assets/images/nav_settings_3d_cutout.webp';
 
 export const CutoutBuildingImage: React.FC<{
   src: string;
@@ -105,10 +105,9 @@ const Nav3DIcon: React.FC<{
   size?: number;
   active?: boolean;
 }> = React.memo(({ src, alt, size = 76, active = false }) => {
-  const cutoutSrc = useCutoutSpriteUrl(src, true);
   return (
     <img
-      src={cutoutSrc}
+      src={src}
       alt={alt}
       width={size}
       height={size}
@@ -125,8 +124,8 @@ const Nav3DIcon: React.FC<{
         flexShrink: 0,
         pointerEvents: 'none',
         filter: active
-          ? 'drop-shadow(0 0 10px rgba(45, 212, 191, 0.72)) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.84))'
-          : 'drop-shadow(0 5px 9px rgba(0, 0, 0, 0.82))',
+          ? 'drop-shadow(0 0 12px rgba(245, 196, 81, 0.78)) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.78))'
+          : 'drop-shadow(0 5px 9px rgba(0, 0, 0, 0.72))',
       }}
     />
   );

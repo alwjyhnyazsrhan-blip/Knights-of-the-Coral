@@ -25,7 +25,7 @@ const FEATURES = [
   {
     id: 'sanctuary',
     icon: Anchor,
-    title: 'مخزن المرجان وبورصة الصيد',
+    title: 'مخزن الأسماك وبورصة الصيد',
     desc: 'خزّن صيدك في بيت السمك الزجاجي وراقب أوقات الذروة اليومية والأسبوعية لمضاعفة أرباح الذهب.',
   },
   {
@@ -159,7 +159,7 @@ export default function LandingScreen({ onStartFree, onLogin }: LandingScreenPro
             textShadow: '0 8px 32px rgba(0,0,0,0.75)',
           }}
         >
-          ابنِ قلعتك المرجانية وسيطر على{' '}
+          ابنِ قلعتك البحرية وسيطر على{' '}
           <span style={{ color: '#5eead4' }}>أعماق المحيط</span>
         </h1>
 

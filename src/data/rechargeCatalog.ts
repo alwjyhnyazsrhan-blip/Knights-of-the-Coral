@@ -32,7 +32,7 @@ export interface RechargePackageSpec {
 
 export const CARGO_SHIP_FISH = {
   name: 'سمكة الوحش العملاق',
-  image: '/assets/aistudio/giant_monster_fish_transparent.webp',
+  image: '/assets/aistudio/giant_monster_fish_v2.webp',
   unitPrice: 14,
 } as const;
 

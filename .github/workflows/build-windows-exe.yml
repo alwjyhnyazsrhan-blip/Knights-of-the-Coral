@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   build-windows:
-    name: Build فرسان المرجان Windows (.exe)
+    name: Build أسطول الظلام Windows (.exe)
     runs-on: windows-latest
 
     steps:

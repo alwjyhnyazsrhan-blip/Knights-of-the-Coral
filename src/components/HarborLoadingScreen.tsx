@@ -14,7 +14,7 @@ export interface HarborLoadingScreenProps {
 
 const getStageLabel = (pct: number, mode: 'boot' | 'scene'): string => {
   if (pct >= 100) return 'المرفأ الإمبراطوري جاهز للانطلاق!';
-  if (mode === 'boot' || pct < 26) return 'جاري الاتصال بقلعة المرجان...';
+  if (mode === 'boot' || pct < 26) return 'جاري الاتصال بميناء أسطول الظلام...';
   if (pct < 58) return 'جاري تحميل البحيرة والأبراج الجديدة...';
   if (pct < 86) return 'جاري تجهيز الأسطول والمركبات...';
   return 'جاري الدخول إلى الميناء الرئيسي...';

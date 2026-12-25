@@ -34,12 +34,12 @@ const WEAPON_BADGE_STYLES: Record<
   { label: string; bg: string; border: string }
 > = {
   ATOMIC_BOMB: {
-    label: 'قنبلة الموت الأسود',
+    label: 'قنبلة جحيم الأعماق',
     bg: 'linear-gradient(180deg, #3f3f46 0%, #18181b 100%)',
     border: '#eab308',
   },
   AD_BOMB: {
-    label: 'رسالة تفجير',
+    label: 'برقية الدمار',
     bg: 'linear-gradient(180deg, #dc2626 0%, #991b1b 100%)',
     border: '#facc15',
   },
@@ -1101,7 +1101,7 @@ export const BombingTickerAndModal: React.FC<BombingTickerAndModalProps> = ({
                     }}
                   >
                     <div style={{ fontSize: '44px', marginBottom: '8px' }}>⚓</div>
-                    لا توجد تفجيرات بقنبلة الموت الأسود أو رسالة التفجير حالياً
+                    لا توجد تفجيرات بقنبلة جحيم الأعماق أو برقية الدمار حالياً
                   </div>
                 ) : (
                   listEvents.map((ev, index) => {

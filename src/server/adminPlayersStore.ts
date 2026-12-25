@@ -108,8 +108,8 @@ const DEFAULT_LIMIT = 40;
 const MAX_LIMIT = 100;
 
 const WEAPON_LABELS: Record<string, string> = {
-  adBomb: "رسالة التفجير",
-  atomicBomb: "قنبلة الموت الأسود",
+  adBomb: "برقية الدمار",
+  atomicBomb: "قنبلة جحيم الأعماق",
   smallRocket: "صاروخ صغير",
   mediumRocket: "صاروخ متوسط",
   largeRocket: "صاروخ كبير",
@@ -143,7 +143,7 @@ const CARD_LABELS: Record<string, string> = {
   shield_1d: "درع حماية (يوم واحد)",
   shield_2d: "درع حماية (يومان)",
   anti_nuke: "درع ضد النووي",
-  anti_emp: "درع ضد رسالة التفجير",
+  anti_emp: "درع ضد برقية الدمار",
   disable_anti_range: "معطّل مضاد المدى البعيد",
   disable_anti_core: "معطّل مضاد القلب",
 };
@@ -488,7 +488,7 @@ function computePlayerStats(row: Record<string, any>, nowMs: number) {
     timers.push({
       id: "ad:activeAd",
       category: "ad",
-      label: "إعلان/رسالة تفجير مثبتة",
+      label: "إعلان/برقية الدمار مثبتة",
       detail: String(activeAd.text || "").trim().slice(0, 80) || "بث نشط على الميناء",
       expiresAt: activeAdEnd,
       active: true,

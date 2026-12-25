@@ -24,7 +24,7 @@ if (parsedUrl.protocol !== 'https:') {
 const appUrl = parsedUrl.toString().replace(/\/+$/, '');
 const appOrigin = parsedUrl.origin;
 const appHost = parsedUrl.hostname;
-const appName = 'فرسان المرجان';
+const appName = 'أسطول الظلام';
 const packageJson = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
 const versionName = String(process.env.APP_VERSION_NAME || packageJson.version || '1.0.0').trim();
 const versionCodeRaw = Number.parseInt(process.env.APP_VERSION_CODE || '1', 10);

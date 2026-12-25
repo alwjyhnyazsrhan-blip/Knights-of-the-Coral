@@ -760,6 +760,8 @@ function toDbIdValue(id: unknown): string | number {
 
 let tribesSupportsDataColumn = true;
 let tribesSupportsUpdatedAtColumn = true;
+let tribesSupportsCreatedAtColumn = true;
+const tribesUnsupportedColumns = new Set<string>();
 const tribeOpQueues = new Map<string, Promise<unknown>>();
 
 function runSerializedTribeOp<T>(tribeId: string, fn: () => Promise<T>): Promise<T> {
@@ -775,14 +777,47 @@ function runSerializedTribeOp<T>(tribeId: string, fn: () => Promise<T>): Promise
   return next;
 }
 
-function isMissingTribeColumnError(err: any, columnName: string): boolean {
+function extractMissingColumnName(err: any): string | null {
   const code = String(err?.code || '').toUpperCase();
+  const msg = String(err?.message || '');
+  const isMissingCode =
+    code === 'PGRST204' ||
+    code === '42703' ||
+    /schema cache|does not exist/i.test(msg);
+  if (!isMissingCode) return null;
+
+  const pgrstMatch = msg.match(/Could not find the '([^']+)' column/i);
+  if (pgrstMatch?.[1]) return pgrstMatch[1].trim();
+
+  const pgQuotedMatch = msg.match(/column\s+"([^"]+)"/i);
+  if (pgQuotedMatch?.[1]) return pgQuotedMatch[1].trim();
+
+  const pgUnquotedMatch = msg.match(/column\s+(?:[a-z0-9_]+\.)?([a-z0-9_]+)\s+(?:of relation|does not exist)/i);
+  if (pgUnquotedMatch?.[1]) return pgUnquotedMatch[1].trim();
+
+  return null;
+}
+
+function markTribeColumnUnsupported(columnName: string): void {
+  const col = columnName.trim();
+  if (!col) return;
+  tribesUnsupportedColumns.add(col);
+  if (col === 'data') tribesSupportsDataColumn = false;
+  if (col === 'updated_at') tribesSupportsUpdatedAtColumn = false;
+  if (col === 'created_at') tribesSupportsCreatedAtColumn = false;
+}
+
+function isMissingTribeColumnError(err: any, columnName: string): boolean {
+  const missingCol = extractMissingColumnName(err);
+  if (missingCol) {
+    return missingCol.toLowerCase() === columnName.toLowerCase();
+  }
   const msg = String(err?.message || '').toLowerCase();
   const col = columnName.toLowerCase();
-  if (code === 'PGRST204' || code === '42703') {
-    return msg.includes(col) || msg.includes('schema cache') || msg.includes('does not exist');
-  }
-  return msg.includes(col) && (msg.includes('schema cache') || msg.includes('does not exist'));
+  return (
+    (msg.includes(`'${col}'`) || msg.includes(`"${col}"`)) &&
+    (msg.includes('schema cache') || msg.includes('does not exist'))
+  );
 }
 
 function isMonsterCreatedAtCompatible(monsterCreatedAt: unknown, tribeCreatedAt: unknown): boolean {
@@ -892,13 +927,17 @@ export function tribeToRow(tribeObj: Record<string, any>, includeId: boolean = f
     level,
     power,
     max_members: maxMembers,
-    created_at: createdAt,
   };
 
-  if (tribesSupportsDataColumn) {
+  if (tribesSupportsCreatedAtColumn && !tribesUnsupportedColumns.has('created_at')) {
+    row.created_at = createdAt;
+  }
+
+  if (tribesSupportsDataColumn && !tribesUnsupportedColumns.has('data')) {
     const existingData = tribeObj.data && typeof tribeObj.data === 'object' ? { ...tribeObj.data } : {};
     row.data = {
       ...existingData,
+      createdAt: String(existingData.createdAt || createdAt),
       emblem: String(tribeObj.emblem || existingData.emblem || '🏴‍☠️').trim() || '🏴‍☠️',
       description: String(tribeObj.description ?? existingData.description ?? '').trim(),
       statement: String(tribeObj.statement ?? existingData.statement ?? '').trim(),
@@ -907,12 +946,16 @@ export function tribeToRow(tribeObj: Record<string, any>, includeId: boolean = f
       ...extractTribeExtraData(tribeObj, createdAt),
     };
   }
-  if (tribesSupportsUpdatedAtColumn) {
+  if (tribesSupportsUpdatedAtColumn && !tribesUnsupportedColumns.has('updated_at')) {
     row.updated_at = nowIso;
   }
 
   if (includeId && tribeObj.id !== undefined && tribeObj.id !== null && String(tribeObj.id).trim() !== '') {
     row.id = toDbIdValue(tribeObj.id);
+  }
+
+  for (const col of tribesUnsupportedColumns) {
+    if (col in row) delete row[col];
   }
 
   return row;
@@ -1585,6 +1628,10 @@ async function safeUpdateTribeRow(
   const working = { ...payload };
   if (!tribesSupportsDataColumn) delete working.data;
   if (!tribesSupportsUpdatedAtColumn) delete working.updated_at;
+  if (!tribesSupportsCreatedAtColumn) delete working.created_at;
+  for (const col of tribesUnsupportedColumns) {
+    if (col in working) delete working[col];
+  }
   if (Object.keys(working).length === 0) return { data: null, error: null };
 
   const attempt = async (idVal: string | number) => {
@@ -1607,28 +1654,17 @@ async function safeUpdateTribeRow(
     }
   }
 
-  if (error && tribesSupportsDataColumn && isMissingTribeColumnError(error, 'data')) {
-    tribesSupportsDataColumn = false;
-    delete working.data;
-    if (Object.keys(working).length > 0) {
-      const retry = await attempt(dbId);
-      data = retry.data;
-      error = retry.error;
-    } else {
+  for (let i = 0; i < 8 && error; i++) {
+    const missingCol = extractMissingColumnName(error);
+    if (!missingCol || !(missingCol in working)) break;
+    markTribeColumnUnsupported(missingCol);
+    delete working[missingCol];
+    if (Object.keys(working).length === 0) {
       return { data: null, error: null };
     }
-  }
-
-  if (error && tribesSupportsUpdatedAtColumn && isMissingTribeColumnError(error, 'updated_at')) {
-    tribesSupportsUpdatedAtColumn = false;
-    delete working.updated_at;
-    if (Object.keys(working).length > 0) {
-      const retry = await attempt(dbId);
-      data = retry.data;
-      error = retry.error;
-    } else {
-      return { data: null, error: null };
-    }
+    const retry = await attempt(dbId);
+    data = retry.data;
+    error = retry.error;
   }
 
   return { data, error };
@@ -1674,21 +1710,27 @@ export async function createTribeDoc(tribeData: Record<string, any>): Promise<Re
     const working = { ...insertRow };
     if (!tribesSupportsDataColumn) delete working.data;
     if (!tribesSupportsUpdatedAtColumn) delete working.updated_at;
+    if (!tribesSupportsCreatedAtColumn) delete working.created_at;
+    for (const col of tribesUnsupportedColumns) {
+      if (col in working) delete working[col];
+    }
 
     let res = await supabase.from('tribes').insert(working).select('*').single();
 
-    if (res.error && tribesSupportsDataColumn && isMissingTribeColumnError(res.error, 'data')) {
-      tribesSupportsDataColumn = false;
-      delete working.data;
-      res = await supabase.from('tribes').insert(working).select('*').single();
-    }
-    if (res.error && tribesSupportsUpdatedAtColumn && isMissingTribeColumnError(res.error, 'updated_at')) {
-      tribesSupportsUpdatedAtColumn = false;
-      delete working.updated_at;
-      res = await supabase.from('tribes').insert(working).select('*').single();
-    }
-    if (res.error && res.error.code === '23502' && String(res.error.message || '').toLowerCase().includes('id')) {
-      res = await supabase.from('tribes').insert({ ...working, id: Date.now() }).select('*').single();
+    for (let i = 0; i < 8 && res.error; i++) {
+      const missingCol = extractMissingColumnName(res.error);
+      if (missingCol && missingCol in working) {
+        markTribeColumnUnsupported(missingCol);
+        delete working[missingCol];
+        res = await supabase.from('tribes').insert(working).select('*').single();
+        continue;
+      }
+      if (res.error.code === '23502' && String(res.error.message || '').toLowerCase().includes('id') && !('id' in working)) {
+        working.id = Date.now();
+        res = await supabase.from('tribes').insert(working).select('*').single();
+        continue;
+      }
+      break;
     }
     return res;
   };

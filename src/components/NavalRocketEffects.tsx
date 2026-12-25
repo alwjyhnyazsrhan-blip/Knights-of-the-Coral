@@ -704,10 +704,10 @@ export const AdBombStrike: React.FC<AdBombStrikeProps> = ({
             <ellipse cx="60" cy="215" rx="34" ry="44" fill="url(#adTrailPlasma)" />
           </svg>
 
-          {/* Exact Weapon Image from Shop & Inventory (رسالة التفجير) */}
+          {/* Exact Weapon Image from Shop & Inventory (برقية الدمار) */}
           <img
             src={WEAPON_MEDIA_BOMB_ICON}
-            alt="رسالة التفجير"
+            alt="برقية الدمار"
             referrerPolicy="no-referrer"
             style={{
               width: '96px',

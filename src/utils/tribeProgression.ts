@@ -81,8 +81,8 @@ export type MonsterAttackWeaponKey =
   | 'fleet';
 
 export const MONSTER_WEAPON_CONTRIBUTION_POINTS: Record<MonsterAttackWeaponKey, number> = {
-  atomicBomb: TRIBE_PVP_POINTS.blackDeathNuke,     // 210 - الذرية / الموت الأسود
-  adBomb: TRIBE_PVP_POINTS.detonationMessage,      // 135 - رسالة التفجير
+  atomicBomb: TRIBE_PVP_POINTS.blackDeathNuke,     // 210 - قنبلة جحيم الأعماق
+  adBomb: TRIBE_PVP_POINTS.detonationMessage,      // 135 - برقية الدمار
   largeRocket: TRIBE_PVP_POINTS.largeRocket,       // 10  - صاروخ كبير
   mediumRocket: TRIBE_PVP_POINTS.mediumRocket,     // 5   - صاروخ متوسط
   smallRocket: TRIBE_PVP_POINTS.smallRocket,       // 1   - صاروخ صغير
@@ -90,8 +90,8 @@ export const MONSTER_WEAPON_CONTRIBUTION_POINTS: Record<MonsterAttackWeaponKey, 
 };
 
 export const MONSTER_WEAPON_ARABIC_LABELS: Record<MonsterAttackWeaponKey, string> = {
-  atomicBomb: 'قنبلة الموت الأسود (الذرية) ☢️',
-  adBomb: 'رسالة التفجير 📡',
+  atomicBomb: 'قنبلة جحيم الأعماق ☢️',
+  adBomb: 'برقية الدمار 📡',
   largeRocket: 'صاروخ كبير 💥',
   mediumRocket: 'صاروخ متوسط 🚀',
   smallRocket: 'صاروخ صغير 🚀',
@@ -121,7 +121,7 @@ export const TRIBE_POINT_SOURCES: Array<{
     order: '2-',
     title: 'مهاجمة موانئ اللاعبين الآخرين (لقوة القبيلة فقط)',
     subtitle:
-      'تُضاف هذه النقاط مباشرة إلى قوة القبيلة لرفع مستواها: قنبلة الموت الأسود (+210)، رسالة التفجير (+135)، صاروخ كبير (+10)، صاروخ متوسط (+5)، صاروخ صغير (+1).',
+      'تُضاف هذه النقاط مباشرة إلى قوة القبيلة لرفع مستواها: قنبلة جحيم الأعماق (+210)، برقية الدمار (+135)، صاروخ كبير (+10)، صاروخ متوسط (+5)، صاروخ صغير (+1).',
     icon: '⚔️',
   },
   {

@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import tribeMonsterIconImg from '../assets/images/tribe_monster_icon_1796481600139.webp';
+import tribeMonsterIconImg from '../assets/images/tribe_monster_icon_v2.webp';
 import { auth } from '../firebase';
 import { supabase } from '../supabase';
 import {
@@ -36,6 +36,7 @@ import { TribeJoinRequest, TribeInvitation } from '../types';
 import { extractEmailUsername, resolveRealUsername } from '../utils/playerIdentity';
 import { useMonsterCutoutUrl } from '../utils/transparentSprite';
 import ShipImage from './ShipImage';
+import { CLIENT_BG_LEADERBOARD_HALL, CLIENT_BG_CHAT_TAVERN } from '../utils/clientThemeAssets';
 import {
   MAX_TRIBE_LEVEL,
   TRIBE_LEVEL_RULES,
@@ -1822,7 +1823,7 @@ export default function TribeView({
     } else if (attackMode === 'adBomb') {
       const qty = weapons.adBomb || weapons.emp_bomb || 0;
       if (qty < 1) {
-        if (showToast) showToast('⚠️ لا تمتلك رسالة تفجير في مخزن الأسلحة!', 'error');
+        if (showToast) showToast('⚠️ لا تمتلك برقية الدمار في مخزن الأسلحة!', 'error');
         return;
       }
       damage = 45000;
@@ -1831,7 +1832,7 @@ export default function TribeView({
     } else if (attackMode === 'atomicBomb') {
       const qty = weapons.atomicBomb || weapons.nuke_bomb || 0;
       if (qty < 1) {
-        if (showToast) showToast('⚠️ لا تمتلك قنبلة الموت الأسود (الذرية) في مخزن الأسلحة!', 'error');
+        if (showToast) showToast('⚠️ لا تمتلك قنبلة جحيم الأعماق في مخزن الأسلحة!', 'error');
         return;
       }
       damage = 70000;
@@ -2111,8 +2112,8 @@ export default function TribeView({
       if (showToast) {
         showToast(
           isCoopReward
-            ? '🎁 تم استلام هدايا المشاركة في القضاء على الوحش: 1 قنبلة الموت الأسود، 1 رسالة التفجير، 1 مصلح يصلح كل السفن، 1 مصلح كبير، 1 حظ!'
-            : '🎁 تم استلام هدايا القضاء على الوحش بمفردك: 2 قنبلة الموت الأسود، 2 رسالة التفجير، 3 مصلح يصلح كل السفن، 2 مصلح كبير، 2 حظ!',
+            ? '🎁 تم استلام هدايا المشاركة في القضاء على الوحش: 1 قنبلة جحيم الأعماق، 1 برقية الدمار، 1 مصلح يصلح كل السفن، 1 مصلح كبير، 1 حظ!'
+            : '🎁 تم استلام هدايا القضاء على الوحش بمفردك: 2 قنبلة جحيم الأعماق، 2 برقية الدمار، 3 مصلح يصلح كل السفن، 2 مصلح كبير، 2 حظ!',
           'success'
         );
       }
@@ -2702,625 +2703,164 @@ export default function TribeView({
     }
   };
 
+  const activeTribeBg =
+    (screenMode === 'manage' && manageTab === 'message') ||
+    screenMode === 'create' ||
+    screenMode === 'invitations'
+      ? CLIENT_BG_CHAT_TAVERN
+      : CLIENT_BG_LEADERBOARD_HALL;
+
   return (
     <div
       ref={tribeRootRef}
       dir="rtl"
+      className={`fixed inset-0 z-[9999] flex flex-col items-center bg-[#070c1a] text-[#f4f7fc] antialiased box-border overscroll-none overflow-x-hidden ${
+        isLockedTribeChat && !isChatInputFocused ? 'h-[100dvh] max-h-[100dvh] overflow-y-hidden touch-none' : 'overflow-y-auto touch-pan-y'
+      }`}
       style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 9999,
-        height: isLockedTribeChat && !isChatInputFocused ? '100dvh' : undefined,
-        maxHeight: isLockedTribeChat && !isChatInputFocused ? '100dvh' : undefined,
-        background:
-          screenMode === 'manage' && currentTribe
-            ? 'linear-gradient(180deg, #031230 0%, #072255 50%, #031029 100%)'
-            : 'radial-gradient(circle at 50% 0%, #1d2633 0%, #121721 48%, #0a0d13 100%)',
-        color: '#f8fafc',
         fontFamily: "'Cairo', 'Tajawal', system-ui, -apple-system, sans-serif",
-        WebkitFontSmoothing: 'antialiased',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        overflowY: isLockedTribeChat && !isChatInputFocused ? 'hidden' : 'auto',
-        overflowX: 'hidden',
-        overscrollBehavior: 'none',
-        overscrollBehaviorY: 'none',
-        overscrollBehaviorX: 'none',
-        touchAction: isLockedTribeChat && !isChatInputFocused ? 'none' : 'pan-y',
-        WebkitOverflowScrolling: 'touch',
-        boxSizing: 'border-box',
+        backgroundImage: `linear-gradient(180deg, rgba(10, 16, 34, 0.42) 0%, rgba(10, 15, 30, 0.54) 55%, rgba(8, 12, 24, 0.68) 100%), url("${activeTribeBg}")`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        backgroundAttachment: 'fixed',
       }}
     >
-      {/* Subtle stone-crack & warm fire-ember background atmosphere (non-manage modes) */}
-      {!(screenMode === 'manage' && currentTribe) && (
-        <div
-          aria-hidden="true"
-          style={{
-            position: 'fixed',
-            inset: 0,
-            pointerEvents: 'none',
-            zIndex: 0,
-            backgroundImage: `
-              radial-gradient(circle at 14% 92%, rgba(251, 146, 60, 0.28) 0%, transparent 18%),
-              radial-gradient(circle at 86% 88%, rgba(249, 115, 22, 0.24) 0%, transparent 22%),
-              radial-gradient(circle at 50% 100%, rgba(234, 88, 12, 0.16) 0%, transparent 45%),
-              radial-gradient(2px 2px at 18% 78%, rgba(253, 186, 116, 0.85), transparent),
-              radial-gradient(2.5px 2.5px at 82% 72%, rgba(251, 146, 60, 0.8), transparent),
-              radial-gradient(2px 2px at 26% 88%, rgba(253, 224, 71, 0.75), transparent),
-              radial-gradient(3px 3px at 74% 85%, rgba(249, 115, 22, 0.8), transparent),
-              radial-gradient(2px 2px at 42% 94%, rgba(253, 186, 116, 0.7), transparent),
-              radial-gradient(2px 2px at 65% 91%, rgba(251, 146, 60, 0.7), transparent),
-              radial-gradient(2px 2px at 90% 18%, rgba(253, 186, 116, 0.5), transparent),
-              radial-gradient(2px 2px at 8% 36%, rgba(251, 146, 60, 0.45), transparent)
-            `,
-          }}
-        />
-      )}
+      {/* Top Accent Hairline */}
+      <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#f5c451]/90 to-transparent shrink-0" />
 
-      {/* Warm Stone Archway & Antique Map Atmosphere when in Create Tribe View */}
-      {screenMode === 'create' && (
-        <div
-          aria-hidden="true"
-          style={{
-            position: 'fixed',
-            inset: 0,
-            pointerEvents: 'none',
-            zIndex: 1,
-            backgroundImage: `
-              radial-gradient(ellipse 46% 52% at 24% 38%, rgba(188, 152, 108, 0.34) 0%, rgba(114, 86, 54, 0.22) 45%, rgba(22, 18, 14, 0.88) 82%),
-              radial-gradient(ellipse 48% 54% at 76% 64%, rgba(164, 128, 78, 0.28) 0%, rgba(92, 69, 42, 0.14) 48%, transparent 80%),
-              linear-gradient(180deg, rgba(16, 13, 10, 0.82) 0%, rgba(28, 22, 16, 0.35) 38%, rgba(15, 12, 10, 0.88) 100%)
-            `,
-          }}
-        >
-          {/* Subtle antique nautical map & stone arch lines */}
-          <svg width="100%" height="100%" viewBox="0 0 1000 1200" preserveAspectRatio="xMidYMid slice" style={{ opacity: 0.18 }}>
-            <path d="M120 760V360C120 220 340 220 340 360V760" stroke="#d4b37f" strokeWidth="4" fill="none" />
-            <path d="M100 460H360M100 560H360M100 660H360M230 250V760" stroke="#b9935a" strokeWidth="1.5" strokeDasharray="8 6" fill="none" />
-            <circle cx="760" cy="680" r="145" stroke="#cfa96b" strokeWidth="2" strokeDasharray="6 6" fill="none" />
-            <circle cx="760" cy="680" r="110" stroke="#cfa96b" strokeWidth="1.2" fill="none" />
-            <path d="M760 515V845M595 680H925" stroke="#cfa96b" strokeWidth="1.4" fill="none" />
-            <path d="M560 440C620 490 690 460 740 520C800 590 880 550 930 620" stroke="#c89f61" strokeWidth="2" strokeDasharray="10 8" fill="none" />
-          </svg>
-        </div>
-      )}
-
-      {/* Left & Right Ornate Carved Stone/Bronze Frame Pillars (non-manage modes) */}
-      {!(screenMode === 'manage' && currentTribe) && (
-        <>
-          <div
-            aria-hidden="true"
-            style={{
-              position: 'fixed',
-              top: 0,
-              bottom: 0,
-              left: 0,
-              width: screenMode === 'create' ? '14px' : '28px',
-              background: 'linear-gradient(90deg, #2d2016 0%, #4b3826 55%, #1c140d 100%)',
-              borderRight: '3px solid #7f613b',
-              boxShadow: 'inset 0 0 12px rgba(0,0,0,0.85), 4px 0 18px rgba(0,0,0,0.75)',
-              zIndex: 2,
-              pointerEvents: 'none',
-            }}
-          />
-          <div
-            aria-hidden="true"
-            style={{
-              position: 'fixed',
-              top: 0,
-              bottom: 0,
-              right: 0,
-              width: screenMode === 'create' ? '14px' : '28px',
-              background: 'linear-gradient(270deg, #2d2016 0%, #4b3826 55%, #1c140d 100%)',
-              borderLeft: '3px solid #7f613b',
-              boxShadow: 'inset 0 0 12px rgba(0,0,0,0.85), -4px 0 18px rgba(0,0,0,0.75)',
-              zIndex: 2,
-              pointerEvents: 'none',
-            }}
-          />
-        </>
-      )}
-
-      {/* Top Ornate Frame Border + Header */}
-      {screenMode === 'create' ? (
-        <div
-          style={{
-            position: 'relative',
-            zIndex: 4,
-            width: '100%',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            paddingTop: '24px',
-            flexShrink: 0,
-          }}
-        >
-          {/* Thin top bronze border line */}
-          <div
-            aria-hidden="true"
-            style={{
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              right: 0,
-              height: '6px',
-              background: 'linear-gradient(90deg, #7c5c34 0%, #d4af68 50%, #7c5c34 100%)',
-              boxShadow: '0 2px 10px rgba(0,0,0,0.8)',
-            }}
-          />
-          <h1
-            style={{
-              margin: '6px 0 10px 0',
-              fontSize: '40px',
-              fontWeight: '900',
-              lineHeight: 1.15,
-              color: '#efd08a',
-              textShadow: '0 4px 8px rgba(0,0,0,0.95), 0 0 18px rgba(234, 179, 8, 0.25)',
-            }}
-          >
-            إنشاء قبيلة
-          </h1>
-          {/* Ornate Gold Scroll Divider matching reference */}
-          <svg width="360" height="22" viewBox="0 0 360 22" fill="none" aria-hidden="true">
-            <path d="M12 10H152" stroke="#c89e55" strokeWidth="2.2" strokeLinecap="round" />
-            <path d="M208 10H348" stroke="#c89e55" strokeWidth="2.2" strokeLinecap="round" />
-            <path d="M156 10L180 3L204 10L180 18L156 10Z" fill="#e6c375" stroke="#5b3e14" strokeWidth="1.5" />
-            <path d="M148 10C156 16 165 19 171 13" stroke="#c89e55" strokeWidth="2" strokeLinecap="round" />
-            <path d="M212 10C204 16 195 19 189 13" stroke="#c89e55" strokeWidth="2" strokeLinecap="round" />
-          </svg>
-        </div>
-      ) : screenMode === 'manage' && currentTribe && manageTab !== 'message' ? (
-        <div
-          style={{
-            position: 'relative',
-            zIndex: 4,
-            width: '100%',
-            maxWidth: '100%',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            flexShrink: 0,
-          }}
-        >
-          <OceanTribeHeaderArt />
-        </div>
-      ) : (
-        <div
-          style={{
-            position: 'relative',
-            zIndex: 4,
-            width: '100%',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            flexShrink: 0,
-          }}
-        >
-          {/* Dark bronze top beam */}
-          <div
-            style={{
-              width: '100%',
-              height: '32px',
-              background: 'linear-gradient(180deg, #4f3a27 0%, #2a1e14 70%, #19110b 100%)',
-              borderBottom: '3px solid #9b7847',
-              boxShadow: '0 6px 16px rgba(0,0,0,0.7)',
-            }}
-          />
-
-          {/* Centered Ornate Title Plaque: القبيلة */}
-          <div
-            style={{
-              marginTop: '-28px',
-              position: 'relative',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            {/* Left diamond ornament */}
-            <div
-              aria-hidden="true"
-              style={{
-                width: '26px',
-                height: '26px',
-                background: 'linear-gradient(135deg, #3c2c1c 0%, #1d140c 100%)',
-                border: '3px solid #a8834b',
-                transform: 'rotate(45deg)',
-                marginLeft: '-14px',
-                zIndex: 2,
-                boxShadow: '0 3px 10px rgba(0,0,0,0.75)',
-              }}
-            />
-
-            <div
-              style={{
-                minWidth: '390px',
-                padding: '14px 56px 18px 56px',
-                background: 'linear-gradient(180deg, #35302a 0%, #1d1c1b 65%, #141312 100%)',
-                border: '3.5px solid #9d7b47',
-                borderRadius: '8px',
-                clipPath: 'polygon(5% 0%, 95% 0%, 100% 38%, 94% 88%, 50% 100%, 6% 88%, 0% 38%)',
-                boxShadow: '0 10px 26px rgba(0,0,0,0.85), inset 0 2px 0 rgba(247, 223, 163, 0.35)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                zIndex: 3,
-              }}
-            >
-              <h1
-                style={{
-                  margin: 0,
-                  fontSize: '42px',
-                  fontWeight: '900',
-                  lineHeight: 1.15,
-                  color: '#f2d382',
-                  textShadow: '0 3px 6px rgba(0,0,0,0.95), 0 0 18px rgba(234, 179, 8, 0.25)',
-                  letterSpacing: '0.5px',
-                }}
-              >
-                {screenMode === 'invitations'
+      {/* Architectural Command Header */}
+      <header className="relative z-10 w-full max-w-[1040px] px-4 sm:px-6 pt-4 pb-3 shrink-0">
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#e0ae4d]/40 bg-[#0b1326]/84 backdrop-blur-md px-4 sm:px-5 py-3 shadow-[0_14px_34px_rgba(0,0,0,0.55)]">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-14 h-14 rounded-2xl border-2 border-[#f5c451]/65 bg-[#152340] flex items-center justify-center shrink-0 shadow-[0_0_20px_rgba(245,196,81,0.2)]">
+              {screenMode === 'manage' && currentTribe ? (
+                <TribeEmblemCrest emblem={currentTribe.emblem || '⚓'} size={46} oceanGold />
+              ) : (
+                <span className="text-3xl leading-none" aria-hidden="true">⚔️</span>
+              )}
+            </div>
+            <div className="min-w-0">
+              <h1 className="m-0 text-2xl sm:text-3xl font-black text-[#fff9eb] truncate leading-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
+                {screenMode === 'create'
+                  ? 'إنشاء قبيلة'
+                  : screenMode === 'invitations'
                   ? 'رسائل الدعوة'
                   : screenMode === 'donations'
                   ? 'تبرعات القبيلة'
                   : screenMode === 'levels'
                   ? 'مستويات القبيلة'
-                  : 'القبيلة'}
+                  : screenMode === 'manage' && currentTribe
+                  ? manageTab === 'members'
+                    ? 'أعضاء التحالف'
+                    : manageTab === 'monster'
+                    ? 'وحش القبيلة'
+                    : manageTab === 'requests'
+                    ? 'قبول الأعضاء'
+                    : manageTab === 'message'
+                    ? 'شات القبيلة'
+                    : 'بيانات القبيلة'
+                  : 'القبيلة والتحالف'}
               </h1>
+              <div className="flex items-center gap-2 text-base sm:text-lg text-[#dbe6f5] mt-0.5 tabular-nums whitespace-nowrap">
+                {screenMode === 'manage' && currentTribe ? (
+                  <>
+                    <span className="truncate max-w-[160px] text-[#ffe599] font-bold">{currentTribe.name}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>المستوى {currentTribeLevel}/{MAX_TRIBE_LEVEL}</span>
+                  </>
+                ) : (
+                  <span>قيادة أسطول الظلام</span>
+                )}
+              </div>
             </div>
-
-            {/* Right diamond ornament */}
-            <div
-              aria-hidden="true"
-              style={{
-                width: '26px',
-                height: '26px',
-                background: 'linear-gradient(135deg, #3c2c1c 0%, #1d140c 100%)',
-                border: '3px solid #a8834b',
-                transform: 'rotate(45deg)',
-                marginRight: '-14px',
-                zIndex: 2,
-                boxShadow: '0 3px 10px rgba(0,0,0,0.75)',
-              }}
-            />
           </div>
+
+          <button
+            type="button"
+            onClick={handleBackAction}
+            className="h-10 px-4 rounded-xl border border-[#e0ae4d]/45 bg-[#14203b]/90 hover:bg-[#1f345d] hover:border-[#e0ae4d]/50 text-[#eef3fb] font-bold text-base transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          >
+            {screenMode === 'menu' || (screenMode === 'manage' && manageTab === 'info') ? 'خروج' : 'عودة ←'}
+          </button>
         </div>
-      )}
+      </header>
 
       {/* Main Content Container */}
       <div
-        style={{
-          position: 'relative',
-          zIndex: 3,
-          width: '100%',
-          maxWidth: '100%',
-          padding:
-            screenMode === 'manage' && currentTribe
-              ? '0 0 0 0'
-              : '34px 36px 50px 36px',
-          boxSizing: 'border-box',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: screenMode === 'manage' && currentTribe ? '0px' : '26px',
-          flex: 1,
-          minHeight: isLockedTribeChat && !isChatInputFocused ? 0 : undefined,
-          overflow: isLockedTribeChat && !isChatInputFocused ? 'hidden' : undefined,
-        }}
+        className={`relative z-10 w-full max-w-[1040px] px-4 sm:px-6 pb-8 box-border flex flex-col items-center flex-1 ${
+          isLockedTribeChat && !isChatInputFocused ? 'min-h-0 overflow-hidden gap-3 pb-4' : 'gap-4'
+        }`}
       >
-        {/* ===================== VIEW 1: MAIN NO-TRIBE SCREEN (EXACTLY MATCHING SCREENSHOT) ===================== */}
+        {/* ===================== VIEW 1: MAIN NO-TRIBE SCREEN ===================== */}
         {screenMode === 'menu' && (
-          <>
-            {/* Parchment Scroll Banner */}
-            <div
-              style={{
-                width: '100%',
-                position: 'relative',
-                padding: '28px 24px',
-                background: 'linear-gradient(180deg, #ecd8b4 0%, #e1c696 52%, #cfa971 100%)',
-                borderRadius: '4px',
-                border: '2.5px solid #967245',
-                boxShadow:
-                  '0 12px 28px rgba(0,0,0,0.65), inset 0 0 26px rgba(120, 75, 25, 0.35), inset 0 2px 0 rgba(255,255,255,0.55)',
-                textAlign: 'center',
-                boxSizing: 'border-box',
-              }}
-            >
-              {/* Inner parchment hairline frame */}
-              <div
-                aria-hidden="true"
-                style={{
-                  position: 'absolute',
-                  inset: '8px',
-                  border: '1.5px solid rgba(112, 72, 28, 0.3)',
-                  pointerEvents: 'none',
-                }}
-              />
-              <p
-                style={{
-                  margin: '0 0 8px 0',
-                  fontSize: '30px',
-                  fontWeight: '800',
-                  color: '#2b1c0c',
-                  lineHeight: 1.45,
-                }}
-              >
+          <div className="w-full max-w-[680px] flex flex-col gap-4 mt-2">
+            <div className="w-full rounded-2xl border border-[#e0ae4d]/40 bg-[#0d152b]/84 backdrop-blur-md p-6 sm:p-8 text-center space-y-2.5 shadow-[0_18px_42px_rgba(0,0,0,0.45)]">
+              <div className="mx-auto w-14 h-14 rounded-2xl border border-[#f5c451]/40 bg-[#162442] flex items-center justify-center text-3xl mb-3">
+                ⚓
+              </div>
+              <h2 className="text-xl sm:text-2xl font-black text-[#fff9eb]">
                 لم تنضم إلى أي قبيلة بعد
-              </p>
-              <p
-                style={{
-                  margin: 0,
-                  fontSize: '30px',
-                  fontWeight: '800',
-                  color: '#2b1c0c',
-                  lineHeight: 1.45,
-                }}
-              >
-                كن قائداً، اجمع أصدقاءك، لتغزو العالم
+              </h2>
+              <p className="text-base sm:text-lg font-medium text-[#d4e1f4] max-w-md mx-auto leading-relaxed">
+                كن قائداً، اجمع أصدقاءك في تحالف واحد لتغزو البحار وتواجه وحش القبيلة معاً.
               </p>
             </div>
 
-            {/* Primary Green Button: إنشاء قبيلة */}
             <button
               type="button"
               onClick={() => setScreenMode('create')}
-              style={{
-                position: 'relative',
-                width: '100%',
-                height: '104px',
-                padding: '0 30px',
-                borderRadius: '14px',
-                border: '3.5px solid #8a7352',
-                background:
-                  'radial-gradient(ellipse at 50% 25%, rgba(163, 255, 110, 0.32) 0%, transparent 65%), linear-gradient(180deg, #54bf36 0%, #2d911f 52%, #195f0f 100%)',
-                boxShadow:
-                  '0 10px 24px rgba(0, 0, 0, 0.72), 0 0 26px rgba(74, 222, 128, 0.28), inset 0 2px 0 rgba(220, 255, 195, 0.65), inset 0 -4px 10px rgba(0, 40, 0, 0.6)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                cursor: 'pointer',
-                boxSizing: 'border-box',
-                transition: 'transform 0.14s ease, filter 0.14s ease',
-              }}
+              className="w-full h-16 px-6 rounded-2xl bg-gradient-to-l from-[#10b981] to-[#059669] hover:from-[#34d399] hover:to-[#10b981] text-white shadow-[0_8px_22px_rgba(5,150,105,0.35)] font-black text-lg sm:text-xl flex items-center justify-between transition-colors cursor-pointer shadow-[0_12px_28px_rgba(13,148,136,0.28)]"
             >
-              {/* Left & Right Ornamental Silver-Bronze Rivet Brackets */}
-              <span
-                aria-hidden="true"
-                style={{
-                  position: 'absolute',
-                  right: '-11px',
-                  top: '50%',
-                  transform: 'translateY(-50%) rotate(45deg)',
-                  width: '20px',
-                  height: '20px',
-                  background: 'linear-gradient(135deg, #4ade80 0%, #15803d 100%)',
-                  border: '3px solid #b59a73',
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.8)',
-                }}
-              />
-              <span
-                aria-hidden="true"
-                style={{
-                  position: 'absolute',
-                  left: '-11px',
-                  top: '50%',
-                  transform: 'translateY(-50%) rotate(45deg)',
-                  width: '20px',
-                  height: '20px',
-                  background: 'linear-gradient(135deg, #4ade80 0%, #15803d 100%)',
-                  border: '3px solid #b59a73',
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.8)',
-                }}
-              />
-
-              {/* Right side icon in RTL: Flag */}
-              <GoldenFlagIcon />
-
-              {/* Center label */}
-              <span
-                style={{
-                  fontFamily: 'inherit',
-                  fontSize: '36px',
-                  fontWeight: '900',
-                  color: '#ffffff',
-                  textShadow: '0 3px 6px rgba(0, 0, 0, 0.85)',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                إنشاء قبيلة
+              <span className="flex items-center gap-3 whitespace-nowrap">
+                <span aria-hidden="true">⚔️</span>
+                <span>إنشاء قبيلة جديدة</span>
               </span>
-
-              {/* Left side icon in RTL: Gavel */}
-              <GoldenGavelIcon />
+              <span className="text-base sm:text-lg font-extrabold opacity-85 tabular-nums whitespace-nowrap">
+                {CREATE_TRIBE_COST.toLocaleString('en-US')} ذهب
+              </span>
             </button>
 
-            {/* Invitations Row: لديك 0 رسائل دعوة */}
             <button
               type="button"
               onClick={() => setScreenMode('invitations')}
-              style={{
-                background: 'transparent',
-                border: 'none',
-                padding: '10px 18px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '12px',
-                cursor: 'pointer',
-                color: '#d9c8aa',
-                fontFamily: 'inherit',
-                fontSize: '26px',
-                fontWeight: '800',
-                textShadow: '0 2px 4px rgba(0,0,0,0.85)',
-              }}
+              className="w-full h-14 px-5 rounded-2xl border border-[#e0ae4d]/45 bg-[#0e1730]/84 backdrop-blur-md hover:bg-[#1f325c] text-[#eef3fb] font-bold text-base flex items-center justify-between transition-colors cursor-pointer"
             >
-              <EnvelopeInviteIcon />
-              <span>لديك {invitationsCount} رسائل دعوة</span>
+              <span className="flex items-center gap-2.5 whitespace-nowrap">
+                <EnvelopeInviteIcon />
+                <span>رسائل الدعوة الواردة</span>
+              </span>
+              <span className={`text-base font-black tabular-nums ${invitationsCount > 0 ? 'text-[#ffe599]' : 'text-[#dbe6f5]'}`}>
+                {invitationsCount}
+              </span>
             </button>
 
-            {/* Bottom Dark-Wood Carved Back Button: عودة ← */}
             <button
               type="button"
               onClick={handleBackAction}
-              style={{
-                width: '100%',
-                height: '88px',
-                marginTop: '4px',
-                padding: '0 28px',
-                borderRadius: '10px',
-                border: '3px solid #8c6d45',
-                background: 'linear-gradient(180deg, #432e20 0%, #2b1d14 55%, #1d120b 100%)',
-                boxShadow:
-                  '0 10px 24px rgba(0, 0, 0, 0.78), inset 0 2px 0 rgba(212, 175, 112, 0.28), inset 0 -3px 8px rgba(0,0,0,0.7)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '12px',
-                cursor: 'pointer',
-                color: '#f2e0be',
-                fontFamily: 'inherit',
-                fontSize: '32px',
-                fontWeight: '900',
-                textShadow: '0 2px 5px rgba(0,0,0,0.9)',
-                boxSizing: 'border-box',
-              }}
+              className="w-full h-12 rounded-xl border border-[#e0ae4d]/40 bg-[#0b1326]/80 backdrop-blur-md hover:bg-[#172645]/75 text-[#d4e1f4] hover:text-white font-bold text-base transition-colors cursor-pointer"
             >
-              <span>عودة</span>
-              <span style={{ fontSize: '32px', lineHeight: 1 }}>←</span>
+              عودة ←
             </button>
-          </>
+          </div>
         )}
 
-        {/* ===================== VIEW 2: ACTIVE TRIBE DASHBOARD (OCEAN & GOLD PIRATE DESIGN) ===================== */}
+        {/* ===================== VIEW 2: ACTIVE TRIBE DASHBOARD ===================== */}
         {screenMode === 'manage' && currentTribe && (
           <div
-            style={{
-              position: 'relative',
-              width: '100%',
-              maxWidth: '100%',
-              marginTop: isLockedTribeChat ? '0px' : '-6px',
-              borderRadius: '0px',
-              border: '4px solid #d9a441',
-              boxShadow:
-                '0 18px 44px rgba(0, 0, 0, 0.9), 0 0 28px rgba(217, 164, 65, 0.25), inset 0 0 0 2px rgba(254, 240, 138, 0.35)',
-              background:
-                'linear-gradient(180deg, #06214d 0%, #0a3c82 44%, #07295e 85%, #04193d 100%)',
-              display: 'flex',
-              flexDirection: 'column',
-              flex: isLockedTribeChat && !isChatInputFocused ? 1 : undefined,
-              minHeight: isLockedTribeChat && !isChatInputFocused ? 0 : undefined,
-              boxSizing: 'border-box',
-              overflowX: 'clip',
-              overflowY: isLockedTribeChat && !isChatInputFocused ? 'hidden' : 'visible',
-            }}
+            className={`relative w-full rounded-2xl border border-[#e0ae4d]/40 bg-[#0b1326]/74 backdrop-blur-md shadow-[0_22px_54px_rgba(0,0,0,0.65)] flex flex-col box-border overflow-x-clip ${
+              isLockedTribeChat && !isChatInputFocused ? 'flex-1 min-h-0 overflow-y-hidden' : 'overflow-y-visible'
+            }`}
           >
-            {/* Sculpted Gold Corner Flourishes */}
-            <OceanGoldCornerFlourish position="top-right" size={48} />
-            <OceanGoldCornerFlourish position="top-left" size={48} />
-            <OceanGoldCornerFlourish position="bottom-right" size={48} />
-            <OceanGoldCornerFlourish position="bottom-left" size={48} />
-
-            {/* Sunlit Ocean Wave Caustics Background Texture */}
-            <div
-              aria-hidden="true"
-              style={{
-                position: 'absolute',
-                inset: 0,
-                pointerEvents: 'none',
-                borderRadius: '8px',
-                overflow: 'hidden',
-                opacity: 0.28,
-                backgroundImage: `
-                  radial-gradient(ellipse 65% 24% at 80% 24%, rgba(125, 211, 252, 0.45) 0%, transparent 70%),
-                  radial-gradient(ellipse 55% 20% at 18% 42%, rgba(56, 189, 248, 0.4) 0%, transparent 72%),
-                  radial-gradient(ellipse 70% 22% at 65% 68%, rgba(186, 230, 253, 0.35) 0%, transparent 70%),
-                  repeating-radial-gradient(circle at 20% 20%, rgba(186, 230, 253, 0.2) 0, rgba(186, 230, 253, 0.2) 2px, transparent 2px, transparent 18px),
-                  repeating-radial-gradient(circle at 80% 58%, rgba(125, 211, 252, 0.18) 0, rgba(125, 211, 252, 0.18) 2px, transparent 2px, transparent 22px)
-                `,
-              }}
-            />
-
-            {/* Carved Oak Wood Title Banner with Left & Right Golden Anchors */}
-            <div
-              style={{
-                position: 'relative',
-                zIndex: 3,
-                width: '100%',
-                minHeight: '76px',
-                padding: '10px 32px',
-                background:
-                  'repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 3px, transparent 3px, transparent 16px), linear-gradient(180deg, #653e1d 0%, #41250f 55%, #241307 100%)',
-                borderBottom: '3.5px solid #e7b952',
-                borderRadius: '8px 8px 0 0',
-                boxShadow:
-                  '0 8px 18px rgba(0, 0, 0, 0.75), inset 0 2px 0 rgba(254, 240, 138, 0.32)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '14px',
-                boxSizing: 'border-box',
-              }}
-            >
-              <GoldenAnchorBadge />
-              <h1
-                style={{
-                  margin: 0,
-                  fontSize: '40px',
-                  fontWeight: '900',
-                  color: '#f8d367',
-                  textShadow: '0 3px 6px rgba(0,0,0,0.95), 0 0 14px rgba(245, 158, 11, 0.35)',
-                  textAlign: 'center',
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                }}
-              >
-                {manageTab === 'members'
-                  ? 'تحالف الاعضاء'
-                  : manageTab === 'monster'
-                  ? 'وحش القبيلة'
-                  : manageTab === 'requests'
-                  ? 'قبول الأعضاء'
-                  : manageTab === 'message'
-                  ? 'شات القبيلة'
-                  : 'بيانات القبيلة'}
-              </h1>
-              <GoldenAnchorBadge />
-            </div>
-
-            {/* Inner Ocean Content Wrapper */}
-            <div
-              style={{
-                position: 'relative',
-                zIndex: 2,
-                width: '100%',
-                padding: isLockedTribeChat ? '12px 18px 14px 18px' : '18px 20px 22px 20px',
-                display: 'flex',
-                flexDirection: 'column',
-                flex: isLockedTribeChat && !isChatInputFocused ? 1 : undefined,
-                minHeight: isLockedTribeChat && !isChatInputFocused ? 0 : undefined,
-                gap: isLockedTribeChat ? '12px' : '16px',
-                boxSizing: 'border-box',
-              }}
-            >
-              {/* Glossy Beveled Navy & Gold Navigation Tabs Row */}
-              <div
-                style={{
-                  width: '100%',
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
-                  gap: '7px',
-                  boxSizing: 'border-box',
-                  flexShrink: 0,
-                }}
-              >
+            {/* Segmented 5-Tab Bar */}
+            <div className="p-2.5 sm:p-3 border-b border-[#e0ae4d]/32 bg-[#091022]/84 backdrop-blur-sm shrink-0 rounded-t-2xl">
+              <div className="grid grid-cols-5 gap-1.5">
                 {(
                   [
-                    { id: 'info', label: 'بيانات القبيلة' },
-                    { id: 'monster', label: 'وحش القبيلة' },
+                    { id: 'info', label: 'البيانات' },
+                    { id: 'monster', label: 'الوحش' },
                     { id: 'members', label: 'الأعضاء' },
-                    { id: 'requests', label: 'قبول الأعضاء', count: currentTribeJoinRequests.length },
-                    { id: 'message', label: 'شات القبيلة' },
+                    { id: 'requests', label: 'الطلبات', count: currentTribeJoinRequests.length },
+                    { id: 'message', label: 'الشات' },
                   ] as Array<{ id: TribeManageTab; label: string; count?: number }>
                 ).map((tab) => {
                   const isActive = manageTab === tab.id;
@@ -3328,79 +2868,30 @@ export default function TribeView({
                     <button
                       key={tab.id}
                       type="button"
-                      onClick={() => {
-                        setManageTab(tab.id);
-                      }}
-                      style={{
-                        position: 'relative',
-                        height: '72px',
-                        padding: '0 4px',
-                        borderRadius: '10px',
-                        border: isActive ? '2.5px solid #f7c95c' : '2px solid #c99940',
-                        background: isActive
-                          ? 'linear-gradient(180deg, #986b22 0%, #634210 55%, #3d2607 100%)'
-                          : tab.id === 'monster'
-                          ? 'linear-gradient(180deg, #4c1d95 0%, #2e1065 55%, #1e0a45 100%)'
-                          : 'linear-gradient(180deg, #163766 0%, #0b1e3b 55%, #061226 100%)',
-                        boxShadow: isActive
-                          ? '0 0 16px rgba(245, 158, 11, 0.5), inset 0 2px 0 rgba(254, 240, 138, 0.45)'
-                          : '0 4px 10px rgba(0, 0, 0, 0.7), inset 0 1.5px 0 rgba(147, 197, 253, 0.25)',
-                        color: isActive ? '#fef08a' : '#f3ebd8',
-                        fontFamily: 'inherit',
-                        fontSize: '22px',
-                        fontWeight: '900',
-                        cursor: 'pointer',
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                      }}
+                      onClick={() => setManageTab(tab.id)}
+                      className={`relative h-12 sm:h-13 px-1.5 rounded-xl text-base sm:text-lg font-extrabold transition-colors cursor-pointer whitespace-nowrap flex items-center justify-center gap-1.5 ${
+                        isActive
+                          ? tab.id === 'monster'
+                            ? 'bg-gradient-to-l from-[#ea580c] to-[#b91c1c] text-white border border-[#ffb494]/85 shadow-[0_8px_20px_rgba(185,28,28,0.45)]'
+                            : 'bg-gradient-to-l from-[#f5c451] to-[#d99026] text-[#1c1002] border border-[#ffe599]/90 shadow-[0_8px_20px_rgba(217,144,38,0.38)]'
+                          : 'bg-[#0d152b]/82 backdrop-blur-sm text-[#dbe6f5] hover:text-[#f4f7fc] border border-transparent hover:border-[#e0ae4d]/40'
+                      }`}
                     >
-                      {tab.id === 'monster' ? (
-                        <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
-                          <img
-                            src={tribeMonsterIconImg}
-                            alt="وحش القبيلة"
-                            width={35}
-                            height={35}
-                            loading="eager"
-                            decoding="async"
-                            referrerPolicy="no-referrer"
-                            style={{
-                              width: '35px',
-                              height: '35px',
-                              borderRadius: '50%',
-                              border: '1.5px solid #facc15',
-                              objectFit: 'cover',
-                              display: 'block',
-                              flexShrink: 0,
-                            }}
-                          />
-                          <span>{tab.label}</span>
-                        </div>
-                      ) : (
-                        tab.label
+                      {tab.id === 'monster' && (
+                        <img
+                          src={tribeMonsterIconImg}
+                          alt="وحش القبيلة"
+                          width={22}
+                          height={22}
+                          loading="eager"
+                          decoding="async"
+                          referrerPolicy="no-referrer"
+                          className="w-6 h-6 sm:w-8 sm:h-8 rounded-full border-2 border-[#ffb494]/85 object-cover shrink-0 hidden sm:block"
+                        />
                       )}
+                      <span className="truncate">{tab.label}</span>
                       {tab.count !== undefined && tab.count > 0 && (
-                        <span
-                          style={{
-                            position: 'absolute',
-                            top: '-6px',
-                            left: '-2px',
-                            background: '#ef4444',
-                            color: '#ffffff',
-                            border: '1.5px solid #fef08a',
-                            borderRadius: '9999px',
-                            minWidth: '26px',
-                            height: '26px',
-                            padding: '0 5px',
-                            fontSize: '15px',
-                            fontWeight: '900',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            boxShadow: '0 2px 8px rgba(239, 68, 68, 0.9)',
-                          }}
-                        >
+                        <span className="absolute -top-1.5 -left-1.5 min-w-[24px] h-[24px] px-1.5 rounded-full bg-gradient-to-l from-[#e11d48] to-[#b91c1c] text-white border border-white/50 shadow-md text-xs font-black flex items-center justify-center tabular-nums">
                           {tab.count}
                         </span>
                       )}
@@ -3408,420 +2899,184 @@ export default function TribeView({
                   );
                 })}
               </div>
+            </div>
 
-
-
+            {/* Inner Content Wrapper */}
+            <div
+              className={`relative z-10 w-full flex flex-col box-border ${
+                isLockedTribeChat && !isChatInputFocused
+                  ? 'p-3 sm:p-4 gap-3 flex-1 min-h-0'
+                  : 'p-4 sm:p-5 gap-4'
+              }`}
+            >
               {manageTab === 'info' && (
-                <div style={{ position: 'relative', width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                  {/* Ship Steering Wheel Watermark Behind Upper Info Area */}
-                  <ShipHelmWatermark />
-
-                  {/* Row 1: Tribe Name (Right-Aligned) + Inline Edit Action */}
-                  <div
-                    style={{
-                      position: 'relative',
-                      zIndex: 1,
-                      width: '100%',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: '12px',
-                      flexWrap: 'wrap',
-                    }}
-                  >
-                    {isEditingTribeName ? (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1 }}>
-                        <input
-                          type="text"
-                          maxLength={50}
-                          value={editTribeNameInput}
-                          onChange={(e) => setEditTribeNameInput(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') handleSaveTribeName();
-                          }}
-                          style={{
-                            flex: 1,
-                            padding: '10px 14px',
-                            borderRadius: '8px',
-                            border: '2px solid #e7b952',
-                            background: '#081b3d',
-                            color: '#ffffff',
-                            fontFamily: 'inherit',
-                            fontSize: '24px',
-                            fontWeight: '800',
-                            outline: 'none',
-                          }}
-                        />
-                        <button
-                          type="button"
-                          onClick={handleSaveTribeName}
-                          style={{
-                            padding: '10px 18px',
-                            borderRadius: '8px',
-                            border: '2px solid #86efac',
-                            background: 'linear-gradient(180deg, #439b31 0%, #195f0f 100%)',
-                            color: '#ffffff',
-                            fontFamily: 'inherit',
-                            fontSize: '20px',
-                            fontWeight: '900',
-                            cursor: 'pointer',
-                          }}
-                        >
-                          حفظ
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEditTribeNameInput(currentTribe.name || '');
-                            setIsEditingTribeName(false);
-                          }}
-                          style={{
-                            padding: '10px 16px',
-                            borderRadius: '8px',
-                            border: '2px solid #64748b',
-                            background: '#0f2447',
-                            color: '#e2e8f0',
-                            fontFamily: 'inherit',
-                            fontSize: '20px',
-                            fontWeight: '900',
-                            cursor: 'pointer',
-                          }}
-                        >
-                          إلغاء
-                        </button>
+                <div className="relative w-full flex flex-col gap-4">
+                  {/* Identity & Quick Command Panel */}
+                  <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-4 p-4 sm:p-5 rounded-2xl border border-[#e0ae4d]/40 bg-[#0e1730]/84 backdrop-blur-md">
+                    {/* Right Column: Name, Emblem & Monster Portal */}
+                    <div className="flex flex-col gap-4 min-w-0">
+                      {/* Tribe Name / Inline Edit */}
+                      <div className="flex items-center justify-between gap-3 flex-wrap">
+                        {isEditingTribeName ? (
+                          <div className="flex items-center gap-2 flex-1 min-w-0">
+                            <input
+                              type="text"
+                              maxLength={50}
+                              value={editTribeNameInput}
+                              onChange={(e) => setEditTribeNameInput(e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') handleSaveTribeName();
+                              }}
+                              className="flex-1 min-w-0 h-11 px-3.5 rounded-xl border border-[#e0ae4d]/55 bg-[#070c1a]/88 text-white text-base font-bold outline-none focus:border-[#f5c451]"
+                            />
+                            <button
+                              type="button"
+                              onClick={handleSaveTribeName}
+                              className="h-12 px-5 rounded-xl bg-gradient-to-l from-[#10b981] to-[#059669] hover:from-[#34d399] hover:to-[#10b981] text-white shadow-[0_8px_22px_rgba(5,150,105,0.35)] font-black text-base cursor-pointer whitespace-nowrap"
+                            >
+                              حفظ
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditTribeNameInput(currentTribe.name || '');
+                                setIsEditingTribeName(false);
+                              }}
+                              className="h-12 px-5 rounded-xl border border-[#e0ae4d]/45 bg-[#14203b]/90 text-[#e2eaf7] font-bold text-base cursor-pointer whitespace-nowrap"
+                            >
+                              إلغاء
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <h2 className="m-0 text-2xl sm:text-3xl font-black text-[#fff9eb] truncate">
+                              {currentTribe.name}
+                            </h2>
+                            <button
+                              type="button"
+                              aria-label="تعديل اسم القبيلة"
+                              title="تعديل اسم القبيلة"
+                              onClick={() => {
+                                setEditTribeNameInput(currentTribe.name || '');
+                                setIsEditingTribeName(true);
+                              }}
+                              className="w-11 h-11 rounded-xl border-2 border-[#e0ae4d]/55 bg-[#14203b]/92 hover:border-[#f5c451] hover:bg-[#1f345d] text-[#ffe599] text-xl flex items-center justify-center cursor-pointer shrink-0 transition-colors"
+                            >
+                              ✎
+                            </button>
+                          </div>
+                        )}
                       </div>
-                    ) : (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                        <span
-                          style={{
-                            fontSize: '37px',
-                            fontWeight: '900',
-                            color: '#ffffff',
-                            textShadow: '0 2px 6px rgba(0,0,0,0.95)',
-                          }}
-                        >
-                          {currentTribe.name}
-                        </span>
+
+                      {/* Emblem + Monster Portal */}
+                      <div className="flex items-center gap-4 sm:gap-6 flex-wrap">
                         <button
                           type="button"
-                          aria-label="تعديل اسم القبيلة"
-                          title="تعديل اسم القبيلة"
-                          onClick={() => {
-                            setEditTribeNameInput(currentTribe.name || '');
-                            setIsEditingTribeName(true);
-                          }}
-                          style={{
-                            width: '42px',
-                            height: '42px',
-                            borderRadius: '8px',
-                            border: '1.5px solid rgba(231, 185, 82, 0.7)',
-                            background: 'rgba(8, 28, 66, 0.75)',
-                            color: '#fde047',
-                            fontSize: '21px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            cursor: 'pointer',
-                          }}
+                          onClick={() => setShowManageEmblemPicker((prev) => !prev)}
+                          title="تغيير شعار القبيلة"
+                          aria-label="تغيير شعار القبيلة"
+                          className="group flex flex-col items-center gap-1.5 bg-transparent border-0 p-0 cursor-pointer"
                         >
-                          ✎
+                          <div className="w-28 h-28 rounded-2xl border-2 border-[#f5c451]/75 bg-[#091022]/88 backdrop-blur-sm group-hover:border-[#ffe599] transition-colors flex items-center justify-center p-2 shadow-[0_12px_28px_rgba(0,0,0,0.65)]">
+                            <TribeEmblemCrest emblem={currentTribe.emblem || '⚓'} size={90} oceanGold />
+                          </div>
+                          <span className="text-sm sm:text-base font-bold text-[#dbe6f5] group-hover:text-[#ffe599]">تغيير الشعار</span>
                         </button>
-                      </div>
-                    )}
-                  </div>
 
-                  {/* Row 2: الرمز + Glowing Laurel Shield Emblem + Royal Blue Diamond Button "قبول الأعضاء" */}
-                  <div
-                    style={{
-                      position: 'relative',
-                      zIndex: 1,
-                      width: '100%',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: '14px',
-                      flexWrap: 'wrap',
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                      <span
-                        style={{
-                          fontSize: '35px',
-                          fontWeight: '900',
-                          color: '#ffffff',
-                          textShadow: '0 2px 6px rgba(0,0,0,0.95)',
-                        }}
-                      >
-                        الرمز:
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setShowManageEmblemPicker((prev) => !prev)}
-                        title="تغيير شعار القبيلة"
-                        aria-label="تغيير شعار القبيلة"
-                        style={{
-                          background: 'transparent',
-                          border: 'none',
-                          padding: 0,
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }}
-                      >
-                        <TribeEmblemCrest emblem={currentTribe.emblem || '⚓'} size={143} oceanGold />
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() => setManageTab('monster')}
+                          title="وحش القبيلة"
+                          aria-label="وحش القبيلة"
+                          className="group flex flex-col items-center gap-1.5 bg-transparent border-0 p-0 cursor-pointer"
+                        >
+                          <div className="w-28 h-28 rounded-full border-2 border-[#ff8a5b]/90 bg-[#091022]/88 backdrop-blur-sm overflow-hidden shadow-[0_12px_28px_rgba(0,0,0,0.65)] group-hover:scale-105 transition-transform">
+                            <img
+                              src={tribeMonsterIconImg}
+                              alt="وحش القبيلة"
+                              width={112}
+                              height={112}
+                              loading="eager"
+                              decoding="async"
+                              draggable={false}
+                              className="w-full h-full object-cover block pointer-events-none"
+                            />
+                          </div>
+                          <span className="text-sm sm:text-base font-bold text-[#ffc4ab]">ساحة الوحش</span>
+                        </button>
+
+                        <div className="flex flex-col gap-1 min-w-0 text-base">
+                          <span className="text-sm sm:text-base font-semibold text-[#dbe6f5]">شيخ القبيلة</span>
+                          <div className="flex items-center gap-2 font-black text-[#ffe599] text-lg sm:text-xl">
+                            <GoldLeaderCrownBadge />
+                            <span className="truncate">{currentTribe.leaderName || username}</span>
+                          </div>
+                        </div>
+                      </div>
                     </div>
 
-                    {/* Centered Deep Sea Monster Icon */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setManageTab('monster');
-                      }}
-                      title="وحش القبيلة"
-                      aria-label="وحش القبيلة"
-                      className="transition-transform duration-200 hover:scale-105 active:scale-95"
-                      style={{
-                        width: '172px',
-                        height: '172px',
-                        padding: 0,
-                        borderRadius: '50%',
-                        border: '3px solid rgba(250, 204, 21, 0.95)',
-                        background: '#061a38',
-                        boxShadow: '0 10px 26px rgba(0, 0, 0, 0.85), 0 0 22px rgba(56, 189, 248, 0.45)',
-                        overflow: 'hidden',
-                        cursor: 'pointer',
-                        display: 'block',
-                        flexShrink: 0,
-                      }}
-                    >
-                      <img
-                        src={tribeMonsterIconImg}
-                        alt="وحش القبيلة"
-                        width={172}
-                        height={172}
-                        loading="eager"
-                        decoding="async"
-                        draggable={false}
-                        style={{
-                          width: '100%',
-                          height: '100%',
-                          objectFit: 'cover',
-                          display: 'block',
-                          pointerEvents: 'none',
-                        }}
-                      />
-                    </button>
-
-                    {/* Vertical Stack: Gift Card + "قبول الأعضاء" + "مستويات القبيلة" */}
-                    <div
-                      style={{
-                        width: 'clamp(245px, 34%, 305px)',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '8px',
-                        flexShrink: 0,
-                      }}
-                    >
-                      {/* Ornate Bronze/Gold "هدايا بعد مهاجمة الوحش" Card */}
+                    {/* Left Column: Action Stack */}
+                    <div className="w-full md:w-[270px] flex flex-col gap-2.5 justify-center shrink-0">
                       <button
                         type="button"
                         onClick={() => setShowMonsterGiftsModal(true)}
-                        className="transition-transform duration-150 hover:scale-[1.02] active:scale-[0.98]"
-                        style={{
-                          position: 'relative',
-                          width: '100%',
-                          padding: '7px 10px',
-                          borderRadius: '10px',
-                          border: monsterGiftState.status === 'ready' ? '2px solid #facc15' : '2px solid #d4a64a',
-                          background: 'linear-gradient(180deg, #3b2612 0%, #24160a 58%, #150c04 100%)',
-                          boxShadow:
-                            monsterGiftState.status === 'ready'
-                              ? '0 0 18px rgba(250, 204, 21, 0.55), 0 6px 14px rgba(0,0,0,0.85), inset 0 1px 0 rgba(254, 240, 138, 0.45)'
-                              : '0 6px 14px rgba(0,0,0,0.85), inset 0 1px 0 rgba(254, 240, 138, 0.25)',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          gap: '8px',
-                          cursor: 'pointer',
-                          fontFamily: 'inherit',
-                          boxSizing: 'border-box',
-                        }}
+                        className={`w-full px-3.5 py-2.5 rounded-xl border text-right flex items-center justify-between gap-3 cursor-pointer transition-colors ${
+                          monsterGiftState.status === 'ready'
+                            ? 'border-[#f5c451] bg-[#2b200a]/88 backdrop-blur-sm hover:bg-[#3b2c0f]'
+                            : 'border-[#e0ae4d]/45 bg-[#0b1326]/82 backdrop-blur-sm hover:bg-[#1c3056]/65'
+                        }`}
                       >
-                        <div
-                          style={{
-                            display: 'flex',
-                            flexDirection: 'column',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            flex: 1,
-                            minWidth: 0,
-                            gap: '2px',
-                          }}
-                        >
+                        <div className="min-w-0 flex flex-col gap-0.5">
+                          <span className="text-base font-black text-[#ffe599] truncate">هدايا وحش القبيلة</span>
                           <span
-                            style={{
-                              fontSize: '19px',
-                              fontWeight: '900',
-                              color: '#fef08a',
-                              lineHeight: 1.2,
-                              textShadow: '0 2px 4px rgba(0,0,0,0.9)',
-                              whiteSpace: 'nowrap',
-                            }}
-                          >
-                            هدايا بعد مهاجمة الوحش
-                          </span>
-                          <span
-                            style={{
-                              fontSize: '15px',
-                              fontWeight: '800',
-                              color:
-                                monsterGiftState.status === 'ready'
-                                  ? '#86efac'
-                                  : monsterGiftState.status === 'pending_defeat'
-                                  ? '#fde047'
-                                  : monsterGiftState.status === 'claimed'
-                                  ? '#93c5fd'
-                                  : '#e7c677',
-                              textShadow: '0 1px 3px rgba(0,0,0,0.9)',
-                              whiteSpace: 'nowrap',
-                            }}
+                            className={`text-sm sm:text-base font-bold truncate ${
+                              monsterGiftState.status === 'ready'
+                                ? 'text-[#7dd3fc]'
+                                : monsterGiftState.status === 'pending_defeat'
+                                ? 'text-[#ffe599]'
+                                : monsterGiftState.status === 'claimed'
+                                ? 'text-[#d4e1f4]'
+                                : 'text-[#dbe6f5]'
+                            }`}
                           >
                             {monsterGiftState.status === 'ready'
-                              ? '★ اضغط لاستلام الهدايا'
+                              ? 'متاحة للاستلام الآن'
                               : monsterGiftState.status === 'pending_defeat'
-                              ? '⚔️ هاجمت • تكتمل بالقضاء عليه'
+                              ? 'هاجمت · تكتمل بالقضاء عليه'
                               : monsterGiftState.status === 'claimed'
-                              ? '✓ تم استلام الهدايا'
-                              : '★ متاح بعد الهجوم'}
+                              ? 'تم استلام الهدايا'
+                              : 'متاحة بعد الهجوم'}
                           </span>
                         </div>
                         <MonsterGiftChestIcon size={46} unlocked={monsterGiftState.status === 'ready'} />
                       </button>
 
-                      {/* Royal Sapphire-Blue Diamond-Studded "قبول الأعضاء" Button */}
                       <button
                         type="button"
                         onClick={() => setManageTab('requests')}
-                        style={{
-                          position: 'relative',
-                          width: '100%',
-                          height: '58px',
-                          padding: '0 22px',
-                          borderRadius: '10px',
-                          border: '2.5px solid #93c5fd',
-                          background: 'linear-gradient(180deg, #2789ec 0%, #1056b0 52%, #083475 100%)',
-                          boxShadow:
-                            '0 8px 18px rgba(0,0,0,0.8), 0 0 16px rgba(56, 189, 248, 0.4), inset 0 2px 0 rgba(219, 234, 254, 0.55)',
-                          color: '#ffffff',
-                          fontFamily: 'inherit',
-                          fontSize: '25px',
-                          fontWeight: '900',
-                          cursor: 'pointer',
-                          textShadow: '0 2px 4px rgba(0,0,0,0.75)',
-                        }}
+                        className="relative w-full h-11 px-4 rounded-xl bg-gradient-to-l from-[#10b981] to-[#059669] hover:from-[#34d399] hover:to-[#10b981] text-white shadow-[0_8px_22px_rgba(5,150,105,0.35)] font-black text-base flex items-center justify-center gap-2 cursor-pointer transition-colors whitespace-nowrap"
                       >
-                        <span
-                          aria-hidden="true"
-                          style={{
-                            position: 'absolute',
-                            right: '-8px',
-                            top: '50%',
-                            transform: 'translateY(-50%) rotate(45deg)',
-                            width: '14px',
-                            height: '14px',
-                            background: '#67e8f9',
-                            border: '2px solid #e0f2fe',
-                            boxShadow: '0 0 8px rgba(103, 232, 249, 0.9)',
-                          }}
-                        />
-                        <span
-                          aria-hidden="true"
-                          style={{
-                            position: 'absolute',
-                            left: '-8px',
-                            top: '50%',
-                            transform: 'translateY(-50%) rotate(45deg)',
-                            width: '14px',
-                            height: '14px',
-                            background: '#67e8f9',
-                            border: '2px solid #e0f2fe',
-                            boxShadow: '0 0 8px rgba(103, 232, 249, 0.9)',
-                          }}
-                        />
-                        قبول الأعضاء
+                        <span>قبول الأعضاء</span>
                         {currentTribeJoinRequests.length > 0 && (
-                          <span
-                            style={{
-                              position: 'absolute',
-                              top: '-10px',
-                              left: '-10px',
-                              background: '#ef4444',
-                              color: '#ffffff',
-                              border: '2px solid #fef08a',
-                              borderRadius: '9999px',
-                              minWidth: '31px',
-                              height: '31px',
-                              padding: '0 7px',
-                              fontSize: '18px',
-                              fontWeight: '900',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              boxShadow: '0 2px 10px rgba(239, 68, 68, 0.8)',
-                            }}
-                          >
+                          <span className="min-w-[26px] h-6 px-2 rounded-full bg-[#0b1326] text-[#ffe599] border border-[#f5c451]/75 text-xs font-black flex items-center justify-center tabular-nums">
                             {currentTribeJoinRequests.length}
                           </span>
                         )}
                       </button>
 
-                      {/* Bronze-Gold "مستويات القبيلة" Button */}
                       <button
                         type="button"
                         onClick={() => setScreenMode('levels')}
-                        style={{
-                          width: '100%',
-                          height: '50px',
-                          padding: '0 16px',
-                          borderRadius: '10px',
-                          border: '2px solid #facc15',
-                          background: 'linear-gradient(180deg, #9a6510 0%, #6b4208 55%, #472a04 100%)',
-                          color: '#fef08a',
-                          fontFamily: 'inherit',
-                          fontSize: '22px',
-                          fontWeight: '900',
-                          cursor: 'pointer',
-                          boxShadow: '0 5px 14px rgba(0,0,0,0.65), inset 0 1px 0 rgba(254, 240, 138, 0.35)',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          gap: '8px',
-                        }}
+                        className="w-full h-12 px-5 rounded-xl border-2 border-[#f5c451]/60 bg-[#251c0a]/88 backdrop-blur-sm hover:bg-[#38290f] text-[#ffe599] font-black text-base cursor-pointer transition-colors whitespace-nowrap"
                       >
-                        <span>📊 مستويات القبيلة</span>
+                        مستويات القبيلة
                       </button>
                     </div>
                   </div>
 
-                  {/* Inline Emblem Picker when clicking the emblem */}
+                  {/* Inline Emblem Picker */}
                   {showManageEmblemPicker && (
-                    <div
-                      style={{
-                        position: 'relative',
-                        zIndex: 2,
-                        width: '100%',
-                        padding: '14px',
-                        borderRadius: '12px',
-                        background: 'rgba(6, 26, 66, 0.95)',
-                        border: '2.5px solid #d9a441',
-                        display: 'grid',
-                        gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-                        gap: '10px',
-                        boxSizing: 'border-box',
-                      }}
-                    >
+                    <div className="w-full p-3.5 rounded-2xl border border-[#f5c451]/45 bg-[#0d152b]/84 backdrop-blur-md grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                       {TRIBE_EMBLEM_OPTIONS.map((opt) => {
                         const isSelected = (currentTribe.emblem || '⚓') === opt.id;
                         return (
@@ -3829,73 +3084,41 @@ export default function TribeView({
                             type="button"
                             key={opt.id}
                             onClick={() => handleChangeManageEmblem(opt.id)}
-                            style={{
-                              padding: '10px 6px',
-                              borderRadius: '10px',
-                              border: isSelected ? '2.5px solid #facc15' : '2px solid #2b548f',
-                              background: isSelected ? 'rgba(180, 118, 22, 0.45)' : 'rgba(9, 34, 78, 0.9)',
-                              display: 'flex',
-                              flexDirection: 'column',
-                              alignItems: 'center',
-                              gap: '4px',
-                              cursor: 'pointer',
-                              color: '#fef08a',
-                              fontFamily: 'inherit',
-                            }}
+                            className={`p-2.5 rounded-xl border flex flex-col items-center gap-1.5 cursor-pointer transition-colors ${
+                              isSelected
+                                ? 'border-[#f5c451] bg-[#2a210d] text-[#ffe599]'
+                                : 'border-[#e0ae4d]/40 bg-[#091022]/84 backdrop-blur-sm hover:border-[#e0ae4d]/50 text-[#eef3fb]'
+                            }`}
                           >
-                            <TribeEmblemCrest emblem={opt.id} size={62} oceanGold />
-                            <span style={{ fontSize: '17px', fontWeight: '800' }}>{opt.label}</span>
+                            <TribeEmblemCrest emblem={opt.id} size={56} oceanGold />
+                            <span className="text-base sm:text-lg font-bold whitespace-nowrap">{opt.label}</span>
                           </button>
                         );
                       })}
                     </div>
                   )}
 
-                  {/* Inline Recruitment / Join Invitations Drawer */}
+                  {/* Inline Recruitment Drawer */}
                   {showJoinInvitesPanel && (
-                    <div
-                      style={{
-                        position: 'relative',
-                        zIndex: 2,
-                        width: '100%',
-                        padding: '16px 18px',
-                        borderRadius: '12px',
-                        background: 'rgba(6, 26, 66, 0.96)',
-                        border: '2.5px solid #60a5fa',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '12px',
-                        boxSizing: 'border-box',
-                      }}
-                    >
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span style={{ fontSize: '23px', fontWeight: '900', color: '#93c5fd' }}>
+                    <div className="w-full p-4 rounded-2xl border border-[#e0ae4d]/45 bg-[#0d152b]/84 backdrop-blur-md flex flex-col gap-3">
+                      <div className="flex justify-between items-center gap-2">
+                        <span className="text-base font-black text-[#ffe599] tabular-nums">
                           قبول ودعوة الأعضاء ({currentTribeMembersCount}/{currentTribeMaxMembers})
                         </span>
                         <button
                           type="button"
                           onClick={() => setShowJoinInvitesPanel(false)}
-                          style={{
-                            padding: '6px 14px',
-                            borderRadius: '8px',
-                            border: '1.5px solid #93c5fd',
-                            background: '#0f2f5f',
-                            color: '#e0f2fe',
-                            fontFamily: 'inherit',
-                            fontSize: '19px',
-                            fontWeight: '800',
-                            cursor: 'pointer',
-                          }}
+                          className="h-8 px-3 rounded-lg border border-[#e0ae4d]/45 bg-[#14203b]/90 text-[#eef3fb] text-base sm:text-lg font-bold cursor-pointer"
                         >
                           إغلاق
                         </button>
                       </div>
                       {realPlayers.filter((p) => (p.userId || p.id) !== currentUser?.uid && p.tribeId !== currentTribe.id).length === 0 ? (
-                        <div style={{ fontSize: '20px', color: '#dbeafe', fontWeight: '700' }}>
+                        <div className="text-base text-[#dbe6f5] font-medium py-3 text-center">
                           لا يوجد قباطنة متاحون للدعوة حالياً.
                         </div>
                       ) : (
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', maxHeight: '240px', overflowY: 'auto', overflowX: 'hidden', overscrollBehaviorX: 'none', touchAction: 'pan-y' }}>
+                        <div className="flex flex-col divide-y divide-[#e0ae4d]/16 max-h-60 overflow-y-auto overflow-x-hidden">
                           {realPlayers
                             .filter((p) => {
                               const pId = p.userId || p.id;
@@ -3908,42 +3131,25 @@ export default function TribeView({
                               const pDisplay = resolveRealUsername(p.username, p.displayName, extractEmailUsername(p.email));
                               const isInvited = invitedPlayerIds.includes(pId);
                               return (
-                                <div
-                                  key={pId}
-                                  style={{
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'space-between',
-                                    padding: '10px 14px',
-                                    borderRadius: '10px',
-                                    background: 'rgba(13, 47, 102, 0.78)',
-                                    border: '1px solid #3b82f6',
-                                  }}
-                                >
-                                  <span style={{ fontSize: '21px', fontWeight: '800', color: '#ffffff', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                                <div key={pId} className="flex items-center justify-between py-2.5 gap-3">
+                                  <span className="text-base font-bold text-[#f4f7fc] inline-flex items-center gap-2 min-w-0 truncate">
                                     {p.avatar && (p.avatar.startsWith('data:image') || p.avatar.startsWith('/') || p.avatar.startsWith('http')) ? (
-                                      <img src={p.avatar} alt={pDisplay} referrerPolicy="no-referrer" style={{ width: '31px', height: '31px', borderRadius: '50%', objectFit: 'cover' }} />
+                                      <img src={p.avatar} alt={pDisplay} referrerPolicy="no-referrer" className="w-10 h-10 rounded-full object-cover shrink-0 border border-[#f5c451]/55" />
                                     ) : (
-                                      <span style={{ fontSize: '22px' }}>{p.avatar || '⚓'}</span>
+                                      <span className="text-lg leading-none shrink-0">{p.avatar || '⚓'}</span>
                                     )}
-                                    <span>@{pDisplay}</span>
+                                    <span className="truncate">@{pDisplay}</span>
                                   </span>
                                   <button
                                     type="button"
                                     onClick={() => handleInvitePlayer(p)}
-                                    style={{
-                                      padding: '8px 16px',
-                                      borderRadius: '8px',
-                                      border: '1.5px solid #93c5fd',
-                                      background: isInvited ? '#1e3a5f' : 'linear-gradient(180deg, #2789ec 0%, #0b3c85 100%)',
-                                      color: '#ffffff',
-                                      fontFamily: 'inherit',
-                                      fontSize: '19px',
-                                      fontWeight: '800',
-                                      cursor: 'pointer',
-                                    }}
+                                    className={`h-8 px-3.5 rounded-lg text-base sm:text-lg font-bold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
+                                      isInvited
+                                        ? 'border border-[#e0ae4d]/45 bg-[#14203b]/90 text-[#dbe6f5]'
+                                        : 'bg-gradient-to-l from-[#10b981] to-[#059669] hover:from-[#34d399] hover:to-[#10b981] text-white shadow-[0_8px_22px_rgba(5,150,105,0.35)]'
+                                    }`}
                                   >
-                                    {isInvited ? 'تمت الدعوة ✓' : 'إرسال دعوة'}
+                                    {isInvited ? 'تمت الدعوة' : 'إرسال دعوة'}
                                   </button>
                                 </div>
                               );
@@ -3953,240 +3159,96 @@ export default function TribeView({
                     </div>
                   )}
 
-                  {/* Row 3: المستوى + جدول المستويات | 🏆 الترتيب | ⭐ الأعضاء */}
-                  <div
-                    style={{
-                      position: 'relative',
-                      zIndex: 1,
-                      width: '100%',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: '12px',
-                      flexWrap: 'wrap',
-                      fontSize: '29px',
-                      fontWeight: '900',
-                      color: '#ffffff',
-                      fontVariantNumeric: 'tabular-nums',
-                      textShadow: '0 2px 5px rgba(0,0,0,0.95)',
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-                      <span>المستوى: {currentTribeLevel}/{MAX_TRIBE_LEVEL}</span>
-                      <span aria-hidden="true" style={{ color: 'rgba(255,255,255,0.45)', fontWeight: '400' }}>|</span>
-                      <span>🏆 الترتيب: {currentTribeRank}</span>
-                      <span aria-hidden="true" style={{ color: 'rgba(255,255,255,0.45)', fontWeight: '400' }}>|</span>
-                      <span>
-                        ⭐ الأعضاء: {currentTribeMembersCount}/{currentTribeMaxMembers}
+                  {/* 3-Column Ledger Strip: Level / Rank / Members */}
+                  <div className="grid grid-cols-3 rounded-xl border border-[#e0ae4d]/34 bg-[#0d152b]/84 backdrop-blur-md divide-x divide-x-reverse divide-[#e0ae4d]/28 overflow-hidden">
+                    <div className="p-3.5 flex flex-col gap-0.5 text-center">
+                      <span className="text-sm sm:text-base font-bold text-[#dbe6f5]">المستوى</span>
+                      <span className="text-2xl sm:text-3xl font-black text-white tabular-nums">
+                        {currentTribeLevel}<span className="text-base sm:text-lg text-[#b8c7de] font-bold">/{MAX_TRIBE_LEVEL}</span>
+                      </span>
+                    </div>
+                    <div className="p-3.5 flex flex-col gap-0.5 text-center">
+                      <span className="text-sm sm:text-base font-bold text-[#dbe6f5]">الترتيب</span>
+                      <span className="text-2xl sm:text-3xl font-black text-[#ffe599] tabular-nums">#{currentTribeRank}</span>
+                    </div>
+                    <div className="p-3.5 flex flex-col gap-0.5 text-center">
+                      <span className="text-sm sm:text-base font-bold text-[#dbe6f5]">الأعضاء</span>
+                      <span className="text-2xl sm:text-3xl font-black text-[#7dd3fc] tabular-nums">
+                        {currentTribeMembersCount}<span className="text-base sm:text-lg text-[#b8c7de] font-bold">/{currentTribeMaxMembers}</span>
                       </span>
                     </div>
                   </div>
 
-                  {/* Row 4: قوة القبيلة + Progress Bar + تبرع & وحش القبيلة */}
-                  <div
-                    style={{
-                      position: 'relative',
-                      zIndex: 1,
-                      width: '100%',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '12px',
-                      padding: '14px 18px',
-                      borderRadius: '12px',
-                      background: 'rgba(5, 22, 54, 0.82)',
-                      border: '2px solid rgba(231, 185, 82, 0.65)',
-                      boxSizing: 'border-box',
-                    }}
-                  >
-                    <div
-                      style={{
-                        width: '100%',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: '12px',
-                        flexWrap: 'wrap',
-                      }}
-                    >
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-                        <span
-                          style={{
-                            fontSize: '31px',
-                            fontWeight: '900',
-                            color: '#fde047',
-                            fontVariantNumeric: 'tabular-nums',
-                            textShadow: '0 2px 5px rgba(0,0,0,0.95)',
-                          }}
-                        >
-                          قوة القبيلة: {currentTribePower.toLocaleString('en-US')} / {currentTribeTarget.toLocaleString('en-US')}
-                        </span>
-                        <span
-                          style={{
-                            fontSize: '25px',
-                            fontWeight: '900',
-                            color: '#86efac',
-                            fontVariantNumeric: 'tabular-nums',
-                            textShadow: '0 2px 4px rgba(0,0,0,0.9)',
-                          }}
-                        >
-                          🪙 تبرعات القبيلة: {currentTribeDonations.toLocaleString('en-US')} نقطة
-                        </span>
-                        <span style={{ fontSize: '21px', fontWeight: '800', color: '#bae6fd' }}>
-                          السعة الحالية: {currentTribeMaxMembers} أعضاء {currentTribeLevel < MAX_TRIBE_LEVEL ? `• المستوى القادم (${currentTribeLevel + 1}) يتيح ${getTribeMaxMembers(currentTribeLevel + 1)} أعضاء` : '• وصلت القبيلة للحد الأقصى للمستوى'}
-                        </span>
+                  {/* Power & Donations Panel */}
+                  <div className="p-4 sm:p-5 rounded-2xl border border-[#e0ae4d]/40 bg-[#0e1730]/84 backdrop-blur-md flex flex-col gap-3.5">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="space-y-1 min-w-0">
+                        <div className="text-base sm:text-lg font-semibold text-[#dbe6f5]">قوة القبيلة وتقدم المستوى</div>
+                        <div className="text-xl sm:text-2xl font-black text-[#ffe599] tabular-nums">
+                          {currentTribePower.toLocaleString('en-US')}
+                          <span className="text-base font-semibold text-[#dbe6f5]"> / {currentTribeTarget.toLocaleString('en-US')}</span>
+                        </div>
+                        <div className="flex items-center gap-2 text-base sm:text-lg text-[#d4e1f4] flex-wrap tabular-nums">
+                          <span>تبرعات القبيلة: <strong className="text-[#7dd3fc]">{currentTribeDonations.toLocaleString('en-US')}</strong> نقطة</span>
+                          <span aria-hidden="true">·</span>
+                          <span>
+                            {currentTribeLevel < MAX_TRIBE_LEVEL
+                              ? `المستوى ${currentTribeLevel + 1} يتيح ${getTribeMaxMembers(currentTribeLevel + 1)} أعضاء`
+                              : 'وصلت القبيلة للحد الأقصى'}
+                          </span>
+                        </div>
                       </div>
 
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-                        <StackedGoldCoinsIcon />
-                        <button
-                          type="button"
-                          onClick={() => setScreenMode('donations')}
-                          style={{
-                            position: 'relative',
-                            minWidth: '165px',
-                            height: '62px',
-                            padding: '0 24px',
-                            borderRadius: '10px',
-                            border: '2.5px solid #93c5fd',
-                            background: 'linear-gradient(180deg, #2789ec 0%, #1056b0 52%, #083475 100%)',
-                            boxShadow:
-                              '0 8px 18px rgba(0,0,0,0.8), 0 0 16px rgba(56, 189, 248, 0.4), inset 0 2px 0 rgba(219, 234, 254, 0.55)',
-                            color: '#ffffff',
-                            fontFamily: 'inherit',
-                            fontSize: '26px',
-                            fontWeight: '900',
-                            cursor: 'pointer',
-                            textShadow: '0 2px 4px rgba(0,0,0,0.75)',
-                          }}
-                        >
-                          تبرع 🪙
-                        </button>
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setScreenMode('donations')}
+                        className="h-12 px-6 rounded-xl bg-gradient-to-l from-[#f5c451] to-[#d99026] hover:from-[#ffd770] hover:to-[#e6a133] text-[#1c1002] shadow-[0_8px_22px_rgba(217,144,38,0.36)] font-black text-base flex items-center justify-center gap-2 cursor-pointer transition-colors shrink-0 whitespace-nowrap"
+                      >
+                        <span aria-hidden="true">🪙</span>
+                        <span>تبرع للقبيلة</span>
+                      </button>
                     </div>
 
-                    {/* Progress Bar */}
-                    <div
-                      style={{
-                        width: '100%',
-                        height: '15px',
-                        borderRadius: '999px',
-                        background: 'rgba(15, 23, 42, 0.9)',
-                        border: '1.5px solid #93c5fd',
-                        overflow: 'hidden',
-                      }}
-                    >
+                    <div className="w-full h-2.5 rounded-full bg-[#070c1a]/88 overflow-hidden">
                       <div
+                        className="h-full rounded-full transition-all duration-300"
                         style={{
                           width: `${Math.min(100, Math.max(2, (currentTribePower / Math.max(1, currentTribeTarget)) * 100))}%`,
-                          height: '100%',
-                          borderRadius: '999px',
-                          background: 'linear-gradient(90deg, #f59e0b 0%, #fde047 60%, #4ade80 100%)',
-                          transition: 'width 0.35s ease',
+                          background: 'linear-gradient(90deg, #f5c451 0%, #fbbf24 55%, #10b981 100%)',
                         }}
                       />
                     </div>
 
-                    {/* Compact 3 Point Sources Notice */}
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: '10px',
-                        flexWrap: 'wrap',
-                        fontSize: '20px',
-                        fontWeight: '800',
-                        color: '#e2e8f0',
-                        paddingTop: '2px',
-                      }}
-                    >
-                      <span style={{ color: '#fcd34d' }}>احتساب النقاط:</span>
-                      <span>1- تبرع الذهب 🪙 ← تبرعات القبيلة فقط</span>
-                      <span>2- هجوم الوحش واللاعبين حسب سلاح كل لاعب ← قوة القبيلة فقط</span>
+                    <div className="flex items-center justify-between gap-2 flex-wrap text-sm sm:text-base text-[#dbe6f5] border-t border-[#e0ae4d]/28 pt-3">
+                      <span className="text-[#ffe599] font-bold">احتساب النقاط:</span>
+                      <span>تبرع الذهب ← تبرعات القبيلة فقط</span>
+                      <span aria-hidden="true" className="hidden sm:inline">·</span>
+                      <span>هجوم الوحش والأسلحة ← قوة القبيلة فقط</span>
                     </div>
                   </div>
 
-                  {/* Row 5: شيخ القبيلة + Gold Crown Badge + Leader Name */}
-                  <div
-                    style={{
-                      position: 'relative',
-                      zIndex: 1,
-                      width: '100%',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '12px',
-                      fontSize: '31px',
-                      fontWeight: '900',
-                      color: '#ffffff',
-                      textShadow: '0 2px 5px rgba(0,0,0,0.95)',
-                    }}
-                  >
-                    <span>شيخ القبيلة:</span>
-                    <GoldLeaderCrownBadge />
-                    <span>{currentTribe.leaderName || username}</span>
-                  </div>
-
-                  {/* Row 6: إنجاز التحالف القبيلة + Gold-Framed Cream Parchment Card with Sailing Ship */}
-                  <div style={{ position: 'relative', zIndex: 1, width: '100%', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
-                      <label
-                        htmlFor="tribe-statement-textarea"
-                        style={{
-                          fontSize: '31px',
-                          fontWeight: '900',
-                          color: '#ffffff',
-                          textShadow: '0 2px 5px rgba(0,0,0,0.95)',
-                        }}
-                      >
-                        إنجاز التحالف القبيلة:
+                  {/* Tribe Statement Editor */}
+                  <div className="flex flex-col gap-2">
+                    <div className="flex items-center justify-between gap-3">
+                      <label htmlFor="tribe-statement-textarea" className="text-base font-black text-[#f4f7fc]">
+                        تصريح وإنجاز القبيلة
                       </label>
                       {statementDraft.trim() !== (currentTribe.statement || '').trim() && (
                         <button
                           type="button"
                           onClick={handleSaveStatement}
-                          style={{
-                            padding: '8px 18px',
-                            borderRadius: '8px',
-                            border: '2px solid #86efac',
-                            background: 'linear-gradient(180deg, #439b31 0%, #195f0f 100%)',
-                            color: '#ffffff',
-                            fontFamily: 'inherit',
-                            fontSize: '22px',
-                            fontWeight: '900',
-                            cursor: 'pointer',
-                          }}
+                          className="h-12 px-6 rounded-xl bg-gradient-to-l from-[#10b981] to-[#059669] hover:from-[#34d399] hover:to-[#10b981] text-white shadow-[0_8px_22px_rgba(5,150,105,0.35)] font-black text-base sm:text-lg cursor-pointer whitespace-nowrap"
                         >
                           حفظ التصريح
                         </button>
                       )}
                     </div>
-
-                    <div
-                      style={{
-                        position: 'relative',
-                        width: '100%',
-                        minHeight: '200px',
-                        borderRadius: '8px',
-                        border: '3.5px solid #d9a441',
-                        background:
-                          'radial-gradient(ellipse at 35% 35%, rgba(255, 250, 232, 0.7) 0%, transparent 65%), linear-gradient(135deg, #f8e9c4 0%, #edd29b 55%, #deb973 100%)',
-                        boxShadow:
-                          '0 12px 26px rgba(0,0,0,0.8), inset 0 0 26px rgba(133, 86, 26, 0.38), inset 0 0 0 1.5px rgba(254, 240, 138, 0.6)',
-                        padding: '18px 22px',
-                        boxSizing: 'border-box',
-                        overflow: 'hidden',
-                      }}
-                    >
-                      <OceanGoldCornerFlourish position="top-right" size={36} />
-                      <OceanGoldCornerFlourish position="top-left" size={36} />
-                      <OceanGoldCornerFlourish position="bottom-right" size={36} />
-                      <OceanGoldCornerFlourish position="bottom-left" size={36} />
-                      <ParchmentShipIllustration />
+                    <div className="rounded-xl border border-[#e0ae4d]/40 bg-[#091022]/84 backdrop-blur-sm p-3.5 focus-within:border-[#e0ae4d]/60 transition-colors">
                       <textarea
                         id="tribe-statement-textarea"
-                        rows={4}
+                        rows={3}
                         maxLength={500}
-                        placeholder="اضغط هنا لكتابة تصريح القبيلة"
+                        placeholder="اكتب تصريح القبيلة أو رسالتها للأعضاء..."
                         value={statementDraft}
                         onChange={(e) => setStatementDraft(e.target.value)}
                         onBlur={() => {
@@ -4194,51 +3256,19 @@ export default function TribeView({
                             handleSaveStatement();
                           }
                         }}
-                        className="placeholder:text-[#6b5438] placeholder:opacity-100"
-                        style={{
-                          position: 'relative',
-                          zIndex: 1,
-                          width: '100%',
-                          minHeight: '160px',
-                          border: 'none',
-                          background: 'transparent',
-                          color: '#23180c',
-                          fontFamily: 'inherit',
-                          fontSize: '28px',
-                          fontWeight: '800',
-                          lineHeight: 1.55,
-                          resize: 'none',
-                          outline: 'none',
-                          boxSizing: 'border-box',
-                        }}
+                        className="w-full min-h-[84px] border-0 bg-transparent text-[#f4f7fc] placeholder:text-[#a8b8d0] text-base sm:text-lg font-medium leading-relaxed resize-none outline-none"
                       />
                     </div>
                   </div>
                 </div>
               )}
-
             {/* Sub-Tab: وحش القبيلة */}
             {manageTab === 'monster' && (
-              <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                {/* Boss Arena Card */}
-                <div
-                  style={{
-                    position: 'relative',
-                    width: '100%',
-                    padding: '18px 20px',
-                    borderRadius: '12px',
-                    border: '2.5px solid #38bdf8',
-                    background:
-                      'radial-gradient(circle at 50% 25%, rgba(14, 165, 233, 0.24) 0%, rgba(15, 23, 42, 0.94) 72%)',
-                    boxShadow: '0 12px 28px rgba(0, 0, 0, 0.78), 0 0 20px rgba(56, 189, 248, 0.22)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '14px',
-                    boxSizing: 'border-box',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+              <div className="w-full flex flex-col gap-4">
+                {/* Boss Arena Panel */}
+                <div className="w-full p-4 sm:p-5 rounded-2xl border border-[#ff8a5b]/45 bg-[#0e1730]/84 backdrop-blur-md flex flex-col gap-4">
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div className="flex items-center gap-4 min-w-0">
                       <button
                         type="button"
                         onClick={() => {
@@ -4273,271 +3303,138 @@ export default function TribeView({
                         }}
                         title="وحش القبيلة"
                         aria-label="وحش القبيلة"
-                        className="transition-transform duration-200 hover:scale-105 active:scale-95"
-                        style={{
-                          width: '154px',
-                          height: '154px',
-                          padding: 0,
-                          borderRadius: '50%',
-                          border: '2.5px solid rgba(250, 204, 21, 0.95)',
-                          background: 'radial-gradient(circle at 50% 35%, #0ea5e9 0%, #07224d 65%, #030d24 100%)',
-                          boxShadow: isMonsterHitAnimating
-                            ? '0 0 24px rgba(239, 68, 68, 0.9)'
-                            : '0 8px 22px rgba(0, 0, 0, 0.85), 0 0 18px rgba(56, 189, 248, 0.4)',
-                          overflow: 'hidden',
-                          transform: isMonsterHitAnimating ? 'scale(0.9) rotate(-6deg)' : undefined,
-                          flexShrink: 0,
-                          cursor: 'pointer',
-                          display: 'block',
-                        }}
+                        className={`w-28 h-28 sm:w-32 sm:h-32 rounded-full border-2 border-[#ff8a5b]/90 shadow-[0_12px_30px_rgba(0,0,0,0.65)] bg-[#091022]/84 backdrop-blur-sm overflow-hidden shrink-0 cursor-pointer transition-transform hover:scale-105 ${
+                          isMonsterHitAnimating ? 'scale-90 -rotate-6 ring-2 ring-red-500' : ''
+                        }`}
                       >
                         <img
                           src={tribeMonsterPortraitUrl}
                           alt="وحش القبيلة"
-                          width={154}
-                          height={154}
+                          width={128}
+                          height={128}
                           loading="eager"
                           decoding="async"
                           draggable={false}
-                          style={{
-                            width: '100%',
-                            height: '100%',
-                            objectFit: 'cover',
-                            objectPosition: '50% 22%',
-                            display: 'block',
-                            pointerEvents: 'none',
-                          }}
+                          className="w-full h-full object-cover object-[50%_22%] block pointer-events-none"
                         />
                       </button>
-                      <div>
-                        <div style={{ fontSize: '37px', fontWeight: '900', color: '#e0f2fe' }}>
-                          وحش القبيلة
+
+                      <div className="min-w-0 space-y-1">
+                        <h2 className="m-0 text-xl sm:text-2xl font-black text-[#fff9eb]">وحش القبيلة</h2>
+                        <div className="text-base sm:text-lg font-bold text-[#d4e1f4] tabular-nums">
+                          المستوى {currentTribeMonster.level} · هُزم {currentTribeMonster.defeatsCount} مرات · ضرره 1,000 بعد كل ضربتين
                         </div>
-                        <div style={{ fontSize: '24px', fontWeight: '800', color: '#bae6fd', marginTop: '4px' }}>
-                          وحش المستوى {currentTribeMonster.level} • هُزم {currentTribeMonster.defeatsCount} مرات • ضرر هجومه 1,000 (يهاجم بعد كل ضربتين)
-                        </div>
-                        <div style={{ fontSize: '20px', fontWeight: '800', color: '#fde047', marginTop: '4px' }}>
-                          ⛵ يمكن لكل عضو إرسال سفينة واحدة لمهاجمة وحش القبيلة في ميناء الوحش
+                        <div className="text-base sm:text-lg font-semibold text-[#ffe599]">
+                          يمكن لكل عضو إرسال سفينة واحدة لمهاجمة الوحش في ميناء الوحش
                         </div>
                       </div>
                     </div>
 
-                    <div
-                      style={{
-                        padding: '12px 18px',
-                        borderRadius: '12px',
-                        background: 'rgba(15, 23, 42, 0.92)',
-                        border: '2px solid #facc15',
-                        textAlign: 'center',
-                      }}
-                    >
-                      <div style={{ fontSize: '20px', fontWeight: '900', color: '#fde047' }}>توزيع النقاط حسب سلاح كل لاعب</div>
-                      <div style={{ fontSize: '23px', fontWeight: '900', color: '#86efac', marginTop: '4px' }}>
-                        ☢️ +210 • 📡 +135 • 💥 +10 • 🚀 +5 • 🚀 +1
+                    <div className="rounded-xl border border-[#e0ae4d]/34 bg-[#091022]/84 backdrop-blur-sm px-4 py-3 text-center shrink-0">
+                      <div className="text-base sm:text-lg font-bold text-[#dbe6f5]">نقاط كل سلاح</div>
+                      <div className="text-base sm:text-lg font-black text-[#7dd3fc] mt-1 tabular-nums whitespace-nowrap">
+                        جحيم +210 · برقية +135 · كبير +10 · متوسط +5 · صغير +1
                       </div>
                     </div>
                   </div>
 
                   {activeTribeMonsterLock && (
-                    <div
-                      style={{
-                        padding: '12px 16px',
-                        borderRadius: '12px',
-                        background: 'rgba(127, 29, 29, 0.72)',
-                        border: '2px solid rgba(248, 113, 113, 0.95)',
-                        color: '#fecaca',
-                        fontSize: '21px',
-                        fontWeight: '900',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        flexWrap: 'wrap',
-                        gap: '10px',
-                      }}
-                    >
+                    <div className="px-4 py-3 rounded-xl border border-[#f87171]/60 bg-[#3a121b]/88 backdrop-blur-sm text-[#fecaca] text-base sm:text-lg font-bold flex items-center justify-between flex-wrap gap-2">
                       <span>
-                        🔒 وحش القبيلة مقفل على قبيلتك الآن
-                        {activeTribeMonsterLock.leaderName ? ` • آخر مواجهة: @${activeTribeMonsterLock.leaderName}` : ''}
+                        وحش القبيلة مقفل حالياً
+                        {activeTribeMonsterLock.leaderName ? ` · آخر مواجهة: @${activeTribeMonsterLock.leaderName}` : ''}
                       </span>
-                      <span style={{ color: '#fde047', fontSize: '23px', fontVariantNumeric: 'tabular-nums' }}>
-                        ⏳ المتبقي: {activeTribeMonsterLock.hours} ساعة و {activeTribeMonsterLock.mins} دقيقة
+                      <span className="text-[#ffe599] tabular-nums">
+                        المتبقي: {activeTribeMonsterLock.hours} ساعة و {activeTribeMonsterLock.mins} دقيقة
                       </span>
                     </div>
                   )}
 
-                  {/* Action Button: Solo 1-Ship Harbor Attack */}
-                  <div
-                    style={{
-                      display: 'flex',
-                      flexWrap: 'wrap',
-                      alignItems: 'center',
-                      gap: '10px',
-                    }}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (activeTribeMonsterLock) {
-                          const reasonNotice =
-                            activeTribeMonsterLock.leaderName
-                              ? ` (آخر مواجهة: @${activeTribeMonsterLock.leaderName})`
-                              : '';
-                          showToast?.(
-                            `🔒 وحش القبيلة مقفل حالياً على قبيلتك [${activeTribeMonsterLock.tribeName}]${reasonNotice}! المتبقي: ${activeTribeMonsterLock.hours} ساعة و ${activeTribeMonsterLock.mins} دقيقة`,
-                            'info'
-                          );
-                          return;
-                        }
-                        if (lockedRoundShipId) {
-                          setSelectedSoloMonsterShipId(lockedRoundShipId);
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (activeTribeMonsterLock) {
+                        const reasonNotice =
+                          activeTribeMonsterLock.leaderName
+                            ? ` (آخر مواجهة: @${activeTribeMonsterLock.leaderName})`
+                            : '';
+                        showToast?.(
+                          `🔒 وحش القبيلة مقفل حالياً على قبيلتك [${activeTribeMonsterLock.tribeName}]${reasonNotice}! المتبقي: ${activeTribeMonsterLock.hours} ساعة و ${activeTribeMonsterLock.mins} دقيقة`,
+                          'info'
+                        );
+                        return;
+                      }
+                      if (lockedRoundShipId) {
+                        setSelectedSoloMonsterShipId(lockedRoundShipId);
+                      } else {
+                        const living = (ships || []).filter((s) => {
+                          if (!s || s.exists === false) return false;
+                          const norm = normalizeShipEnergyToCargo(s, false);
+                          const maxH = getShipMaxHeart(norm);
+                          const curH = typeof norm.heart === 'number' ? Math.min(norm.heart, maxH) : maxH;
+                          return curH > 0;
+                        });
+                        if (living.length > 0) {
+                          setSelectedSoloMonsterShipId(living[0].id || 's1');
                         } else {
-                          const living = (ships || []).filter((s) => {
-                            if (!s || s.exists === false) return false;
-                            const norm = normalizeShipEnergyToCargo(s, false);
-                            const maxH = getShipMaxHeart(norm);
-                            const curH = typeof norm.heart === 'number' ? Math.min(norm.heart, maxH) : maxH;
-                            return curH > 0;
-                          });
-                          if (living.length > 0) {
-                            setSelectedSoloMonsterShipId(living[0].id || 's1');
-                          } else {
-                            setSelectedSoloMonsterShipId('');
-                          }
+                          setSelectedSoloMonsterShipId('');
                         }
-                        setShowSoloMonsterShipModal(true);
-                      }}
-                      style={{
-                        width: '100%',
-                        padding: '15px 20px',
-                        borderRadius: '12px',
-                        border: activeTribeMonsterLock ? '2.5px solid #ef4444' : '2.5px solid #4ade80',
-                        background: activeTribeMonsterLock
-                          ? 'linear-gradient(180deg, #475569 0%, #1e293b 100%)'
-                          : 'linear-gradient(180deg, #16a34a 0%, #15803d 58%, #0f5132 100%)',
-                        color: activeTribeMonsterLock ? '#fca5a5' : '#ffffff',
-                        fontFamily: 'inherit',
-                        fontSize: '24px',
-                        fontWeight: '900',
-                        cursor: activeTribeMonsterLock ? 'not-allowed' : 'pointer',
-                        opacity: activeTribeMonsterLock ? 0.85 : 1,
-                        boxShadow: activeTribeMonsterLock ? 'none' : '0 6px 18px rgba(22, 163, 74, 0.4)',
-                        textShadow: '0 2px 4px rgba(0,0,0,0.65)',
-                      }}
-                    >
-                      {activeTribeMonsterLock
-                        ? `🔒 وحش القبيلة مقفل (${activeTribeMonsterLock.hours}س ${activeTribeMonsterLock.mins}د)`
-                        : '⛵ مهاجمة وحش القبيلة (اختر سفينة واحدة لميناء الوحش)'}
-                    </button>
-                  </div>
-
-                  {/* Solo vs Co-op Victory Rewards Preview */}
-                  <div
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '12px',
+                      }
+                      setShowSoloMonsterShipModal(true);
                     }}
+                    className={`w-full h-13 px-5 rounded-xl font-black text-base sm:text-lg transition-colors whitespace-nowrap ${
+                      activeTribeMonsterLock
+                        ? 'border border-[#f87171]/50 bg-[#3a121b]/88 backdrop-blur-sm text-[#fca5a5] cursor-not-allowed'
+                        : 'bg-gradient-to-l from-[#e11d48] to-[#b91c1c] hover:from-[#f43f5e] hover:to-[#dc2626] text-white shadow-[0_8px_22px_rgba(225,29,72,0.38)] cursor-pointer shadow-[0_10px_24px_rgba(240,124,74,0.22)]'
+                    }`}
                   >
-                    {/* 1. Solo Member Reward */}
-                    <div
-                      style={{
-                        padding: '12px 16px',
-                        borderRadius: '12px',
-                        background: 'rgba(6, 17, 38, 0.92)',
-                        border: '1.5px solid rgba(250, 204, 21, 0.6)',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '10px',
-                      }}
-                    >
-                      <div style={{ fontSize: '22px', fontWeight: '900', color: '#fde047' }}>
-                        🎁 مكافأة القضاء المنفرد (تنضاف +8,000 لقوة القبيلة وتحصل على +1,300 نقطة):
+                    {activeTribeMonsterLock
+                      ? `وحش القبيلة مقفل (${activeTribeMonsterLock.hours}س ${activeTribeMonsterLock.mins}د)`
+                      : 'مهاجمة وحش القبيلة (اختر سفينة واحدة)'}
+                  </button>
+
+                  {/* Solo vs Co-op Rewards Preview */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div className="p-3.5 rounded-xl border border-[#f5c451]/35 bg-[#091022]/84 backdrop-blur-sm flex flex-col gap-2.5">
+                      <div className="text-base sm:text-lg font-black text-[#ffe599]">
+                        مكافأة القضاء المنفرد · +8,000 قوة قبيلة · +1,300 نقطة
                       </div>
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+                      <div className="flex flex-wrap gap-2">
                         {[
-                          { label: '2 قنبلة الموت الأسود', icon: WEAPON_ATOMIC_BOMB_ICON, color: '#fca5a5' },
-                          { label: '2 رسالة التفجير', icon: WEAPON_MEDIA_BOMB_ICON, color: '#86efac' },
-                          { label: '3 مصلح يصلح كل السفن', icon: FIXER_LEGENDARY_ICON, color: '#fde047' },
-                          { label: '2 مصلح كبير', icon: FIXER_LARGE_ICON, color: '#7dd3fc' },
-                          { label: '2 حظ', icon: LUCK_PIRATE_ICON, color: '#a7f3d0' },
+                          { label: '2 قنبلة جحيم الأعماق', icon: WEAPON_ATOMIC_BOMB_ICON },
+                          { label: '2 برقية الدمار', icon: WEAPON_MEDIA_BOMB_ICON },
+                          { label: '3 مصلح يصلح كل السفن', icon: FIXER_LEGENDARY_ICON },
+                          { label: '2 مصلح كبير', icon: FIXER_LARGE_ICON },
+                          { label: '2 حظ', icon: LUCK_PIRATE_ICON },
                         ].map((rew) => (
                           <div
                             key={rew.label}
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '8px',
-                              padding: '8px 12px',
-                              borderRadius: '10px',
-                              background: 'rgba(15, 23, 42, 0.95)',
-                              border: '1.5px solid rgba(148, 163, 184, 0.45)',
-                              fontSize: '20px',
-                              fontWeight: '900',
-                              color: rew.color,
-                              boxShadow: '0 3px 8px rgba(0,0,0,0.55)',
-                            }}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#e0ae4d]/40 bg-[#0d152b]/82 backdrop-blur-sm text-base sm:text-lg font-bold text-[#f4f7fc]"
                           >
-                            <img
-                              src={rew.icon}
-                              alt={rew.label}
-                              width={31}
-                              height={31}
-                              referrerPolicy="no-referrer"
-                              style={{ width: '31px', height: '31px', objectFit: 'contain', filter: 'drop-shadow(0 2px 3px rgba(0,0,0,0.85))' }}
-                            />
+                            <img src={rew.icon} alt={rew.label} width={28} height={28} referrerPolicy="no-referrer" className="w-7 h-7 object-contain shrink-0" />
                             <span>{rew.label}</span>
                           </div>
                         ))}
                       </div>
                     </div>
 
-                    {/* 2. Co-op Shared Reward */}
-                    <div
-                      style={{
-                        padding: '12px 16px',
-                        borderRadius: '12px',
-                        background: 'rgba(6, 26, 40, 0.92)',
-                        border: '1.5px solid rgba(74, 222, 128, 0.6)',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '10px',
-                      }}
-                    >
-                      <div style={{ fontSize: '22px', fontWeight: '900', color: '#86efac' }}>
-                        🤝 مكافأة المشاركة (توزع النقاط لكل عضو حسب سلاحه + 8,000 لقوة القبيلة):
+                    <div className="p-3.5 rounded-xl border border-[#e0ae4d]/35 bg-[#091022]/84 backdrop-blur-sm flex flex-col gap-2.5">
+                      <div className="text-base sm:text-lg font-black text-[#7dd3fc]">
+                        مكافأة المشاركة · حسب سلاح كل عضو · +8,000 قوة قبيلة
                       </div>
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+                      <div className="flex flex-wrap gap-2">
                         {[
-                          { label: '1 قنبلة الموت الأسود', icon: WEAPON_ATOMIC_BOMB_ICON, color: '#fca5a5' },
-                          { label: '1 رسالة التفجير', icon: WEAPON_MEDIA_BOMB_ICON, color: '#86efac' },
-                          { label: '1 مصلح يصلح كل السفن', icon: FIXER_LEGENDARY_ICON, color: '#fde047' },
-                          { label: '1 مصلح كبير', icon: FIXER_LARGE_ICON, color: '#7dd3fc' },
-                          { label: '1 حظ', icon: LUCK_PIRATE_ICON, color: '#a7f3d0' },
+                          { label: '1 قنبلة جحيم الأعماق', icon: WEAPON_ATOMIC_BOMB_ICON },
+                          { label: '1 برقية الدمار', icon: WEAPON_MEDIA_BOMB_ICON },
+                          { label: '1 مصلح يصلح كل السفن', icon: FIXER_LEGENDARY_ICON },
+                          { label: '1 مصلح كبير', icon: FIXER_LARGE_ICON },
+                          { label: '1 حظ', icon: LUCK_PIRATE_ICON },
                         ].map((rew) => (
                           <div
                             key={rew.label}
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '8px',
-                              padding: '8px 12px',
-                              borderRadius: '10px',
-                              background: 'rgba(15, 23, 42, 0.95)',
-                              border: '1.5px solid rgba(74, 222, 128, 0.45)',
-                              fontSize: '20px',
-                              fontWeight: '900',
-                              color: rew.color,
-                              boxShadow: '0 3px 8px rgba(0,0,0,0.55)',
-                            }}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#e0ae4d]/40 bg-[#0d152b]/82 backdrop-blur-sm text-base sm:text-lg font-bold text-[#f4f7fc]"
                           >
-                            <img
-                              src={rew.icon}
-                              alt={rew.label}
-                              width={31}
-                              height={31}
-                              referrerPolicy="no-referrer"
-                              style={{ width: '31px', height: '31px', objectFit: 'contain', filter: 'drop-shadow(0 2px 3px rgba(0,0,0,0.85))' }}
-                            />
+                            <img src={rew.icon} alt={rew.label} width={28} height={28} referrerPolicy="no-referrer" className="w-7 h-7 object-contain shrink-0" />
                             <span>{rew.label}</span>
                           </div>
                         ))}
@@ -4549,80 +3446,40 @@ export default function TribeView({
                 {/* Single-Ship Selection Modal for Solo Tribe Monster Harbor */}
                 {showSoloMonsterShipModal && (
                   <div
-                    style={{
-                      position: 'fixed',
-                      inset: 0,
-                      background: 'rgba(2, 6, 18, 0.78)',
-                      zIndex: 120,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      padding: '16px',
-                    }}
+                    className="fixed inset-0 bg-black/68 backdrop-blur-sm z-[120] flex items-center justify-center p-4"
                     onClick={() => setShowSoloMonsterShipModal(false)}
                   >
                     <div
                       dir="rtl"
                       onClick={(e) => e.stopPropagation()}
+                      className="w-full max-w-[600px] max-h-[86vh] overflow-y-auto border-2 border-[#f5c451]/70 rounded-2xl p-5 shadow-[0_26px_70px_rgba(0,0,0,0.9)] flex flex-col gap-3.5"
                       style={{
-                        width: '100%',
-                        maxWidth: '640px',
-                        maxHeight: '86vh',
-                        overflowY: 'auto',
-                        background: 'linear-gradient(180deg, #0d1f3f 0%, #071126 100%)',
-                        border: '2.5px solid #facc15',
-                        borderRadius: '16px',
-                        padding: '20px',
-                        boxShadow: '0 18px 42px rgba(0, 0, 0, 0.9)',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '14px',
+                        backgroundImage: `linear-gradient(180deg, rgba(10, 16, 34, 0.68) 0%, rgba(8, 12, 24, 0.82) 100%), url("${CLIENT_BG_LEADERBOARD_HALL}")`,
+                        backgroundSize: 'cover',
+                        backgroundPosition: 'center',
                       }}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
-                        <div style={{ fontSize: '26px', fontWeight: '900', color: '#fde047' }}>
-                          ⛵ اختر سفينة واحدة لمهاجمة وحش القبيلة
+                      <div className="flex items-center justify-between gap-3 border-b border-[#e0ae4d]/34 pb-3">
+                        <div>
+                          <h3 className="m-0 text-lg font-black text-[#fff9eb]">اختر سفينة واحدة للمواجهة</h3>
+                          <p className="m-0 text-base sm:text-lg text-[#dbe6f5] mt-0.5">ضرر الوحش 1,000 بعد كل ضربتين</p>
                         </div>
                         <button
                           type="button"
                           onClick={() => setShowSoloMonsterShipModal(false)}
-                          style={{
-                            padding: '6px 12px',
-                            borderRadius: '8px',
-                            border: '1.5px solid #f87171',
-                            background: '#7f1d1d',
-                            color: '#ffffff',
-                            fontFamily: 'inherit',
-                            fontSize: '20px',
-                            fontWeight: '900',
-                            cursor: 'pointer',
-                          }}
+                          className="w-11 h-11 rounded-xl border-2 border-[#e0ae4d]/55 bg-[#14203b]/92 hover:bg-[#1f345d] text-white font-black text-xl flex items-center justify-center cursor-pointer shrink-0"
                         >
                           ✕
                         </button>
                       </div>
 
-                      <div style={{ fontSize: '20px', fontWeight: '800', color: '#bae6fd' }}>
-                        ستتحرك السفينة المختارة وحدها إلى ميناء وحش القبيلة (ضرر الوحش: 1,000 بعد كل ضربتين).
-                      </div>
-
                       {lockedRoundShipId && (
-                        <div
-                          style={{
-                            padding: '10px 14px',
-                            borderRadius: '10px',
-                            background: 'rgba(127, 29, 29, 0.58)',
-                            border: '1.5px solid #f87171',
-                            color: '#fecaca',
-                            fontSize: '19px',
-                            fontWeight: '900',
-                          }}
-                        >
-                          🔒 تم تثبيت سفينتك لهذه المواجهة — لا يمكن استبدالها بسفينة أخرى حتى القضاء على وحش القبيلة.
+                        <div className="px-3.5 py-2.5 rounded-xl bg-[#3a121b]/88 backdrop-blur-sm border border-[#f87171]/55 text-[#fecaca] text-base sm:text-lg font-bold">
+                          تم تثبيت سفينتك لهذه المواجهة — لا يمكن استبدالها حتى القضاء على وحش القبيلة.
                         </div>
                       )}
 
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                      <div className="flex flex-col gap-2">
                         {(ships || [])
                           .filter((s) => s && s.exists !== false)
                           .map((rawShip) => {
@@ -4644,61 +3501,42 @@ export default function TribeView({
                                   if (!canPick) return;
                                   setSelectedSoloMonsterShipId(norm.id);
                                 }}
-                                style={{
-                                  width: '100%',
-                                  padding: '10px 14px',
-                                  borderRadius: '12px',
-                                  border: isSelected
-                                    ? '2.5px solid #4ade80'
+                                className={`w-full p-3 rounded-xl border flex items-center justify-between gap-3 text-right transition-colors ${
+                                  isSelected
+                                    ? 'border-[#e0ae4d] bg-[#1d335c]/82 backdrop-blur-sm'
                                     : canPick
-                                    ? '1.5px solid rgba(56, 189, 248, 0.45)'
-                                    : '1.5px solid rgba(239, 68, 68, 0.4)',
-                                  background: isSelected
-                                    ? 'rgba(22, 163, 74, 0.24)'
-                                    : canPick
-                                    ? 'rgba(15, 35, 68, 0.85)'
-                                    : 'rgba(69, 10, 10, 0.55)',
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'space-between',
-                                  gap: '12px',
-                                  cursor: canPick ? 'pointer' : 'not-allowed',
-                                  opacity: isLockedOutByChoice ? 0.45 : isAlive ? 1 : 0.72,
-                                  fontFamily: 'inherit',
-                                  textAlign: 'right',
-                                }}
+                                    ? 'border-[#e0ae4d]/40 bg-[#091022]/84 backdrop-blur-sm hover:border-[#e0ae4d]/50 cursor-pointer'
+                                    : 'border-[#5c2329] bg-[#1e0f12] opacity-65 cursor-not-allowed'
+                                }`}
                               >
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
-                                  <div style={{ width: '70px', height: '66px', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                    <ShipImage level={typeof norm.level === 'number' ? norm.level : 1} width={70} plain customImage={norm.customImage} />
+                                <div className="flex items-center gap-3 min-w-0">
+                                  <div className="w-14 h-12 shrink-0 flex items-center justify-center">
+                                    <ShipImage level={typeof norm.level === 'number' ? norm.level : 1} width={72} plain customImage={norm.customImage} />
                                   </div>
-                                  <div style={{ minWidth: 0 }}>
-                                    <div style={{ fontSize: '22px', fontWeight: '900', color: '#ffffff' }}>
-                                      {norm.name || 'سفينة'} (م.{norm.level || 1})
+                                  <div className="min-w-0">
+                                    <div className="text-base sm:text-lg font-black text-white truncate">
+                                      {norm.name || 'سفينة'} · م.{norm.level || 1}
                                     </div>
-                                    <div style={{ fontSize: '19px', fontWeight: '800', color: isAlive ? '#86efac' : '#fca5a5', fontVariantNumeric: 'tabular-nums' }}>
+                                    <div className={`text-base sm:text-lg font-bold tabular-nums ${isAlive ? 'text-[#7dd3fc]' : 'text-[#fca5a5]'}`}>
                                       {isAlive
-                                        ? `❤️ الطاقة: ${curH.toLocaleString('en-US')} / ${maxH.toLocaleString('en-US')} (${hpPct}%)`
+                                        ? `الطاقة: ${curH.toLocaleString('en-US')} / ${maxH.toLocaleString('en-US')} (${hpPct}%)`
                                         : isSelected
-                                        ? '🔥 مدمرة — أصلحها من الورشة للمواصلة (لا يمكن تبديلها)'
-                                        : '🔥 مدمرة — تحتاج إصلاح من الورشة'}
+                                        ? 'مدمرة — أصلحها من الورشة للمواصلة'
+                                        : 'مدمرة — تحتاج إصلاح من الورشة'}
                                     </div>
                                   </div>
                                 </div>
-                                <div
-                                  style={{
-                                    padding: '6px 12px',
-                                    borderRadius: '8px',
-                                    background: isLockedOutByChoice ? 'rgba(127, 29, 29, 0.8)' : isSelected ? '#16a34a' : 'rgba(15, 23, 42, 0.8)',
-                                    border: `1.5px solid ${isLockedOutByChoice ? '#f87171' : isSelected ? '#86efac' : '#475569'}`,
-                                    color: '#ffffff',
-                                    fontSize: '19px',
-                                    fontWeight: '900',
-                                    flexShrink: 0,
-                                  }}
+                                <span
+                                  className={`px-3 py-1.5 rounded-lg text-base sm:text-lg font-black shrink-0 whitespace-nowrap ${
+                                    isLockedOutByChoice
+                                      ? 'bg-[#3a121b]/88 backdrop-blur-sm text-[#fca5a5]'
+                                      : isSelected
+                                      ? 'bg-gradient-to-l from-[#10b981] to-[#059669] text-white shadow-sm'
+                                      : 'bg-[#14203b]/90 text-[#d4e1f4]'
+                                  }`}
                                 >
-                                  {isLockedOutByChoice ? '🔒 مقفلة' : isSelected ? '✓ محددة' : isAlive ? 'اختيار' : 'مدمرة'}
-                                </div>
+                                  {isLockedOutByChoice ? 'مقفلة' : isSelected ? 'محددة' : isAlive ? 'اختيار' : 'مدمرة'}
+                                </span>
                               </button>
                             );
                           })}
@@ -4728,27 +3566,17 @@ export default function TribeView({
                               setShowSoloMonsterShipModal(false);
                               onStartTribeMonsterSoloHarbor?.(effectiveShipId);
                             }}
-                            style={{
-                              width: '100%',
-                              padding: '13px 18px',
-                              borderRadius: '12px',
-                              border: canLaunch ? (isShipBroken ? '2px solid #facc15' : '2px solid #86efac') : '2px solid #f87171',
-                              background: canLaunch
+                            className={`w-full h-12 rounded-xl font-black text-base sm:text-lg transition-colors cursor-pointer ${
+                              canLaunch
                                 ? isShipBroken
-                                  ? 'linear-gradient(180deg, #b45309 0%, #78350f 100%)'
-                                  : 'linear-gradient(180deg, #16a34a 0%, #15803d 100%)'
-                                : '#334155',
-                              color: '#ffffff',
-                              fontFamily: 'inherit',
-                              fontSize: '22px',
-                              fontWeight: '900',
-                              cursor: canLaunch ? 'pointer' : 'not-allowed',
-                              boxShadow: canLaunch ? '0 6px 16px rgba(0, 0, 0, 0.4)' : 'none',
-                            }}
+                                  ? 'bg-gradient-to-l from-[#f5c451] to-[#d99026] hover:from-[#ffd770] hover:to-[#e6a133] text-[#1c1002] shadow-[0_8px_22px_rgba(217,144,38,0.36)]'
+                                  : 'bg-gradient-to-l from-[#10b981] to-[#059669] hover:from-[#34d399] hover:to-[#10b981] text-white shadow-[0_8px_22px_rgba(5,150,105,0.35)]'
+                                : 'bg-[#1a2744] text-[#d4e1f4] cursor-not-allowed'
+                            }`}
                           >
                             {isShipBroken
-                              ? '🔧 دخول ساحة المواجهة لإصلاح السفينة والقتال ⚔️'
-                              : '🚀 تحرك بالسفينة إلى ميناء وحش القبيلة'}
+                              ? 'دخول الساحة لإصلاح السفينة والقتال'
+                              : 'تحرك بالسفينة إلى ميناء وحش القبيلة'}
                           </button>
                         );
                       })()}
@@ -4756,169 +3584,118 @@ export default function TribeView({
                   </div>
                 )}
 
-                {/* Per-Player Monster Weapon Contribution Scoreboard (Strict No-Equal-Split Rule) */}
-                <div
-                  style={{
-                    width: '100%',
-                    padding: '16px 18px',
-                    borderRadius: '12px',
-                    background: 'linear-gradient(180deg, rgba(12, 24, 48, 0.94) 0%, rgba(8, 15, 32, 0.97) 100%)',
-                    border: '2px solid #ca8a04',
-                    boxSizing: 'border-box',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '10px',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
-                    <div style={{ fontSize: '26px', fontWeight: '900', color: '#fde047' }}>
-                      📊 مساهمة أعضاء القبيلة الفعلية في الهجوم على الوحش ({tribeMonsterMemberBreakdown.length} أعضاء)
+                {/* Member Contribution Scoreboard */}
+                <div className="w-full rounded-2xl border border-[#e0ae4d]/40 bg-[#0d152b]/84 backdrop-blur-md overflow-hidden">
+                  <div className="px-4 py-3.5 border-b border-[#e0ae4d]/34 flex items-center justify-between flex-wrap gap-2">
+                    <div className="text-base sm:text-lg font-black text-[#ffe599]">
+                      مساهمة الأعضاء الفعلية ({tribeMonsterMemberBreakdown.length})
                     </div>
-                    <div style={{ fontSize: '19px', fontWeight: '800', color: '#7dd3fc' }}>
-                      كل ضربة تُسجَّل لصاحبها حسب السلاح — لا توزيع عشوائي أو متساوٍ
+                    <div className="text-base sm:text-lg font-semibold text-[#dbe6f5]">
+                      كل ضربة تُسجَّل لصاحبها حسب السلاح
                     </div>
                   </div>
 
-                  {tribeMonsterMemberBreakdown.map((m, idx) => (
-                    <div
-                      key={m.id}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: '12px',
-                        flexWrap: 'wrap',
-                        padding: '12px 16px',
-                        borderRadius: '10px',
-                        background: m.points > 0 ? 'rgba(15, 35, 68, 0.88)' : 'rgba(15, 23, 42, 0.7)',
-                        border: m.points > 0 ? '1.5px solid rgba(250, 204, 21, 0.6)' : '1px solid rgba(148, 163, 184, 0.25)',
-                      }}
-                    >
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', minWidth: 0 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '24px', fontWeight: '900', color: '#ffffff' }}>
-                          <span style={{ color: '#facc15' }}>#{idx + 1}</span>
-                          <span>{m.isLeader ? '👑 ' : ''}{m.name}</span>
+                  <div className="divide-y divide-[#e0ae4d]/16">
+                    {tribeMonsterMemberBreakdown.map((m, idx) => (
+                      <div key={m.id} className="px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex items-center gap-2 text-base sm:text-lg font-extrabold text-white">
+                            <span className="text-base sm:text-lg font-black text-[#ffd770] tabular-nums">#{idx + 1}</span>
+                            <span className="truncate">{m.isLeader ? '👑 ' : ''}{m.name}</span>
+                          </div>
+                          <div className="flex items-center gap-2 flex-wrap text-base sm:text-lg font-semibold text-[#dbe6f5] tabular-nums">
+                            {m.weapons.atomicBomb > 0 && <span className="text-[#fca5a5]">جحيم ×{m.weapons.atomicBomb} (+{m.weapons.atomicBomb * 210})</span>}
+                            {m.weapons.adBomb > 0 && <span className="text-[#7dd3fc]">برقية ×{m.weapons.adBomb} (+{m.weapons.adBomb * 135})</span>}
+                            {m.weapons.largeRocket > 0 && <span className="text-[#ffe599]">كبير ×{m.weapons.largeRocket} (+{m.weapons.largeRocket * 10})</span>}
+                            {m.weapons.mediumRocket > 0 && <span className="text-[#ffe599]">متوسط ×{m.weapons.mediumRocket} (+{m.weapons.mediumRocket * 5})</span>}
+                            {m.weapons.smallRocket > 0 && <span className="text-[#ffc4ab]">صغير ×{m.weapons.smallRocket} (+{m.weapons.smallRocket})</span>}
+                            {m.weapons.fleet > 0 && <span className="text-[#e2eaf7]">أسطول ×{m.weapons.fleet} (+{m.weapons.fleet})</span>}
+                            {m.attacksCount === 0 && <span>لم يهاجم الوحش بعد</span>}
+                          </div>
                         </div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', fontSize: '19px', fontWeight: '800', color: '#cbd5e1' }}>
-                          {m.weapons.atomicBomb > 0 && <span style={{ color: '#fca5a5' }}>☢️ ذرية ×{m.weapons.atomicBomb} (+{m.weapons.atomicBomb * 210})</span>}
-                          {m.weapons.adBomb > 0 && <span style={{ color: '#86efac' }}>📡 تفجير ×{m.weapons.adBomb} (+{m.weapons.adBomb * 135})</span>}
-                          {m.weapons.largeRocket > 0 && <span style={{ color: '#7dd3fc' }}>💥 كبير ×{m.weapons.largeRocket} (+{m.weapons.largeRocket * 10})</span>}
-                          {m.weapons.mediumRocket > 0 && <span style={{ color: '#fde047' }}>🚀 متوسط ×{m.weapons.mediumRocket} (+{m.weapons.mediumRocket * 5})</span>}
-                          {m.weapons.smallRocket > 0 && <span style={{ color: '#fdba74' }}>🚀 صغير ×{m.weapons.smallRocket} (+{m.weapons.smallRocket})</span>}
-                          {m.weapons.fleet > 0 && <span style={{ color: '#e2e8f0' }}>⚓ أسطول ×{m.weapons.fleet} (+{m.weapons.fleet})</span>}
-                          {m.attacksCount === 0 && <span style={{ color: '#94a3b8' }}>لم يهاجم الوحش بعد (0 ضربات)</span>}
+
+                        <div className="text-left shrink-0 tabular-nums">
+                          <div className={`text-base sm:text-lg font-black ${m.points > 0 ? 'text-[#7dd3fc]' : 'text-[#d4e1f4]'}`}>
+                            {m.points.toLocaleString('en-US')} نقطة
+                          </div>
+                          {m.totalDamage > 0 && (
+                            <div className="text-base sm:text-lg text-[#dbe6f5]">
+                              ضرر: {m.totalDamage.toLocaleString('en-US')}
+                            </div>
+                          )}
                         </div>
                       </div>
+                    ))}
+                  </div>
 
-                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '3px' }}>
-                        <span style={{ fontSize: '26px', fontWeight: '900', color: m.points > 0 ? '#4ade80' : '#94a3b8', fontVariantNumeric: 'tabular-nums' }}>
-                          {m.points.toLocaleString('en-US')} نقطة
-                        </span>
-                        {m.totalDamage > 0 && (
-                          <span style={{ fontSize: '19px', fontWeight: '800', color: '#93c5fd', fontVariantNumeric: 'tabular-nums' }}>
-                            إجمالي الضرر: {m.totalDamage.toLocaleString('en-US')}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-
-                  {/* Summed Tribe Total Across All Participating Members */}
-                  <div
-                    style={{
-                      marginTop: '4px',
-                      padding: '12px 16px',
-                      borderRadius: '10px',
-                      background: 'linear-gradient(90deg, rgba(202, 138, 4, 0.3) 0%, rgba(22, 163, 74, 0.28) 100%)',
-                      border: '2px solid #facc15',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      flexWrap: 'wrap',
-                      gap: '10px',
-                    }}
-                  >
-                    <span style={{ fontSize: '22px', fontWeight: '900', color: '#fef08a' }}>
-                      🏆 إجمالي نقاط القبيلة (مجموع مساهمات الأعضاء):
-                    </span>
-                    <span style={{ fontSize: '24px', fontWeight: '900', color: '#86efac', fontVariantNumeric: 'tabular-nums' }}>
-                      {totalMonsterMembersPoints.toLocaleString('en-US')} نقطة مساهمة • ({currentTribeDonations.toLocaleString('en-US')} إجمالي تبرعات القبيلة)
+                  <div className="px-4 py-3 border-t border-[#e0ae4d]/34 bg-[#091022]/84 backdrop-blur-sm flex items-center justify-between flex-wrap gap-2 text-base sm:text-lg font-black">
+                    <span className="text-[#ffe599]">مجموع مساهمات الأعضاء</span>
+                    <span className="text-[#7dd3fc] tabular-nums">
+                      {totalMonsterMembersPoints.toLocaleString('en-US')} نقطة · {currentTribeDonations.toLocaleString('en-US')} تبرعات
                     </span>
                   </div>
                 </div>
 
                 {/* Recent Monster Attack Log */}
-                <div
-                  style={{
-                    width: '100%',
-                    padding: '16px 18px',
-                    borderRadius: '12px',
-                    background: 'rgba(8, 22, 50, 0.92)',
-                    border: '2px solid #7f613b',
-                    boxSizing: 'border-box',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '10px',
-                  }}
-                >
-                  <div style={{ fontSize: '26px', fontWeight: '900', color: '#fde047' }}>
-                    📜 سجل ضربات أعضاء القبيلة على الوحش (كل ضربة بصاحبها)
+                <div className="w-full rounded-2xl border border-[#e0ae4d]/40 bg-[#0d152b]/84 backdrop-blur-md overflow-hidden">
+                  <div className="px-4 py-3 border-b border-[#e0ae4d]/34 text-base font-black text-[#fff9eb]">
+                    سجل ضربات الوحش
                   </div>
                   {!currentTribeMonster.attackLog || currentTribeMonster.attackLog.length === 0 ? (
-                    <div style={{ fontSize: '20px', color: '#cbd5e1', fontWeight: '700' }}>
-                      لم يهاجم أي عضو الوحش بعد. هاجم بسلاحك لتُسجل نقاطك باسمك فوراً!
+                    <div className="px-4 py-6 text-center text-base sm:text-lg text-[#dbe6f5]">
+                      لم يهاجم أي عضو الوحش بعد. هاجم بسلاحك لتُسجَّل نقاطك فوراً.
                     </div>
                   ) : (
-                    currentTribeMonster.attackLog.slice(0, 12).map((entry) => (
-                      <div
-                        key={entry.id}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          gap: '10px',
-                          flexWrap: 'wrap',
-                          padding: '10px 14px',
-                          borderRadius: '8px',
-                          background: entry.isKill ? 'rgba(202, 138, 4, 0.25)' : 'rgba(15, 23, 42, 0.8)',
-                          border: entry.isKill ? '1.5px solid #facc15' : '1px solid rgba(148, 163, 184, 0.3)',
-                          fontSize: '20px',
-                          fontWeight: '800',
-                        }}
-                      >
-                        <span style={{ color: '#ffffff' }}>
-                          {entry.isKill ? '🏆 ' : ''}@{entry.attackerName} • <span style={{ color: '#93c5fd' }}>{entry.weaponLabel}</span>
-                        </span>
-                        <span style={{ color: '#86efac' }}>
-                          ضرر {entry.damage.toLocaleString('en-US')} (+{entry.pointsEarned.toLocaleString('en-US')} نقطة له) • {entry.time}
-                        </span>
-                      </div>
-                    ))
+                    <div className="divide-y divide-[#e0ae4d]/16">
+                      {currentTribeMonster.attackLog.slice(0, 12).map((entry) => (
+                        <div
+                          key={entry.id}
+                          className={`px-4 py-2.5 flex items-center justify-between gap-2 flex-wrap text-base sm:text-lg ${
+                            entry.isKill ? 'bg-[#2b200a]/88 backdrop-blur-sm/55' : ''
+                          }`}
+                        >
+                          <span className="font-bold text-white">
+                            {entry.isKill ? '👑 ' : ''}@{entry.attackerName} · <span className="text-[#ffe599]">{entry.weaponLabel}</span>
+                          </span>
+                          <span className="font-bold text-[#7dd3fc] tabular-nums">
+                            ضرر {entry.damage.toLocaleString('en-US')} (+{entry.pointsEarned.toLocaleString('en-US')}) · {entry.time}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
                   )}
                 </div>
               </div>
             )}
-
             {/* Sub-Tab 2: أعضاء */}
             {manageTab === 'members' && (
-              <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '0px' }}>
-                {realTribeDonors.map((member, idx) => {
-                  const hasAnyLeaderFlag = realTribeDonors.some((m) => m.isLeader);
-                  const isLeaderRow = member.isLeader || (!hasAnyLeaderFlag && idx === 0);
-                  const openMemberOptions = () => {
-                    setPendingMemberConfirm(null);
-                    setSelectedMemberActionTarget({
-                      id: member.id,
-                      name: member.name,
-                      avatar: member.avatar,
-                      photoURL: member.photoURL,
-                      donations: member.donations,
-                      isLeader: isLeaderRow,
-                    });
-                  };
-                  return (
-                    <React.Fragment key={member.id || idx}>
+              <div className="w-full rounded-2xl border border-[#e0ae4d]/40 bg-[#0d152b]/84 backdrop-blur-md overflow-hidden divide-y divide-[#e0ae4d]/16">
+                {realTribeDonors.length === 0 ? (
+                  <div className="py-12 px-4 text-center text-base font-semibold text-[#dbe6f5]">
+                    لا توجد بيانات أعضاء حالياً.
+                  </div>
+                ) : (
+                  realTribeDonors.map((member, idx) => {
+                    const hasAnyLeaderFlag = realTribeDonors.some((m) => m.isLeader);
+                    const isLeaderRow = member.isLeader || (!hasAnyLeaderFlag && idx === 0);
+                    const openMemberOptions = () => {
+                      setPendingMemberConfirm(null);
+                      setSelectedMemberActionTarget({
+                        id: member.id,
+                        name: member.name,
+                        avatar: member.avatar,
+                        photoURL: member.photoURL,
+                        donations: member.donations,
+                        isLeader: isLeaderRow,
+                      });
+                    };
+                    const avStr = String(member.photoURL || member.avatar || '').trim();
+                    const isImgAv = Boolean(
+                      member.photoURL || avStr.startsWith('http') || avStr.startsWith('/') || avStr.startsWith('data:image')
+                    );
+                    return (
                       <div
+                        key={member.id || idx}
                         role="button"
                         tabIndex={0}
                         onClick={openMemberOptions}
@@ -4928,343 +3705,118 @@ export default function TribeView({
                             openMemberOptions();
                           }
                         }}
-                        style={{
-                          position: 'relative',
-                          width: '100%',
-                          minHeight: '124px',
-                          padding: '14px 22px',
-                          backgroundImage: `
-                            radial-gradient(ellipse 34% 75% at 88% 72%, rgba(234, 88, 12, 0.22) 0%, transparent 72%),
-                            radial-gradient(ellipse 28% 75% at 12% 35%, rgba(249, 115, 22, 0.2) 0%, transparent 72%),
-                            linear-gradient(90deg, rgba(24, 17, 13, 0.94) 0%, rgba(21, 20, 22, 0.96) 50%, rgba(28, 20, 15, 0.94) 100%)
-                          `,
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          gap: '14px',
-                          boxSizing: 'border-box',
-                          overflow: 'hidden',
-                          cursor: 'pointer',
-                        }}
+                        className="w-full px-4 py-3.5 flex items-center justify-between gap-4 hover:bg-[#1c3056]/65 transition-colors cursor-pointer"
                       >
-                        {/* Subtle Carved Vertical Stone Chevron Strip (matching reference background) */}
-                        <div
-                          aria-hidden="true"
-                          style={{
-                            position: 'absolute',
-                            top: 0,
-                            bottom: 0,
-                            left: '31%',
-                            width: '38px',
-                            borderLeft: '1.5px solid rgba(135, 110, 78, 0.16)',
-                            borderRight: '1.5px solid rgba(135, 110, 78, 0.16)',
-                            background: 'rgba(12, 10, 9, 0.35)',
-                            display: 'flex',
-                            flexDirection: 'column',
-                            alignItems: 'center',
-                            justifyContent: 'space-evenly',
-                            pointerEvents: 'none',
-                            opacity: 0.45,
-                            color: '#7c6548',
-                            fontSize: '13px',
-                            lineHeight: 1,
-                          }}
-                        >
-                          <span>▲</span>
-                          <span>▲</span>
-                          <span>▲</span>
-                        </div>
-
-                        {/* Right side (RTL start): Member Name + Member Donations Number (no gold medallion on right) */}
-                        <div
-                          style={{
-                            position: 'relative',
-                            zIndex: 1,
-                            flex: 1,
-                            minWidth: 0,
-                            paddingRight: '14px',
-                            display: 'flex',
-                            flexDirection: 'column',
-                            alignItems: 'flex-start',
-                            justifyContent: 'center',
-                            gap: '8px',
-                          }}
-                        >
-                          <div
-                            style={{
-                              fontSize: '37px',
-                              fontWeight: '900',
-                              color: '#f3e5c7',
-                              textShadow: '0 3px 8px rgba(0, 0, 0, 0.95)',
-                              lineHeight: 1.2,
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                              whiteSpace: 'nowrap',
-                              maxWidth: '100%',
-                            }}
-                          >
-                            {member.name}
+                        <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                          <span className="w-6 text-center text-base sm:text-lg font-black text-[#d4e1f4] tabular-nums shrink-0">
+                            {idx + 1}
+                          </span>
+                          <div className={`w-14 h-14 rounded-2xl overflow-hidden flex items-center justify-center shrink-0 border-2 ${
+                            isLeaderRow ? 'border-[#f5c451] bg-[#251c0a]/92' : 'border-[#e0ae4d]/45 bg-[#070c1a]/88'
+                          }`}>
+                            {isImgAv && avStr ? (
+                              <img src={avStr} alt={member.name} referrerPolicy="no-referrer" className="w-full h-full object-cover block" />
+                            ) : (
+                              <span className="text-2xl leading-none">{member.avatar || '⚓'}</span>
+                            )}
                           </div>
-                          <div
-                            style={{
-                              fontSize: '31px',
-                              fontWeight: '900',
-                              color: '#7dd3fc',
-                              fontVariantNumeric: 'tabular-nums',
-                              lineHeight: 1.15,
-                              textShadow: '0 2px 6px rgba(0, 0, 0, 0.95)',
-                            }}
-                          >
-                            {member.donations.toLocaleString('en-US')}
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className="text-base font-black text-[#ffffff] truncate">
+                                {member.name}
+                              </span>
+                              {isLeaderRow && <span className="text-base shrink-0" aria-label="قائد القبيلة">👑</span>}
+                            </div>
+                            <div className={`text-base sm:text-lg font-semibold mt-0.5 ${isLeaderRow ? 'text-[#ffe599]' : 'text-[#dbe6f5]'}`}>
+                              {isLeaderRow ? 'قائد القبيلة' : 'عضو التحالف'}
+                            </div>
                           </div>
                         </div>
 
-                        {/* Left side (RTL end): Royal Crown (for Tribe Leader) + Spiked Warrior Avatar Frame */}
-                        <div
-                          style={{
-                            position: 'relative',
-                            zIndex: 1,
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '14px',
-                            flexShrink: 0,
-                          }}
-                        >
-                          {isLeaderRow && <RoyalLeaderCrownIcon />}
-                          <SpikedMemberAvatarFrame
-                            avatar={member.avatar}
-                            photoURL={member.photoURL}
-                            name={member.name}
-                          />
+                        <div className="flex items-center gap-3 shrink-0">
+                          <div className="text-left">
+                            <div className="text-base sm:text-lg font-black text-[#7dd3fc] tabular-nums">
+                              {member.donations.toLocaleString('en-US')}
+                            </div>
+                            <div className="text-base sm:text-lg text-[#d4e1f4]">نقطة</div>
+                          </div>
+                          <span className="text-[#dbe6f5] text-base" aria-hidden="true">←</span>
                         </div>
                       </div>
-
-                      {/* Ornate Bronze Divider with Crimson Center Diamond */}
-                      <div
-                        aria-hidden="true"
-                        style={{
-                          width: '100%',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '0px',
-                          height: '16px',
-                          background: '#0d0b0a',
-                        }}
-                      >
-                        <div
-                          style={{
-                            flex: 1,
-                            height: '3.5px',
-                            background: 'linear-gradient(90deg, rgba(140, 109, 69, 0.3), #7b664b, #a88b63)',
-                          }}
-                        />
-                        <div
-                          style={{
-                            width: '14px',
-                            height: '14px',
-                            background: '#dc2626',
-                            border: '2px solid #a88b63',
-                            transform: 'rotate(45deg)',
-                            boxShadow: '0 0 10px rgba(220, 38, 38, 0.7)',
-                            flexShrink: 0,
-                          }}
-                        />
-                        <div
-                          style={{
-                            flex: 1,
-                            height: '3.5px',
-                            background: 'linear-gradient(270deg, rgba(140, 109, 69, 0.3), #7b664b, #a88b63)',
-                          }}
-                        />
-                      </div>
-                    </React.Fragment>
-                  );
-                })}
+                    );
+                  })
+                )}
               </div>
             )}
 
             {/* Sub-Tab 3: قبول الأعضاء والدعوات */}
             {manageTab === 'requests' && (
-              <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                {/* Header Overview Card */}
-                <div
-                  style={{
-                    width: '100%',
-                    padding: '16px 20px',
-                    borderRadius: '12px',
-                    background: 'linear-gradient(180deg, #132a4e 0%, #0c1b35 100%)',
-                    border: '2px solid #d9a441',
-                    boxShadow: '0 6px 16px rgba(0,0,0,0.55)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    flexWrap: 'wrap',
-                    gap: '12px',
-                    boxSizing: 'border-box',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <span style={{ fontSize: '40px', lineHeight: 1 }}>🛡️</span>
-                    <div>
-                      <div style={{ fontSize: '26px', fontWeight: '900', color: '#fef08a' }}>
-                        إدارة وقبول الأعضاء
-                      </div>
-                      <div style={{ fontSize: '21px', fontWeight: '800', color: '#93c5fd', marginTop: '3px' }}>
-                        قبيلة [{currentTribe.name || 'القبيلة'}] • المستوى {currentTribeLevel}
-                      </div>
+              <div className="w-full flex flex-col gap-4">
+                <div className="px-4 py-3.5 rounded-2xl border border-[#e0ae4d]/40 bg-[#0e1730]/84 backdrop-blur-md flex items-center justify-between flex-wrap gap-3">
+                  <div>
+                    <div className="text-base font-black text-[#fff9eb]">إدارة وقبول الأعضاء</div>
+                    <div className="text-base sm:text-lg text-[#dbe6f5] mt-0.5">
+                      قبيلة [{currentTribe.name || 'القبيلة'}] · المستوى {currentTribeLevel}
                     </div>
                   </div>
-                  <div
-                    style={{
-                      background: 'rgba(15, 23, 42, 0.75)',
-                      border: '1.5px solid #60a5fa',
-                      borderRadius: '10px',
-                      padding: '8px 16px',
-                      fontSize: '23px',
-                      fontWeight: '900',
-                      color: '#ffffff',
-                    }}
-                  >
-                    الأعضاء: <span style={{ color: '#fde047' }}>{currentTribeMembersCount}</span> / {currentTribeMaxMembers}
+                  <div className="text-base font-black text-[#ffe599] tabular-nums">
+                    الأعضاء: <span className="text-[#ffe599]">{currentTribeMembersCount}</span> / {currentTribeMaxMembers}
                   </div>
                 </div>
 
-                {/* Section 1: Pending Join Requests */}
-                <div
-                  style={{
-                    width: '100%',
-                    padding: '16px 18px',
-                    borderRadius: '12px',
-                    background: 'linear-gradient(180deg, #0f1c30 0%, #091220 100%)',
-                    border: '2px solid #e7b952',
-                    boxShadow: '0 6px 16px rgba(0,0,0,0.65)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '12px',
-                    boxSizing: 'border-box',
-                  }}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '24px', fontWeight: '900', color: '#fbbf24' }}>
-                      <span style={{ fontSize: '26px' }}>📩</span>
-                      <span>طلبات الانضمام بانتظار الموافقة ({currentTribeJoinRequests.length})</span>
-                    </div>
-                    <span style={{ fontSize: '18px', color: '#94a3b8', fontWeight: '700' }}>
-                      موافقة شيخ القبيلة مطلوبة لاعتماد العضوية
+                {/* Pending Join Requests */}
+                <div className="rounded-2xl border border-[#e0ae4d]/40 bg-[#0d152b]/84 backdrop-blur-md overflow-hidden">
+                  <div className="px-4 py-3 border-b border-[#e0ae4d]/34 flex items-center justify-between flex-wrap gap-2">
+                    <span className="text-base font-black text-[#ffe599] tabular-nums">
+                      طلبات الانضمام المعلقة ({currentTribeJoinRequests.length})
                     </span>
+                    <span className="text-base sm:text-lg text-[#dbe6f5]">موافقة الشيخ مطلوبة</span>
                   </div>
 
                   {currentTribeJoinRequests.length === 0 ? (
-                    <div
-                      style={{
-                        padding: '28px 18px',
-                        textAlign: 'center',
-                        background: 'rgba(15, 23, 42, 0.6)',
-                        borderRadius: '10px',
-                        border: '1.5px dashed rgba(217, 164, 65, 0.4)',
-                        color: '#cbd5e1',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'center',
-                        gap: '8px',
-                      }}
-                    >
-                      <span style={{ fontSize: '42px' }}>⚓</span>
-                      <span style={{ fontSize: '23px', fontWeight: '900', color: '#f8fafc' }}>
-                        لا توجد طلبات انضمام جديدة حالياً
-                      </span>
-                      <span style={{ fontSize: '18px', color: '#94a3b8', lineHeight: 1.5 }}>
-                        عندما يطلب أي قبطان الانضمام إلى قبيلتك ستظهر بياناته هنا للموافقة عليه أو رفضه فوراً.
-                      </span>
+                    <div className="px-4 py-8 text-center space-y-1">
+                      <div className="text-base font-bold text-[#f4f7fc]">لا توجد طلبات انضمام جديدة حالياً</div>
+                      <div className="text-base sm:text-lg text-[#dbe6f5]">
+                        ستظهر طلبات القباطنة هنا للموافقة عليها أو رفضها فوراً.
+                      </div>
                     </div>
                   ) : (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                    <div className="divide-y divide-[#e0ae4d]/16">
                       {currentTribeJoinRequests.map((req) => {
                         const rawAv = String(req.applicantAvatar || '').trim();
                         const isImg = rawAv.startsWith('http') || rawAv.startsWith('/') || rawAv.startsWith('data:image');
                         return (
-                          <div
-                            key={req.id}
-                            style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'space-between',
-                              flexWrap: 'wrap',
-                              gap: '12px',
-                              padding: '12px 16px',
-                              borderRadius: '12px',
-                              background: 'rgba(21, 37, 65, 0.95)',
-                              border: '2px solid rgba(251, 191, 36, 0.6)',
-                              boxShadow: '0 4px 12px rgba(0,0,0,0.45)',
-                            }}
-                          >
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                              <div
-                                style={{
-                                  width: '62px',
-                                  height: '62px',
-                                  borderRadius: '50%',
-                                  border: '2.5px solid #fbbf24',
-                                  overflow: 'hidden',
-                                  background: '#0f172a',
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                  flexShrink: 0,
-                                }}
-                              >
+                          <div key={req.id} className="px-4 py-3 flex items-center justify-between flex-wrap gap-3">
+                            <div className="flex items-center gap-3 min-w-0">
+                              <div className="w-14 h-14 rounded-2xl border-2 border-[#f5c451]/65 bg-[#091022]/84 backdrop-blur-sm overflow-hidden flex items-center justify-center shrink-0">
                                 {isImg ? (
-                                  <img src={rawAv} alt={req.applicantName} referrerPolicy="no-referrer" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                                  <img src={rawAv} alt={req.applicantName} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                                 ) : (
-                                  <span style={{ fontSize: '33px' }}>{rawAv || '⚓'}</span>
+                                  <span className="text-2xl leading-none">{rawAv || '⚓'}</span>
                                 )}
                               </div>
-                              <div>
-                                <div style={{ fontSize: '24px', fontWeight: '900', color: '#ffffff' }}>
-                                  @{req.applicantName}
-                                </div>
-                                <div style={{ fontSize: '20px', fontWeight: '800', color: '#fde047', marginTop: '2px' }}>
-                                  ليفل {req.applicantLevel || 1} • قوة {req.applicantPower || 0} ⚔️
+                              <div className="min-w-0">
+                                <div className="text-base sm:text-lg font-black text-white truncate">@{req.applicantName}</div>
+                                <div className="text-base sm:text-lg font-semibold text-[#d4e1f4] tabular-nums">
+                                  ليفل {req.applicantLevel || 1} · قوة {req.applicantPower || 0}
                                 </div>
                               </div>
                             </div>
 
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                            <div className="flex items-center gap-2 shrink-0">
                               <button
                                 type="button"
                                 onClick={() => onRejectTribeJoin?.(req)}
-                                style={{
-                                  padding: '10px 20px',
-                                  borderRadius: '10px',
-                                  border: '2px solid #fca5a5',
-                                  background: 'linear-gradient(180deg, #dc2626 0%, #991b1b 100%)',
-                                  color: '#ffffff',
-                                  fontFamily: 'inherit',
-                                  fontSize: '21px',
-                                  fontWeight: '900',
-                                  cursor: 'pointer',
-                                  boxShadow: '0 4px 10px rgba(220, 38, 38, 0.35)',
-                                }}
+                                className="h-9 px-3.5 rounded-lg border border-[#f87171]/50 bg-[#3a121b]/88 backdrop-blur-sm hover:bg-[#4c1824] text-[#fecaca] font-bold text-base sm:text-lg cursor-pointer whitespace-nowrap"
                               >
-                                ❌ رفض الطلب
+                                رفض
                               </button>
                               <button
                                 type="button"
                                 onClick={() => onApproveTribeJoin?.(req)}
-                                style={{
-                                  padding: '10px 22px',
-                                  borderRadius: '10px',
-                                  border: '2px solid #86efac',
-                                  background: 'linear-gradient(180deg, #16a34a 0%, #15803d 100%)',
-                                  color: '#ffffff',
-                                  fontFamily: 'inherit',
-                                  fontSize: '21px',
-                                  fontWeight: '900',
-                                  cursor: 'pointer',
-                                  boxShadow: '0 4px 12px rgba(22, 163, 74, 0.45)',
-                                }}
+                                className="h-12 px-6 rounded-xl bg-gradient-to-l from-[#10b981] to-[#059669] hover:from-[#34d399] hover:to-[#10b981] text-white shadow-[0_8px_22px_rgba(5,150,105,0.35)] font-black text-base sm:text-lg cursor-pointer whitespace-nowrap"
                               >
-                                ✅ موافقة على الانضمام
+                                موافقة
                               </button>
                             </div>
                           </div>
@@ -5274,55 +3826,22 @@ export default function TribeView({
                   )}
                 </div>
 
-                {/* Section 2: Invite Available Captains */}
-                <div
-                  style={{
-                    width: '100%',
-                    padding: '16px 18px',
-                    borderRadius: '12px',
-                    background: 'linear-gradient(180deg, #0f1c30 0%, #091220 100%)',
-                    border: '2px solid #38bdf8',
-                    boxShadow: '0 6px 16px rgba(0,0,0,0.65)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '12px',
-                    boxSizing: 'border-box',
-                  }}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '24px', fontWeight: '900', color: '#7dd3fc' }}>
-                      <span style={{ fontSize: '26px' }}>📨</span>
-                      <span>دعوة قباطنة جدد للتحالف</span>
-                    </div>
-                    <span style={{ fontSize: '18px', color: '#bae6fd', fontWeight: '700' }}>
-                      أرسل دعوة مباشرة لأي قبطان متاح
-                    </span>
+                {/* Invite Available Captains */}
+                <div className="rounded-2xl border border-[#e0ae4d]/40 bg-[#0d152b]/84 backdrop-blur-md p-4 flex flex-col gap-3">
+                  <div className="flex items-center justify-between flex-wrap gap-2">
+                    <span className="text-base font-black text-[#ffe599]">دعوة قباطنة جدد</span>
+                    <span className="text-base sm:text-lg text-[#dbe6f5]">أرسل دعوة مباشرة لأي قبطان متاح</span>
                   </div>
 
-                  {/* Search box for captains */}
                   <input
                     type="text"
                     dir="rtl"
-                    placeholder="ابحث عن قبطان بالاسم لدعوته..."
+                    placeholder="ابحث عن قبطان بالاسم..."
                     value={inviteSearchQuery}
                     onChange={(e) => setInviteSearchQuery(e.target.value)}
-                    style={{
-                      width: '100%',
-                      height: '57px',
-                      padding: '0 16px',
-                      borderRadius: '10px',
-                      border: '2px solid #38bdf8',
-                      background: '#071529',
-                      color: '#ffffff',
-                      fontFamily: 'inherit',
-                      fontSize: '21px',
-                      fontWeight: '800',
-                      outline: 'none',
-                      boxSizing: 'border-box',
-                    }}
+                    className="w-full h-11 px-4 rounded-xl border border-[#e0ae4d]/45 bg-[#070c1a]/88 text-white placeholder:text-[#a8b8d0] text-base font-bold outline-none focus:border-[#e0ae4d]/70 box-border"
                   />
 
-                  {/* List of available players */}
                   {(() => {
                     const availablePlayers = realPlayers
                       .filter((p) => {
@@ -5336,18 +3855,7 @@ export default function TribeView({
 
                     if (availablePlayers.length === 0) {
                       return (
-                        <div
-                          style={{
-                            padding: '20px',
-                            textAlign: 'center',
-                            background: 'rgba(15, 23, 42, 0.6)',
-                            borderRadius: '10px',
-                            border: '1.5px dashed rgba(56, 189, 248, 0.4)',
-                            color: '#cbd5e1',
-                            fontSize: '20px',
-                            fontWeight: '700',
-                          }}
-                        >
+                        <div className="py-6 text-center text-base sm:text-lg text-[#dbe6f5]">
                           {inviteSearchQuery.trim()
                             ? `لا يوجد قبطان مطابق للبحث "${inviteSearchQuery}"`
                             : 'لا يوجد قباطنة متاحون للدعوة حالياً.'}
@@ -5356,7 +3864,7 @@ export default function TribeView({
                     }
 
                     return (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', maxHeight: '360px', overflowY: 'auto', overflowX: 'hidden', overscrollBehaviorX: 'none', touchAction: 'pan-y' }}>
+                      <div className="flex flex-col divide-y divide-[#e0ae4d]/16 max-h-80 overflow-y-auto overflow-x-hidden">
                         {availablePlayers.slice(0, 20).map((p) => {
                           const pId = p.userId || p.id;
                           const pDisplay = resolveRealUsername(p.username, p.displayName, extractEmailUsername(p.email));
@@ -5365,63 +3873,28 @@ export default function TribeView({
                           const pAv = String(p.avatar || '').trim();
                           const isImg = pAv.startsWith('data:image') || pAv.startsWith('/') || pAv.startsWith('http');
                           return (
-                            <div
-                              key={pId}
-                              style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'space-between',
-                                padding: '10px 16px',
-                                borderRadius: '10px',
-                                background: 'rgba(13, 47, 102, 0.82)',
-                                border: '1.5px solid #3b82f6',
-                                gap: '12px',
-                                flexWrap: 'wrap',
-                              }}
-                            >
-                              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                                <div
-                                  style={{
-                                    width: '48px',
-                                    height: '48px',
-                                    borderRadius: '50%',
-                                    overflow: 'hidden',
-                                    border: '2px solid #60a5fa',
-                                    background: '#0f172a',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    flexShrink: 0,
-                                  }}
-                                >
+                            <div key={pId} className="py-2.5 flex items-center justify-between gap-3">
+                              <div className="flex items-center gap-3 min-w-0">
+                                <div className="w-13 h-13 rounded-2xl overflow-hidden border-2 border-[#e0ae4d]/50 bg-[#091022]/84 backdrop-blur-sm flex items-center justify-center shrink-0">
                                   {isImg ? (
-                                    <img src={pAv} alt={pDisplay} referrerPolicy="no-referrer" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                                    <img src={pAv} alt={pDisplay} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                                   ) : (
-                                    <span style={{ fontSize: '26px' }}>{pAv || '⚓'}</span>
+                                    <span className="text-xl leading-none">{pAv || '⚓'}</span>
                                   )}
                                 </div>
-                                <span style={{ fontSize: '22px', fontWeight: '900', color: '#ffffff' }}>
-                                  @{pDisplay}
-                                </span>
+                                <span className="text-base font-bold text-white truncate">@{pDisplay}</span>
                               </div>
 
                               <button
                                 type="button"
                                 onClick={() => handleInvitePlayer(p)}
-                                style={{
-                                  padding: '9px 18px',
-                                  borderRadius: '10px',
-                                  border: '2px solid #93c5fd',
-                                  background: isInvited ? '#1e3a5f' : 'linear-gradient(180deg, #2789ec 0%, #0b3c85 100%)',
-                                  color: '#ffffff',
-                                  fontFamily: 'inherit',
-                                  fontSize: '20px',
-                                  fontWeight: '900',
-                                  cursor: 'pointer',
-                                  boxShadow: '0 4px 10px rgba(0,0,0,0.4)',
-                                }}
+                                className={`h-9 px-3.5 rounded-lg text-base sm:text-lg font-black cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
+                                  isInvited
+                                    ? 'border border-[#e0ae4d]/45 bg-[#14203b]/90 text-[#dbe6f5]'
+                                    : 'bg-gradient-to-l from-[#10b981] to-[#059669] hover:from-[#34d399] hover:to-[#10b981] text-white shadow-[0_8px_22px_rgba(5,150,105,0.35)]'
+                                }`}
                               >
-                                {isInvited ? 'تمت الدعوة ✓' : 'إرسال دعوة 📩'}
+                                {isInvited ? 'تمت الدعوة' : 'إرسال دعوة'}
                               </button>
                             </div>
                           );
@@ -5468,858 +3941,306 @@ export default function TribeView({
               };
 
               return (
-                <div
-                  style={
-                    isChatInputFocused
-                      ? {
-                          width: '100%',
-                          display: 'flex',
-                          justifyContent: 'center',
-                        }
-                      : {
-                          flex: 1,
-                          minHeight: 0,
-                          width: '100%',
-                          containerType: 'size',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }
-                  }
-                >
-                  <div
-                    style={{
-                      position: 'relative',
-                      width: isChatInputFocused ? '100%' : 'min(100cqw, calc(100cqh * 941 / 1460))',
-                      height: isChatInputFocused ? undefined : 'min(100cqh, calc(100cqw * 1460 / 941))',
-                      aspectRatio: isChatInputFocused ? '941 / 1460' : undefined,
-                      borderRadius: '10px',
-                      overflow: 'hidden',
-                      boxShadow: '0 14px 32px rgba(0, 0, 0, 0.85)',
-                      userSelect: 'none',
-                    }}
-                  >
-                  <img
-                    src="/assets/aistudio/IMG-20261126-WA0032_a204d19c.webp"
-                    alt="شات القبيلة"
-                    draggable={false}
-                    style={{
-                      width: '100%',
-                      height: '100%',
-                      objectFit: 'fill',
-                      display: 'block',
-                      pointerEvents: 'none',
-                    }}
-                  />
+                <div className={`w-full flex flex-col rounded-2xl border border-[#e0ae4d]/40 bg-[#091022]/84 backdrop-blur-sm overflow-hidden ${isChatInputFocused ? 'min-h-[340px]' : 'flex-1 min-h-[280px]'}`}>
+                  <div className="px-4 py-2.5 border-b border-[#e0ae4d]/34 bg-[#0d152b]/84 backdrop-blur-md flex items-center justify-between shrink-0">
+                    <span className="text-base sm:text-lg font-black text-[#ffe599]">قناة أوامر القبيلة</span>
+                    <span className="text-base sm:text-lg text-[#dbe6f5] tabular-nums">{tribeAnnouncements.length} رسالة</span>
+                  </div>
 
-                  {/* Scrollable Messages Overlay Inside the Parchment Scroll (only shown when messages exist) */}
-                  {tribeAnnouncements.length > 0 && (
-                    <div
-                      style={{
-                        position: 'absolute',
-                        top: '16.5%',
-                        left: '15.5%',
-                        right: '18.5%',
-                        height: '17.2%',
-                        padding: '10px 14px',
-                        borderRadius: '8px',
-                        background:
-                          'radial-gradient(ellipse at 50% 50%, #f1d399 72%, #e3bc77 92%, rgba(227, 188, 119, 0.96) 100%)',
-                        boxShadow: 'inset 0 0 18px rgba(120, 70, 16, 0.25)',
-                        overflowY: 'auto',
-                        overflowX: 'hidden',
-                        overscrollBehaviorX: 'none',
-                        touchAction: 'pan-y',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '8px',
-                        boxSizing: 'border-box',
-                        zIndex: 3,
-                      }}
-                    >
-                      {tribeAnnouncements.map((item) => (
+                  <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-3.5 flex flex-col gap-2.5 touch-pan-y overscroll-contain">
+                    {tribeAnnouncements.length === 0 ? (
+                      <div className="flex-1 flex flex-col items-center justify-center text-center py-10 gap-1.5">
+                        <div className="text-base font-bold text-[#e2eaf7]">لا توجد رسائل بعد</div>
+                        <div className="text-base sm:text-lg text-[#d4e1f4]">ابدأ المحادثة مع أعضاء قبيلتك من الحقل بالأسفل.</div>
+                      </div>
+                    ) : (
+                      tribeAnnouncements.map((item) => (
                         <div
                           key={item.id}
-                          style={{
-                            padding: '8px 12px',
-                            borderRadius: '8px',
-                            background: 'rgba(255, 249, 232, 0.68)',
-                            border: '1.5px solid rgba(138, 90, 25, 0.38)',
-                            display: 'flex',
-                            flexDirection: 'column',
-                            gap: '2px',
-                          }}
+                          className="rounded-xl border border-[#e0ae4d]/34 bg-[#0e1730]/84 backdrop-blur-md px-3.5 py-2.5 flex flex-col gap-1"
                         >
-                          <div
-                            style={{
-                              display: 'flex',
-                              justifyContent: 'space-between',
-                              alignItems: 'center',
-                              fontSize: 'clamp(13px, 2.2vw, 19px)',
-                              fontWeight: '900',
-                              color: '#6b3f0e',
-                            }}
-                          >
-                            <span>@{item.sender}</span>
-                            <span style={{ fontVariantNumeric: 'tabular-nums' }}>{item.time}</span>
+                          <div className="flex items-center justify-between gap-2 text-base sm:text-lg">
+                            <span className="font-black text-[#ffe599]">@{item.sender}</span>
+                            <span className="text-[#d4e1f4] tabular-nums font-mono">{item.time}</span>
                           </div>
-                          <div
-                            style={{
-                              fontSize: 'clamp(16px, 2.8vw, 24px)',
-                              fontWeight: '800',
-                              color: '#1e1206',
-                              lineHeight: 1.35,
-                              wordBreak: 'break-word',
-                            }}
-                          >
+                          <div className="text-base sm:text-lg font-semibold text-[#f4f7fc] leading-relaxed break-words">
                             {item.text}
                           </div>
                         </div>
-                      ))}
-                    </div>
-                  )}
+                      ))
+                    )}
+                  </div>
 
-                  {/* Interactive Message Input Field Aligned Over the Bottom Dark Box */}
-                  <input
-                    type="text"
-                    dir="rtl"
-                    aria-label="اكتب رسالة"
-                    value={tribeMessageInput}
-                    onChange={(e) => setTribeMessageInput(e.target.value)}
-                    onFocus={() => setIsChatInputFocused(true)}
-                    onBlur={() => setIsChatInputFocused(false)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        handleSendTribeChat();
-                      }
-                    }}
-                    style={{
-                      position: 'absolute',
-                      left: '28.6%',
-                      top: '85.3%',
-                      width: '58.4%',
-                      height: '8.2%',
-                      padding: '0 14px',
-                      borderRadius: '10px',
-                      border: 'none',
-                      background: isChatInputFocused || tribeMessageInput.length > 0 ? '#14181e' : 'transparent',
-                      color: '#ffffff',
-                      textAlign: 'right',
-                      fontFamily: 'inherit',
-                      fontSize: 'clamp(17px, 3vw, 26px)',
-                      fontWeight: '800',
-                      outline: 'none',
-                      boxSizing: 'border-box',
-                      zIndex: 4,
-                    }}
-                  />
-
-                  {/* Interactive Send Button Aligned Over the Bottom-Left Gold إرسال Button */}
-                  <button
-                    type="button"
-                    aria-label="إرسال"
-                    onClick={handleSendTribeChat}
-                    style={{
-                      position: 'absolute',
-                      left: '3.4%',
-                      top: '85.1%',
-                      width: '23.4%',
-                      height: '8.6%',
-                      borderRadius: '10px',
-                      border: 'none',
-                      background: 'transparent',
-                      cursor: 'pointer',
-                      zIndex: 5,
-                    }}
-                  />
+                  <div className="p-2.5 border-t border-[#e0ae4d]/34 bg-[#0d152b]/84 backdrop-blur-md flex items-center gap-2 shrink-0">
+                    <input
+                      type="text"
+                      dir="rtl"
+                      aria-label="اكتب رسالة"
+                      placeholder="اكتب رسالة لأعضاء القبيلة..."
+                      value={tribeMessageInput}
+                      onChange={(e) => setTribeMessageInput(e.target.value)}
+                      onFocus={() => setIsChatInputFocused(true)}
+                      onBlur={() => setIsChatInputFocused(false)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleSendTribeChat();
+                        }
+                      }}
+                      className="flex-1 min-w-0 h-11 px-3.5 rounded-xl border border-[#e0ae4d]/45 bg-[#070c1a]/88 text-white placeholder:text-[#a8b8d0] text-base font-bold outline-none focus:border-[#e0ae4d]/70"
+                    />
+                    <button
+                      type="button"
+                      aria-label="إرسال"
+                      onClick={handleSendTribeChat}
+                      className="h-12 px-6 rounded-xl bg-gradient-to-l from-[#10b981] to-[#059669] hover:from-[#34d399] hover:to-[#10b981] text-white shadow-[0_8px_22px_rgba(5,150,105,0.35)] font-black text-base cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+                    >
+                      إرسال
+                    </button>
                   </div>
                 </div>
               );
             })()}
 
               {manageTab === 'info' && (
-                <>
-                  {/* Horizontal Gold Diamond Divider Line */}
-                  <div
-                    style={{
-                      width: '100%',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '10px',
-                      marginTop: '4px',
-                    }}
-                  >
-                    <div style={{ flex: 1, height: '2px', background: 'linear-gradient(90deg, transparent, #e7b952)' }} />
-                    <div
-                      style={{
-                        width: '12px',
-                        height: '12px',
-                        background: '#facc15',
-                        border: '1.5px solid #78350f',
-                        transform: 'rotate(45deg)',
-                        boxShadow: '0 0 8px rgba(250, 204, 21, 0.6)',
-                      }}
-                    />
-                    <div style={{ flex: 1, height: '2px', background: 'linear-gradient(270deg, transparent, #e7b952)' }} />
+                <div className="pt-3 border-t border-[#e0ae4d]/34 flex items-center justify-between gap-3 flex-wrap">
+                  <div className="flex items-center gap-2 text-base sm:text-lg font-black text-[#f4f7fc] tabular-nums">
+                    <span className="text-[#dbe6f5] font-bold">تبرعاتي:</span>
+                    <span className="text-[#ffe599]">{myTribeDonations.toLocaleString('en-US')}</span>
                   </div>
 
-                  {/* Footer Info Row: تبرعاتي + خروج من التحالف */}
-                  <div
-                    style={{
-                      width: '100%',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: '12px',
-                      flexWrap: 'wrap',
-                    }}
-                  >
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '10px',
-                        fontSize: '31px',
-                        fontWeight: '900',
-                        color: '#ffffff',
-                        fontVariantNumeric: 'tabular-nums',
-                        textShadow: '0 2px 5px rgba(0,0,0,0.95)',
-                      }}
-                    >
-                      <span>تبرعاتي:</span>
-                      <GoldCoinBadgeIcon />
-                      <span>{myTribeDonations.toLocaleString('en-US')}</span>
-                    </div>
-
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                      {isCurrentLeader && (
-                        <button
-                          type="button"
-                          disabled={isTribeActionPending}
-                          onClick={handleDeleteCurrentTribe}
-                          style={{
-                            minWidth: '210px',
-                            height: '64px',
-                            padding: '0 20px',
-                            borderRadius: '10px',
-                            border: '2px solid #fca5a5',
-                            background: 'linear-gradient(180deg, #7f1d1d 0%, #450a0a 100%)',
-                            boxShadow: '0 6px 14px rgba(0,0,0,0.85)',
-                            color: '#ffffff',
-                            fontFamily: 'inherit',
-                            fontSize: '22px',
-                            fontWeight: '900',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            gap: '8px',
-                            cursor: isTribeActionPending ? 'wait' : 'pointer',
-                            opacity: isTribeActionPending ? 0.7 : 1,
-                            textShadow: '0 2px 4px rgba(0,0,0,0.8)',
-                          }}
-                        >
-                          <span>🗑️</span>
-                          <span>حذف القبيلة</span>
-                        </button>
-                      )}
-
-                      {/* Ornate Crimson-Red Gold-Framed Button: خروج من التحالف */}
+                  <div className="flex items-center gap-2 flex-wrap">
+                    {isCurrentLeader && (
                       <button
                         type="button"
                         disabled={isTribeActionPending}
-                        onClick={() => handleToggleJoin(currentTribe)}
-                        style={{
-                          minWidth: '252px',
-                          height: '64px',
-                          padding: '0 24px',
-                          borderRadius: '10px',
-                          border: '2px solid #e7b952',
-                          background: 'linear-gradient(180deg, #b91c1c 0%, #881313 55%, #5c0909 100%)',
-                          boxShadow:
-                            '0 6px 14px rgba(0,0,0,0.85), inset 0 2px 0 rgba(254, 202, 202, 0.35), inset 0 -3px 8px rgba(69, 10, 10, 0.8)',
-                          color: '#ffffff',
-                          fontFamily: 'inherit',
-                          fontSize: '24px',
-                          fontWeight: '900',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          gap: '10px',
-                          cursor: isTribeActionPending ? 'wait' : 'pointer',
-                          opacity: isTribeActionPending ? 0.7 : 1,
-                          textShadow: '0 2px 4px rgba(0,0,0,0.8)',
-                        }}
+                        onClick={handleDeleteCurrentTribe}
+                        className="h-10 px-4 rounded-xl border border-[#f87171]/50 bg-[#3a121b]/88 backdrop-blur-sm hover:bg-[#4c1824] text-[#fecaca] font-bold text-base sm:text-lg cursor-pointer whitespace-nowrap disabled:opacity-60"
                       >
-                        <CrimsonLeaveAllianceIcon />
-                        <span>خروج من التحالف</span>
+                        حذف القبيلة
                       </button>
-                    </div>
+                    )}
+
+                    <button
+                      type="button"
+                      disabled={isTribeActionPending}
+                      onClick={() => handleToggleJoin(currentTribe)}
+                      className="h-10 px-4 rounded-xl border border-[#ff8a5b]/60 bg-[#35161e]/88 backdrop-blur-sm hover:bg-[#491e28] text-[#ffc4ab] font-bold text-base sm:text-lg cursor-pointer whitespace-nowrap disabled:opacity-60"
+                    >
+                      خروج من التحالف
+                    </button>
                   </div>
-                </>
+                </div>
               )}
 
-              {/* Bottom Wide Carved Wood & Gold Back Button: عودة ← */}
+              {/* Bottom Back Button */}
               <button
                 type="button"
                 onClick={handleBackAction}
-                style={{
-                  width: '100%',
-                  height: '90px',
-                  padding: '0 24px',
-                  borderRadius: '10px',
-                  border: '2.5px solid #e7b952',
-                  background:
-                    'repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 3px, transparent 3px, transparent 18px), linear-gradient(180deg, #8c5a2b 0%, #5c3716 55%, #3a200a 100%)',
-                  boxShadow:
-                    '0 8px 18px rgba(0,0,0,0.85), inset 0 2px 0 rgba(254, 240, 138, 0.4)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  cursor: 'pointer',
-                  color: '#ffffff',
-                  fontFamily: 'inherit',
-                  fontSize: '33px',
-                  fontWeight: '900',
-                  textShadow: '0 2px 5px rgba(0,0,0,0.95)',
-                  boxSizing: 'border-box',
-                  flexShrink: 0,
-                }}
+                className="w-full h-11 rounded-xl border border-[#e0ae4d]/40 bg-[#091022]/84 backdrop-blur-sm hover:bg-[#14203b]/90 text-[#e2eaf7] font-bold text-base transition-colors cursor-pointer shrink-0"
               >
-                <span style={{ fontSize: '29px', color: '#facc15', textShadow: '0 2px 4px rgba(0,0,0,0.9)' }}>▶</span>
-                <span style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <span>عودة</span>
-                  <span>←</span>
-                </span>
-                <span style={{ fontSize: '29px', color: '#facc15', textShadow: '0 2px 4px rgba(0,0,0,0.9)' }}>◀</span>
+                عودة ←
               </button>
             </div>
           </div>
         )}
-
-        {/* ===================== VIEW 3: CREATE TRIBE (MATCHING REFERENCE SCREENSHOT) ===================== */}
+        {/* ===================== VIEW 3: CREATE TRIBE ===================== */}
         {screenMode === 'create' && (
-          <div
-            style={{
-              width: '100%',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              gap: '18px',
-              marginTop: '6px',
-            }}
-          >
-            {/* Tribe Name Label (Right aligned in RTL) */}
-            <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <label
-                htmlFor="create-tribe-name-input"
-                style={{
-                  display: 'block',
-                  textAlign: 'right',
-                  fontSize: '26px',
-                  fontWeight: '900',
-                  color: '#e6cb93',
-                  textShadow: '0 2px 6px rgba(0,0,0,0.9)',
-                }}
-              >
-                اسم القبيلة
-              </label>
-
-              {/* Ornate Dark-Stone Input Bar */}
-              <div
-                style={{
-                  position: 'relative',
-                  width: '100%',
-                  height: '82px',
-                  background: 'linear-gradient(180deg, #322f2a 0%, #24211d 55%, #191613 100%)',
-                  border: '2.5px solid #8a6c44',
-                  borderRadius: '6px',
-                  boxShadow:
-                    '0 8px 18px rgba(0,0,0,0.75), inset 0 2px 0 rgba(235, 204, 145, 0.25), inset 0 -4px 10px rgba(0,0,0,0.65)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  boxSizing: 'border-box',
-                }}
-              >
-                {/* Left & Right Ornate Diamond Cap Ornaments */}
-                <span
-                  aria-hidden="true"
-                  style={{
-                    position: 'absolute',
-                    right: '-9px',
-                    top: '50%',
-                    transform: 'translateY(-50%) rotate(45deg)',
-                    width: '16px',
-                    height: '16px',
-                    background: '#3d2f1e',
-                    border: '2px solid #9e7c4d',
-                  }}
-                />
-                <span
-                  aria-hidden="true"
-                  style={{
-                    position: 'absolute',
-                    left: '-9px',
-                    top: '50%',
-                    transform: 'translateY(-50%) rotate(45deg)',
-                    width: '16px',
-                    height: '16px',
-                    background: '#3d2f1e',
-                    border: '2px solid #9e7c4d',
-                  }}
-                />
+          <div className="w-full max-w-[680px] flex flex-col gap-4 mt-2">
+            <div className="w-full rounded-2xl border border-[#e0ae4d]/40 bg-[#0d152b]/84 backdrop-blur-md p-5 sm:p-6 flex flex-col gap-5 shadow-[0_18px_42px_rgba(0,0,0,0.45)]">
+              <div className="flex flex-col gap-2">
+                <label htmlFor="create-tribe-name-input" className="text-base font-black text-[#f4f7fc]">
+                  اسم القبيلة
+                </label>
                 <input
                   id="create-tribe-name-input"
                   type="text"
                   maxLength={50}
-                  placeholder="اكتب اسم القبيلة"
+                  placeholder="اكتب اسم القبيلة..."
                   value={newTribeNameInput}
                   onChange={(e) => setNewTribeNameInput(e.target.value)}
-                  className="placeholder:text-[#a89d8a] placeholder:opacity-100"
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                       handleCreateNewTribe();
                     }
                   }}
-                  style={{
-                    width: '100%',
-                    height: '100%',
-                    padding: '0 26px',
-                    border: 'none',
-                    background: 'transparent',
-                    color: '#f8ecd2',
-                    fontFamily: 'inherit',
-                    fontSize: '26px',
-                    fontWeight: '800',
-                    textAlign: 'center',
-                    outline: 'none',
-                    boxSizing: 'border-box',
-                  }}
+                  className="w-full h-13 px-4 rounded-xl border border-[#e0ae4d]/45 bg-[#070c1a]/88 text-white placeholder:text-[#a8b8d0] text-base font-bold text-center outline-none focus:border-[#e0ae4d] box-border"
                 />
               </div>
-            </div>
 
-            {/* Tribe Emblem Section */}
-            <div
-              style={{
-                width: '100%',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: '12px',
-                marginTop: '4px',
-              }}
-            >
-              <div
-                style={{
-                  width: '100%',
-                  textAlign: 'right',
-                  fontSize: '26px',
-                  fontWeight: '900',
-                  color: '#e6cb93',
-                  textShadow: '0 2px 6px rgba(0,0,0,0.9)',
-                }}
-              >
-                شعار القبيلة
-              </div>
-
-              <TribeEmblemCrest emblem={newTribeEmblemInput} size={140} />
-
-              {/* Blue Metallic Beveled "تغيير" Button */}
-              <button
-                type="button"
-                onClick={() => setShowEmblemPicker((prev) => !prev)}
-                style={{
-                  position: 'relative',
-                  minWidth: '210px',
-                  height: '56px',
-                  padding: '0 28px',
-                  borderRadius: '10px',
-                  border: '2.5px solid #9b7a4b',
-                  background:
-                    'linear-gradient(180deg, #3c6d94 0%, #1e4464 52%, #11293f 100%)',
-                  boxShadow:
-                    '0 6px 14px rgba(0,0,0,0.75), inset 0 2px 0 rgba(165, 224, 255, 0.45), inset 0 -3px 8px rgba(0,0,0,0.6)',
-                  color: '#f3efe4',
-                  fontFamily: 'inherit',
-                  fontSize: '24px',
-                  fontWeight: '900',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                {/* Left & Right Glowing Cyan Diamond Rivets */}
-                <span
-                  aria-hidden="true"
-                  style={{
-                    position: 'absolute',
-                    right: '-8px',
-                    top: '50%',
-                    transform: 'translateY(-50%) rotate(45deg)',
-                    width: '14px',
-                    height: '14px',
-                    background: '#38bdf8',
-                    border: '2px solid #9b7a4b',
-                    boxShadow: '0 0 8px rgba(56, 189, 248, 0.85)',
-                  }}
-                />
-                <span
-                  aria-hidden="true"
-                  style={{
-                    position: 'absolute',
-                    left: '-8px',
-                    top: '50%',
-                    transform: 'translateY(-50%) rotate(45deg)',
-                    width: '14px',
-                    height: '14px',
-                    background: '#38bdf8',
-                    border: '2px solid #9b7a4b',
-                    boxShadow: '0 0 8px rgba(56, 189, 248, 0.85)',
-                  }}
-                />
-                <span>تغيير</span>
-              </button>
-
-              {/* Selectable Crest Picker Drawer */}
-              {showEmblemPicker && (
-                <div
-                  style={{
-                    width: '100%',
-                    padding: '14px',
-                    borderRadius: '12px',
-                    background: 'rgba(18, 16, 14, 0.94)',
-                    border: '2px solid #9b7a4b',
-                    boxShadow: '0 12px 26px rgba(0,0,0,0.8)',
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-                    gap: '10px',
-                    boxSizing: 'border-box',
-                  }}
-                >
-                  {TRIBE_EMBLEM_OPTIONS.map((opt) => {
-                    const isSelected = newTribeEmblemInput === opt.id;
-                    return (
-                      <button
-                        type="button"
-                        key={opt.id}
-                        onClick={() => {
-                          setNewTribeEmblemInput(opt.id);
-                          setShowEmblemPicker(false);
-                        }}
-                        style={{
-                          padding: '8px 4px',
-                          borderRadius: '10px',
-                          border: isSelected ? '2px solid #facc15' : '1.5px solid #57452e',
-                          background: isSelected
-                            ? 'linear-gradient(180deg, rgba(161, 98, 7, 0.45) 0%, rgba(69, 39, 8, 0.7) 100%)'
-                            : 'rgba(32, 27, 22, 0.9)',
-                          display: 'flex',
-                          flexDirection: 'column',
-                          alignItems: 'center',
-                          gap: '6px',
-                          cursor: 'pointer',
-                          color: '#f5e4bd',
-                          fontFamily: 'inherit',
-                        }}
-                      >
-                        <TribeEmblemCrest emblem={opt.id} size={64} />
-                        <span style={{ fontSize: '16px', fontWeight: '800', whiteSpace: 'nowrap' }}>
-                          {opt.label}
-                        </span>
-                      </button>
-                    );
-                  })}
+              <div className="flex flex-col items-center gap-3 pt-1">
+                <div className="w-full text-right text-base font-black text-[#f4f7fc]">شعار القبيلة</div>
+                <div className="w-28 h-28 rounded-2xl border border-[#f5c451]/45 bg-[#091022]/84 backdrop-blur-sm flex items-center justify-center p-2">
+                  <TribeEmblemCrest emblem={newTribeEmblemInput} size={96} oceanGold />
                 </div>
-              )}
-            </div>
-
-            {/* Primary Green Button: إنشاء + 10M Gold Cost */}
-            <div style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', marginTop: '4px' }}>
-              <button
-                type="button"
-                onClick={handleCreateNewTribe}
-                style={{
-                  position: 'relative',
-                  width: '100%',
-                  height: '96px',
-                  padding: '0 26px',
-                  borderRadius: '12px',
-                  border: '3px solid #d0a85b',
-                  background:
-                    'radial-gradient(ellipse at 50% 25%, rgba(145, 245, 95, 0.28) 0%, transparent 68%), linear-gradient(180deg, #439b31 0%, #246c19 52%, #13440b 100%)',
-                  boxShadow:
-                    '0 10px 22px rgba(0, 0, 0, 0.75), 0 0 18px rgba(234, 179, 8, 0.22), inset 0 2px 0 rgba(246, 232, 180, 0.75), inset 0 -4px 10px rgba(0, 35, 0, 0.65)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                  boxSizing: 'border-box',
-                }}
-              >
-                {/* Left & Right Ornamental Gold Corner Chevrons */}
-                <span
-                  aria-hidden="true"
-                  style={{
-                    position: 'absolute',
-                    right: '-10px',
-                    top: '50%',
-                    transform: 'translateY(-50%) rotate(45deg)',
-                    width: '18px',
-                    height: '18px',
-                    background: 'linear-gradient(135deg, #fde68a 0%, #926623 100%)',
-                    border: '2.5px solid #6b4914',
-                    boxShadow: '0 2px 8px rgba(0,0,0,0.8)',
-                  }}
-                />
-                <span
-                  aria-hidden="true"
-                  style={{
-                    position: 'absolute',
-                    left: '-10px',
-                    top: '50%',
-                    transform: 'translateY(-50%) rotate(45deg)',
-                    width: '18px',
-                    height: '18px',
-                    background: 'linear-gradient(135deg, #fde68a 0%, #926623 100%)',
-                    border: '2.5px solid #6b4914',
-                    boxShadow: '0 2px 8px rgba(0,0,0,0.8)',
-                  }}
-                />
-                <span
-                  style={{
-                    fontFamily: 'inherit',
-                    fontSize: '36px',
-                    fontWeight: '900',
-                    color: '#f8efd4',
-                    textShadow: '0 3px 6px rgba(0, 0, 0, 0.9)',
-                  }}
+                <button
+                  type="button"
+                  onClick={() => setShowEmblemPicker((prev) => !prev)}
+                  className="h-10 px-6 rounded-xl border border-[#e0ae4d]/45 bg-[#14203b]/90 hover:border-[#e0ae4d]/60 text-[#ffe599] font-bold text-base cursor-pointer transition-colors"
                 >
-                  {isTribeActionPending ? '⏳ جاري الإنشاء...' : 'إنشاء'}
-                </span>
-              </button>
+                  {showEmblemPicker ? 'إغلاق الشعارات' : 'تغيير الشعار'}
+                </button>
 
-              {/* Clean Gold Cost Info Line */}
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '8px',
-                  flexWrap: 'wrap',
-                  fontSize: '20px',
-                  fontWeight: '800',
-                  color: gold >= CREATE_TRIBE_COST ? '#f2d382' : '#fca5a5',
-                  textShadow: '0 2px 5px rgba(0,0,0,0.9)',
-                  fontVariantNumeric: 'tabular-nums',
-                }}
-              >
-                <GoldCoinBadgeIcon />
-                <span>تكلفة الإنشاء: 10,000,000 ذهب</span>
-                <span style={{ opacity: 0.7 }}>•</span>
-                <span style={{ color: gold >= CREATE_TRIBE_COST ? '#86efac' : '#f87171' }}>
-                  رصيدك: {gold.toLocaleString('en-US')}
-                </span>
+                {showEmblemPicker && (
+                  <div className="w-full p-3 rounded-xl border border-[#e0ae4d]/40 bg-[#091022]/84 backdrop-blur-sm grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {TRIBE_EMBLEM_OPTIONS.map((opt) => {
+                      const isSelected = newTribeEmblemInput === opt.id;
+                      return (
+                        <button
+                          type="button"
+                          key={opt.id}
+                          onClick={() => {
+                            setNewTribeEmblemInput(opt.id);
+                            setShowEmblemPicker(false);
+                          }}
+                          className={`p-2.5 rounded-xl border flex flex-col items-center gap-1.5 cursor-pointer transition-colors ${
+                            isSelected
+                              ? 'border-[#f5c451] bg-[#2a210d] text-[#ffe599]'
+                              : 'border-[#e0ae4d]/34 bg-[#0d152b]/84 backdrop-blur-md hover:border-[#e0ae4d]/50 text-[#eef3fb]'
+                          }`}
+                        >
+                          <TribeEmblemCrest emblem={opt.id} size={56} oceanGold />
+                          <span className="text-base sm:text-lg font-bold whitespace-nowrap">{opt.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <div className="flex flex-col gap-2.5 pt-2 border-t border-[#e0ae4d]/34">
+                <button
+                  type="button"
+                  onClick={handleCreateNewTribe}
+                  className="w-full h-14 rounded-xl bg-gradient-to-l from-[#10b981] to-[#059669] hover:from-[#34d399] hover:to-[#10b981] text-white shadow-[0_8px_22px_rgba(5,150,105,0.35)] font-black text-base sm:text-lg cursor-pointer transition-colors"
+                >
+                  {isTribeActionPending ? 'جاري الإنشاء...' : 'إنشاء القبيلة'}
+                </button>
+
+                <div className="flex items-center justify-center gap-2 flex-wrap text-base sm:text-lg font-bold tabular-nums">
+                  <span className={gold >= CREATE_TRIBE_COST ? 'text-[#ffe599]' : 'text-[#fca5a5]'}>
+                    التكلفة: {CREATE_TRIBE_COST.toLocaleString('en-US')} ذهب
+                  </span>
+                  <span aria-hidden="true" className="text-[#a8b8d0]">·</span>
+                  <span className={gold >= CREATE_TRIBE_COST ? 'text-[#7dd3fc]' : 'text-[#f87171]'}>
+                    رصيدك: {gold.toLocaleString('en-US')}
+                  </span>
+                </div>
               </div>
             </div>
 
-            {/* Bottom Dark-Wood/Stone Back Button: عودة ← */}
             <button
               type="button"
               onClick={() => {
                 setShowEmblemPicker(false);
                 handleBackAction();
               }}
-              style={{
-                position: 'relative',
-                width: '100%',
-                height: '80px',
-                marginTop: '4px',
-                borderRadius: '10px',
-                border: '2.5px solid #7f7467',
-                background: 'linear-gradient(180deg, #433b35 0%, #2a2420 55%, #1b1714 100%)',
-                boxShadow:
-                  '0 8px 18px rgba(0, 0, 0, 0.78), inset 0 2px 0 rgba(235, 224, 205, 0.25), inset 0 -3px 8px rgba(0,0,0,0.7)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '12px',
-                cursor: 'pointer',
-                color: '#f2e6cf',
-                fontFamily: 'inherit',
-                fontSize: '28px',
-                fontWeight: '900',
-                textShadow: '0 2px 5px rgba(0,0,0,0.9)',
-              }}
+              className="w-full h-12 rounded-xl border border-[#e0ae4d]/40 bg-[#0b1326]/80 backdrop-blur-md hover:bg-[#172645]/75 text-[#d4e1f4] font-bold text-base cursor-pointer transition-colors"
             >
-              <span>عودة</span>
-              <span>←</span>
+              عودة ←
             </button>
           </div>
         )}
 
         {/* ===================== VIEW 5: TRIBE INVITATIONS ===================== */}
         {screenMode === 'invitations' && (
-          <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '16px', alignItems: 'center' }}>
-            <div
-              style={{
-                width: '100%',
-                padding: '20px 18px',
-                background: 'linear-gradient(180deg, #ecd8b4 0%, #cfa971 100%)',
-                borderRadius: '10px',
-                border: '2.5px solid #967245',
-                textAlign: 'center',
-                color: '#2b1c0c',
-                boxSizing: 'border-box',
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '8px' }}>
+          <div className="w-full max-w-[760px] flex flex-col gap-4 mt-2">
+            <div className="w-full p-5 rounded-2xl border border-[#e0ae4d]/40 bg-[#0d152b]/84 backdrop-blur-md text-center space-y-1.5">
+              <div className="flex justify-center mb-1">
                 <EnvelopeInviteIcon />
               </div>
-              <p style={{ margin: '0 0 6px 0', fontSize: '25px', fontWeight: '900' }}>
+              <div className="text-lg sm:text-xl font-black text-[#fff9eb] tabular-nums">
                 لديك {invitationsCount} رسائل دعوة
-              </p>
-              <p style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: '#4c3217' }}>
+              </div>
+              <p className="m-0 text-base sm:text-lg text-[#dbe6f5]">
                 {invitationsCount > 0
-                  ? 'يمكنك قبول الدعوة للانضمام أو رفضها مباشرة من هنا:'
-                  : 'عندما يدعوك أحد القادة أو الأعضاء للانضمام إلى قبيلته ستظهر الرسائل هنا.'}
+                  ? 'يمكنك قبول الدعوة للانضمام أو رفضها مباشرة من هنا.'
+                  : 'عندما يدعوك أحد القادة للانضمام إلى قبيلته ستظهر الرسائل هنا.'}
               </p>
             </div>
 
-            {incomingTribeInvitations
-              .filter((inv) => inv.status === 'PENDING')
-              .map((inv) => (
-                <div
-                  key={inv.id}
-                  style={{
-                    width: '100%',
-                    boxSizing: 'border-box',
-                    padding: '16px 18px',
-                    borderRadius: '12px',
-                    background: 'linear-gradient(180deg, #1b2d4a 0%, #0d1a2e 100%)',
-                    border: '2px solid #38bdf8',
-                    boxShadow: '0 6px 16px rgba(0,0,0,0.45)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '12px',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                      <span style={{ fontSize: '36px', lineHeight: 1 }}>{inv.tribeEmblem || '🛡️'}</span>
-                      <div>
-                        <div style={{ fontSize: '22px', fontWeight: '900', color: '#ffffff' }}>
-                          قبيلة [{inv.tribeName}] <span style={{ fontSize: '16px', color: '#fbbf24' }}>(مستوى {inv.tribeLevel || 1})</span>
+            <div className="flex flex-col gap-3">
+              {incomingTribeInvitations
+                .filter((inv) => inv.status === 'PENDING')
+                .map((inv) => (
+                  <div
+                    key={inv.id}
+                    className="w-full p-4 rounded-2xl border border-[#e0ae4d]/35 bg-[#0e1730]/84 backdrop-blur-md flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-16 h-16 rounded-2xl border-2 border-[#f5c451]/65 bg-[#091022]/84 backdrop-blur-sm flex items-center justify-center text-2xl shrink-0">
+                        {inv.tribeEmblem || '🛡️'}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-base font-black text-white truncate">
+                          قبيلة [{inv.tribeName}]
+                          <span className="text-base sm:text-lg font-bold text-[#ffe599] mr-2">مستوى {inv.tribeLevel || 1}</span>
                         </div>
-                        <div style={{ fontSize: '18px', fontWeight: '700', color: '#bae6fd', marginTop: '3px' }}>
-                          📩 دعوة من القبطان @{inv.inviterName}
+                        <div className="text-base sm:text-lg text-[#d4e1f4] mt-0.5">
+                          دعوة من القبطان @{inv.inviterName}
                         </div>
                       </div>
                     </div>
-                  </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '10px', flexWrap: 'wrap' }}>
-                    <button
-                      type="button"
-                      onClick={() => onDeclineTribeInvite?.(inv)}
-                      style={{
-                        padding: '10px 20px',
-                        borderRadius: '10px',
-                        border: '2px solid #fca5a5',
-                        background: 'linear-gradient(180deg, #b91c1c 0%, #7f1d1d 100%)',
-                        color: '#ffffff',
-                        fontFamily: 'inherit',
-                        fontSize: '19px',
-                        fontWeight: '900',
-                        cursor: 'pointer',
-                      }}
-                    >
-                      ❌ رفض
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onAcceptTribeInvite?.(inv)}
-                      style={{
-                        padding: '10px 22px',
-                        borderRadius: '10px',
-                        border: '2px solid #86efac',
-                        background: 'linear-gradient(180deg, #16a34a 0%, #15803d 100%)',
-                        color: '#ffffff',
-                        fontFamily: 'inherit',
-                        fontSize: '19px',
-                        fontWeight: '900',
-                        cursor: 'pointer',
-                      }}
-                    >
-                      ✅ قبول الدعوة
-                    </button>
+                    <div className="flex items-center gap-2 shrink-0 justify-end">
+                      <button
+                        type="button"
+                        onClick={() => onDeclineTribeInvite?.(inv)}
+                        className="h-10 px-4 rounded-xl border border-[#f87171]/50 bg-[#3a121b]/88 backdrop-blur-sm hover:bg-[#4c1824] text-[#fecaca] font-bold text-base sm:text-lg cursor-pointer whitespace-nowrap"
+                      >
+                        رفض
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onAcceptTribeInvite?.(inv)}
+                        className="h-12 px-6 rounded-xl bg-gradient-to-l from-[#10b981] to-[#059669] hover:from-[#34d399] hover:to-[#10b981] text-white shadow-[0_8px_22px_rgba(5,150,105,0.35)] font-black text-base sm:text-lg cursor-pointer whitespace-nowrap"
+                      >
+                        قبول الدعوة
+                      </button>
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
+            </div>
 
             <button
               type="button"
               onClick={handleBackAction}
-              style={{
-                width: '100%',
-                height: '80px',
-                borderRadius: '10px',
-                border: '2.5px solid #8c6d45',
-                background: 'linear-gradient(180deg, #432e20 0%, #2b1d14 55%, #1d120b 100%)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '12px',
-                cursor: 'pointer',
-                color: '#f2e0be',
-                fontFamily: 'inherit',
-                fontSize: '28px',
-                fontWeight: '900',
-              }}
+              className="w-full h-12 rounded-xl border border-[#e0ae4d]/40 bg-[#0b1326]/80 backdrop-blur-md hover:bg-[#172645]/75 text-[#d4e1f4] font-bold text-base cursor-pointer transition-colors"
             >
-              <span>عودة</span>
-              <span>←</span>
+              عودة ←
             </button>
           </div>
         )}
 
         {/* ===================== VIEW 6: DONATIONS ===================== */}
         {screenMode === 'donations' && currentTribe && (
-          <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            <div
-              style={{
-                background: 'linear-gradient(180deg, #1e2430 0%, #12161f 100%)',
-                border: '2.5px solid #967245',
-                borderRadius: '14px',
-                padding: '18px',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '14px',
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
-                <span style={{ fontSize: '22px', fontWeight: '800', color: '#bae6fd' }}>
-                  قوة القبيلة الحالية: {currentTribePower.toLocaleString('en-US')} / {currentTribeTarget.toLocaleString('en-US')} (المستوى {currentTribeLevel})
-                </span>
-                <span style={{ fontSize: '22px', fontWeight: '900', color: '#fde047', fontVariantNumeric: 'tabular-nums' }}>
-                  🪙 تبرعات القبيلة: {currentTribeDonations.toLocaleString('en-US')} نقطة
-                </span>
-                <span style={{ fontSize: '22px', fontWeight: '900', color: '#86efac' }}>
-                  كل ١ ذهب = +١ نقطة لتبرعات القبيلة
-                </span>
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
-                <span style={{ fontSize: '24px', fontWeight: '800', color: '#f2d382' }}>رصيدك من الذهب:</span>
-                <span style={{ fontSize: '29px', fontWeight: '900', color: '#ffffff' }}>{gold.toLocaleString('en-US')} 🪙</span>
-              </div>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', alignItems: 'center', width: '100%', padding: '8px 0' }}>
-                <div style={{ fontSize: '22px', fontWeight: '800', color: '#f2d382', textAlign: 'center', lineHeight: 1.5 }}>
-                  كل عضو يمكنه التبرع للقبيلة مرة واحدة كل 24 ساعة بـ 50 نقطة (50 ذهب) فقط
+          <div className="w-full max-w-[820px] flex flex-col gap-4 mt-2">
+            <div className="rounded-2xl border border-[#e0ae4d]/40 bg-[#0d152b]/84 backdrop-blur-md p-5 flex flex-col gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 rounded-xl border border-[#e0ae4d]/34 bg-[#091022]/84 backdrop-blur-sm divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-[#e0ae4d]/25 overflow-hidden">
+                <div className="p-3.5 text-center">
+                  <div className="text-base sm:text-lg text-[#dbe6f5]">قوة القبيلة</div>
+                  <div className="text-base sm:text-lg font-black text-[#ffe599] tabular-nums mt-0.5">
+                    {currentTribePower.toLocaleString('en-US')} / {currentTribeTarget.toLocaleString('en-US')}
+                  </div>
                 </div>
+                <div className="p-3.5 text-center">
+                  <div className="text-base sm:text-lg text-[#dbe6f5]">تبرعات القبيلة</div>
+                  <div className="text-base sm:text-lg font-black text-[#ffe599] tabular-nums mt-0.5">
+                    {currentTribeDonations.toLocaleString('en-US')} نقطة
+                  </div>
+                </div>
+                <div className="p-3.5 text-center">
+                  <div className="text-base sm:text-lg text-[#dbe6f5]">رصيدك من الذهب</div>
+                  <div className="text-base sm:text-lg font-black text-white tabular-nums mt-0.5">
+                    {gold.toLocaleString('en-US')}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-col items-center gap-3 pt-1">
+                <p className="m-0 text-base sm:text-lg font-semibold text-[#d4e1f4] text-center leading-relaxed">
+                  كل عضو يمكنه التبرع مرة واحدة كل 24 ساعة بمبلغ 50 ذهب (+50 نقطة لتبرعات القبيلة).
+                </p>
                 {(() => {
                   const lastDonate = getMyTribeGoldDonateAt(currentTribe);
                   const now = donationClockNow || Date.now();
@@ -6331,34 +4252,24 @@ export default function TribeView({
                   const remainingMinutes = totalRemainingMins % 60;
 
                   return (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', width: '100%', maxWidth: '410px', alignItems: 'center' }}>
+                    <div className="w-full max-w-[420px] flex flex-col gap-2 items-center">
                       <button
                         type="button"
                         onClick={() => handleRealDonate(50)}
                         disabled={inCooldown}
-                        style={{
-                          width: '100%',
-                          padding: '15px 20px',
-                          borderRadius: '12px',
-                          border: inCooldown ? '2px solid #64748b' : '2px solid #86efac',
-                          background: inCooldown ? 'linear-gradient(180deg, #334155 100%, #1e293b 100%)' : 'linear-gradient(180deg, #54bf36 100%, #195f0f 100%)',
-                          color: inCooldown ? '#94a3b8' : '#ffffff',
-                          fontFamily: 'inherit',
-                          fontSize: '24px',
-                          fontWeight: '900',
-                          cursor: inCooldown ? 'not-allowed' : 'pointer',
-                          boxShadow: inCooldown ? 'none' : '0 4px 12px rgba(84, 191, 54, 0.3)',
-                          display: 'flex',
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          gap: '8px',
-                        }}
+                        className={`w-full h-13 px-5 rounded-xl font-black text-base sm:text-lg transition-colors whitespace-nowrap ${
+                          inCooldown
+                            ? 'border border-[#e0ae4d]/45 bg-[#14203b]/90 text-[#d4e1f4] cursor-not-allowed'
+                            : 'bg-gradient-to-l from-[#f5c451] to-[#d99026] hover:from-[#ffd770] hover:to-[#e6a133] text-[#1c1002] shadow-[0_8px_22px_rgba(217,144,38,0.36)] cursor-pointer'
+                        }`}
                       >
-                        <span>{inCooldown ? '🔒 التبرع مقفل مؤقتاً' : '🪙 تبرع بـ 50 ذهب (+50 نقطة لتبرعات القبيلة)'}</span>
+                        {inCooldown ? 'التبرع مقفل مؤقتاً' : 'تبرع بـ 50 ذهب (+50 نقطة)'}
                       </button>
                       {inCooldown && (
-                        <div style={{ fontSize: '19px', fontWeight: '800', color: '#f87171', textAlign: 'center' }}>
-                          ⏳ متاح التبرع مرة أخرى بعد: {remainingHours > 0 ? `${remainingHours} ساعة` : ''}{remainingHours > 0 && remainingMinutes > 0 ? ' و ' : ''}{remainingMinutes > 0 ? `${remainingMinutes} دقيقة` : ''}
+                        <div className="text-base sm:text-lg font-bold text-[#fca5a5] text-center tabular-nums">
+                          متاح مرة أخرى بعد: {remainingHours > 0 ? `${remainingHours} ساعة` : ''}
+                          {remainingHours > 0 && remainingMinutes > 0 ? ' و ' : ''}
+                          {remainingMinutes > 0 ? `${remainingMinutes} دقيقة` : ''}
                         </div>
                       )}
                     </div>
@@ -6367,124 +4278,62 @@ export default function TribeView({
               </div>
             </div>
 
-            <div
-              style={{
-                background: 'linear-gradient(180deg, #1e2430 0%, #12161f 100%)',
-                border: '2px solid #7f613b',
-                borderRadius: '14px',
-                padding: '18px',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '10px',
-              }}
-            >
-              <div style={{ fontSize: '24px', fontWeight: '900', color: '#f2d382' }}>
+            <div className="rounded-2xl border border-[#e0ae4d]/40 bg-[#0d152b]/84 backdrop-blur-md overflow-hidden">
+              <div className="px-4 py-3 border-b border-[#e0ae4d]/34 text-base font-black text-[#ffe599]">
                 المتبرعون في القبيلة ({toArabicDigits(realTribeDonors.length)})
               </div>
-              {realTribeDonors.slice(0, 10).map((donor, idx) => (
-                <div
-                  key={donor.id || idx}
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    fontSize: '22px',
-                    fontWeight: '700',
-                    borderBottom: '1px solid rgba(255,255,255,0.1)',
-                    paddingBottom: '8px',
-                  }}
-                >
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                    <span>#{toArabicDigits(idx + 1)}</span>
-                    {donor.avatar && (donor.avatar.startsWith('data:image') || donor.avatar.startsWith('/') || donor.avatar.startsWith('http')) ? (
-                      <img src={donor.avatar} alt={donor.name} referrerPolicy="no-referrer" style={{ width: '26px', height: '26px', borderRadius: '50%', objectFit: 'cover' }} />
-                    ) : (
-                      <span style={{ fontSize: '24px' }}>{donor.avatar}</span>
-                    )}
-                    <span>@{donor.name}</span>
-                  </span>
-                  <span style={{ color: '#fef08a', fontWeight: '900' }}>
-                    {donor.points.toLocaleString('en-US')} نقطة
-                  </span>
-                </div>
-              ))}
+              <div className="divide-y divide-[#e0ae4d]/16">
+                {realTribeDonors.slice(0, 10).map((donor, idx) => (
+                  <div key={donor.id || idx} className="px-4 py-3 flex items-center justify-between gap-3 text-base">
+                    <span className="inline-flex items-center gap-2.5 font-bold text-white min-w-0 truncate">
+                      <span className="w-5 text-center text-base sm:text-lg text-[#d4e1f4] tabular-nums">#{toArabicDigits(idx + 1)}</span>
+                      {donor.avatar && (donor.avatar.startsWith('data:image') || donor.avatar.startsWith('/') || donor.avatar.startsWith('http')) ? (
+                        <img src={donor.avatar} alt={donor.name} referrerPolicy="no-referrer" className="w-10 h-10 rounded-full object-cover shrink-0 border border-[#f5c451]/55" />
+                      ) : (
+                        <span className="text-lg leading-none shrink-0">{donor.avatar}</span>
+                      )}
+                      <span className="truncate">@{donor.name}</span>
+                    </span>
+                    <span className="text-[#ffe599] font-black tabular-nums shrink-0">
+                      {donor.points.toLocaleString('en-US')} نقطة
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
 
             <button
               type="button"
               onClick={handleBackAction}
-              style={{
-                width: '100%',
-                height: '88px',
-                borderRadius: '10px',
-                border: '2.5px solid #8c6d45',
-                background: 'linear-gradient(180deg, #432e20 0%, #2b1d14 55%, #1d120b 100%)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '12px',
-                cursor: 'pointer',
-                color: '#f2e0be',
-                fontFamily: 'inherit',
-                fontSize: '31px',
-                fontWeight: '900',
-              }}
+              className="w-full h-12 rounded-xl border border-[#e0ae4d]/40 bg-[#0b1326]/80 backdrop-blur-md hover:bg-[#172645]/75 text-[#d4e1f4] font-bold text-base cursor-pointer transition-colors"
             >
-              <span>عودة</span>
-              <span>←</span>
+              عودة ←
             </button>
           </div>
         )}
 
         {/* ===================== VIEW 7: LEVELS ===================== */}
         {screenMode === 'levels' && (
-          <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            {/* Current Tribe Status Summary Banner */}
-            <div
-              style={{
-                background: 'linear-gradient(180deg, #ecd8b4 0%, #cfa971 100%)',
-                border: '2.5px solid #967245',
-                borderRadius: '12px',
-                padding: '14px 18px',
-                color: '#2b1c0c',
-                fontSize: '23px',
-                fontWeight: '900',
-                textAlign: 'center',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '4px',
-              }}
-            >
-              <div>
-                المستوى الحالي: {currentTribeLevel} • قوة القبيلة: {currentTribePower.toLocaleString('en-US')} / {currentTribeTarget.toLocaleString('en-US')}
+          <div className="w-full max-w-[820px] flex flex-col gap-4 mt-2">
+            <div className="rounded-2xl border border-[#e0ae4d]/40 bg-[#0d152b]/84 backdrop-blur-md p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="space-y-1">
+                <div className="text-base sm:text-lg font-black text-[#ffe599] tabular-nums">
+                  المستوى الحالي: {currentTribeLevel} · القوة {currentTribePower.toLocaleString('en-US')} / {currentTribeTarget.toLocaleString('en-US')}
+                </div>
+                <div className="text-base sm:text-lg font-semibold text-[#d4e1f4] tabular-nums">
+                  سعة الأعضاء الحالية: {currentTribeMembersCount} / {currentTribeMaxMembers} أعضاء
+                </div>
               </div>
-              <div style={{ fontSize: '20px', color: '#4c3217' }}>
-                سعة الأعضاء الحالية: {currentTribeMembersCount} / {currentTribeMaxMembers} أعضاء
-              </div>
+              <input
+                type="text"
+                placeholder="ابحث عن مستوى..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full sm:w-56 h-10 px-3.5 rounded-xl border border-[#e0ae4d]/45 bg-[#070c1a]/88 text-white placeholder:text-[#a8b8d0] text-base font-bold outline-none focus:border-[#e0ae4d]"
+              />
             </div>
 
-            <input
-              type="text"
-              placeholder="ابحث عن مستوى..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '14px 18px',
-                borderRadius: '12px',
-                border: '2px solid #8a6b41',
-                background: '#0f141e',
-                color: '#ffffff',
-                fontFamily: 'inherit',
-                fontSize: '23px',
-                fontWeight: '700',
-                boxSizing: 'border-box',
-                outline: 'none',
-              }}
-            />
-
-            {/* Exact 5-Level Progression Table Cards */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <div className="flex flex-col gap-2.5">
               {filteredLevels.map((lvl) => {
                 const isExpanded = !!expandedLevels[lvl.level];
                 const isCurrentLevel = currentTribeLevel === lvl.level;
@@ -6493,46 +4342,35 @@ export default function TribeView({
                   <div
                     key={lvl.level}
                     onClick={() => toggleLevelExpand(lvl.level)}
-                    style={{
-                      background: isCurrentLevel
-                        ? 'linear-gradient(180deg, #1d3557 0%, #0f1e36 100%)'
-                        : 'linear-gradient(180deg, #1d2430 0%, #11161f 100%)',
-                      border: isCurrentLevel
-                        ? '2.5px solid #facc15'
+                    className={`rounded-2xl border p-4 cursor-pointer flex flex-col gap-2 transition-colors ${
+                      isCurrentLevel
+                        ? 'border-[#f5c451] bg-[#241e0c]/74 backdrop-blur-sm'
                         : isCompleted
-                        ? '2px solid #4ade80'
-                        : '2px solid #7f613b',
-                      borderRadius: '12px',
-                      padding: '14px 18px',
-                      cursor: 'pointer',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '8px',
-                    }}
+                        ? 'border-[#e0ae4d]/45 bg-[#07282f]/74 backdrop-blur-sm'
+                        : 'border-[#e0ae4d]/40 bg-[#0d152b]/84 backdrop-blur-md hover:border-[#e0ae4d]/40'
+                    }`}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                        <span style={{ fontSize: '33px' }}>{lvl.icon}</span>
+                    <div className="flex items-center justify-between gap-3 flex-wrap">
+                      <div className="flex items-center gap-3">
+                        <span className="text-2xl leading-none">{lvl.icon}</span>
                         <div>
-                          <div style={{ fontSize: '25px', fontWeight: '900', color: '#f2d382' }}>
-                            {lvl.name} {isCurrentLevel ? '• (المستوى الحالي)' : isCompleted ? '✓' : ''}
+                          <div className={`text-base font-black ${isCurrentLevel ? 'text-[#ffe599]' : 'text-white'}`}>
+                            {lvl.name} {isCurrentLevel ? '· الحالي' : isCompleted ? '· مكتمل' : ''}
                           </div>
-                          <div style={{ fontSize: '21px', color: '#7dd3fc', fontWeight: '800' }}>
-                            الأعضاء {lvl.maxMembers}
+                          <div className="text-base sm:text-lg font-bold text-[#ffe599] tabular-nums">
+                            سعة الأعضاء: {lvl.maxMembers}
                           </div>
                         </div>
                       </div>
-                      <div style={{ textAlign: 'left' }}>
-                        <div style={{ fontSize: '26px', fontWeight: '900', color: '#ffffff', fontVariantNumeric: 'tabular-nums' }}>
-                          {lvl.points.toLocaleString('en-US')}
-                        </div>
-                        <div style={{ fontSize: '18px', color: isCompleted ? '#86efac' : '#cbd5e1', fontWeight: '800' }}>
+                      <div className="text-left tabular-nums">
+                        <div className="text-lg font-black text-white">{lvl.points.toLocaleString('en-US')}</div>
+                        <div className={`text-base sm:text-lg font-semibold ${isCompleted ? 'text-[#7dd3fc]' : 'text-[#dbe6f5]'}`}>
                           نقطة قوة القبيلة
                         </div>
                       </div>
                     </div>
                     {isExpanded && (
-                      <div style={{ borderTop: '1px solid rgba(255,255,255,0.12)', paddingTop: '8px', fontSize: '20px', color: '#f1f5f9', lineHeight: 1.55 }}>
+                      <div className="border-t border-[#e0ae4d]/34 pt-2.5 text-base sm:text-lg text-[#e2eaf7] leading-relaxed">
                         {lvl.bonusDesc}
                       </div>
                     )}
@@ -6541,149 +4379,71 @@ export default function TribeView({
               })}
             </div>
 
-            {/* How Tribe Points Are Calculated Card */}
-            <div
-              style={{
-                background: 'linear-gradient(180deg, #162238 0%, #0b1322 100%)',
-                border: '2px solid #e7b952',
-                borderRadius: '12px',
-                padding: '16px 18px',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '10px',
-              }}
-            >
-              <div style={{ fontSize: '26px', fontWeight: '900', color: '#fde047' }}>
-                يتم احتساب نقاط القبيلة
-              </div>
-              {TRIBE_POINT_SOURCES.map((src) => (
-                <div
-                  key={src.id}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'flex-start',
-                    gap: '10px',
-                    padding: '10px 12px',
-                    borderRadius: '10px',
-                    background: 'rgba(15, 23, 42, 0.78)',
-                    border: '1.5px solid rgba(231, 185, 82, 0.45)',
-                  }}
-                >
-                  <span style={{ fontSize: '26px', lineHeight: 1.2 }}>{src.icon}</span>
-                  <div>
-                    <div style={{ fontSize: '22px', fontWeight: '900', color: '#ffffff' }}>
-                      {src.order} {src.title}
-                    </div>
-                    <div style={{ fontSize: '18px', fontWeight: '700', color: '#cbd5e1', marginTop: '3px' }}>
-                      {src.subtitle}
+            <div className="rounded-2xl border border-[#e0ae4d]/40 bg-[#0d152b]/84 backdrop-blur-md p-4 space-y-2.5">
+              <div className="text-base font-black text-[#ffe599]">طريقة احتساب نقاط القبيلة</div>
+              <div className="divide-y divide-[#e0ae4d]/16">
+                {TRIBE_POINT_SOURCES.map((src) => (
+                  <div key={src.id} className="py-2.5 flex items-start gap-3">
+                    <span className="text-xl leading-none mt-0.5">{src.icon}</span>
+                    <div>
+                      <div className="text-base font-extrabold text-white">
+                        {src.order} {src.title}
+                      </div>
+                      <div className="text-base sm:text-lg text-[#dbe6f5] mt-0.5">{src.subtitle}</div>
                     </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
 
             <button
               type="button"
               onClick={handleBackAction}
-              style={{
-                width: '100%',
-                height: '88px',
-                borderRadius: '10px',
-                border: '2.5px solid #8c6d45',
-                background: 'linear-gradient(180deg, #432e20 0%, #2b1d14 55%, #1d120b 100%)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '12px',
-                cursor: 'pointer',
-                color: '#f2e0be',
-                fontFamily: 'inherit',
-                fontSize: '31px',
-                fontWeight: '900',
-              }}
+              className="w-full h-12 rounded-xl border border-[#e0ae4d]/40 bg-[#0b1326]/80 backdrop-blur-md hover:bg-[#172645]/75 text-[#d4e1f4] font-bold text-base cursor-pointer transition-colors"
             >
-              <span>عودة</span>
-              <span>←</span>
+              عودة ←
             </button>
           </div>
         )}
       </div>
 
+      {/* Monster Gifts Modal */}
       {showMonsterGiftsModal && (() => {
         const soloGiftItems = [
-          { key: 'atomicBomb', label: 'قنبلة الموت الأسود', qty: 2, icon: WEAPON_ATOMIC_BOMB_ICON, accent: '#f87171' },
-          { key: 'adBomb', label: 'رسالة التفجير', qty: 2, icon: WEAPON_MEDIA_BOMB_ICON, accent: '#4ade80' },
-          { key: 'fixer_epic', label: 'مصلح يصلح كل السفن', qty: 3, icon: FIXER_LEGENDARY_ICON, accent: '#facc15' },
-          { key: 'fixer_lg', label: 'مصلح كبير', qty: 2, icon: FIXER_LARGE_ICON, accent: '#38bdf8' },
+          { key: 'atomicBomb', label: 'قنبلة جحيم الأعماق', qty: 2, icon: WEAPON_ATOMIC_BOMB_ICON, accent: '#f87171' },
+          { key: 'adBomb', label: 'برقية الدمار', qty: 2, icon: WEAPON_MEDIA_BOMB_ICON, accent: '#7dd3fc' },
+          { key: 'fixer_epic', label: 'مصلح يصلح كل السفن', qty: 3, icon: FIXER_LEGENDARY_ICON, accent: '#f5b942' },
+          { key: 'fixer_lg', label: 'مصلح كبير', qty: 2, icon: FIXER_LARGE_ICON, accent: '#5eead4' },
           { key: 'luck', label: 'حظ', qty: 2, icon: LUCK_PIRATE_ICON, accent: '#a7f3d0' },
         ];
         const coopGiftItems = [
-          { key: 'atomicBomb', label: 'قنبلة الموت الأسود', qty: 1, icon: WEAPON_ATOMIC_BOMB_ICON, accent: '#f87171' },
-          { key: 'adBomb', label: 'رسالة التفجير', qty: 1, icon: WEAPON_MEDIA_BOMB_ICON, accent: '#4ade80' },
-          { key: 'fixer_epic', label: 'مصلح يصلح كل السفن', qty: 1, icon: FIXER_LEGENDARY_ICON, accent: '#facc15' },
-          { key: 'fixer_lg', label: 'مصلح كبير', qty: 1, icon: FIXER_LARGE_ICON, accent: '#38bdf8' },
+          { key: 'atomicBomb', label: 'قنبلة جحيم الأعماق', qty: 1, icon: WEAPON_ATOMIC_BOMB_ICON, accent: '#f87171' },
+          { key: 'adBomb', label: 'برقية الدمار', qty: 1, icon: WEAPON_MEDIA_BOMB_ICON, accent: '#7dd3fc' },
+          { key: 'fixer_epic', label: 'مصلح يصلح كل السفن', qty: 1, icon: FIXER_LEGENDARY_ICON, accent: '#f5b942' },
+          { key: 'fixer_lg', label: 'مصلح كبير', qty: 1, icon: FIXER_LARGE_ICON, accent: '#5eead4' },
           { key: 'luck', label: 'حظ', qty: 1, icon: LUCK_PIRATE_ICON, accent: '#a7f3d0' },
         ];
         const renderGiftCards = (items: typeof soloGiftItems) => (
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-              gap: '10px',
-            }}
-          >
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
             {items.map((item) => (
               <div
                 key={item.key}
-                style={{
-                  padding: '12px 8px',
-                  borderRadius: '14px',
-                  background: 'rgba(15, 35, 68, 0.96)',
-                  border: `2.5px solid ${item.accent}`,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '7px',
-                  boxShadow: '0 8px 18px rgba(0,0,0,0.65)',
-                  textAlign: 'center',
-                }}
+                className="p-3 rounded-xl border border-[#e0ae4d]/40 bg-[#091022]/84 backdrop-blur-sm flex flex-col items-center justify-between gap-2 text-center"
               >
                 <img
                   src={item.icon}
                   alt={item.label}
                   referrerPolicy="no-referrer"
-                  style={{
-                    width: '54px',
-                    height: '54px',
-                    objectFit: 'contain',
-                    filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.85))',
-                  }}
+                  className="w-16 h-16 object-contain"
                 />
-                <div
-                  style={{
-                    fontSize: '15px',
-                    fontWeight: '900',
-                    color: '#ffffff',
-                    lineHeight: 1.25,
-                    textShadow: '0 2px 4px rgba(0,0,0,0.9)',
-                  }}
-                >
+                <div className="text-base sm:text-lg font-extrabold text-[#f4f7fc] leading-tight">
                   {item.label}
                 </div>
                 <div
-                  style={{
-                    fontSize: '17px',
-                    fontWeight: '900',
-                    color: item.accent,
-                    background: 'rgba(0, 0, 0, 0.65)',
-                    borderRadius: '999px',
-                    padding: '2px 14px',
-                    border: `1.5px solid ${item.accent}66`,
-                    direction: 'ltr',
-                  }}
+                  className="text-base font-black tabular-nums"
+                  style={{ color: item.accent, direction: 'ltr' }}
                 >
-                  {item.qty}×
+                  ×{item.qty}
                 </div>
               </div>
             ))}
@@ -6698,46 +4458,24 @@ export default function TribeView({
             role="dialog"
             aria-modal="true"
             onClick={() => setShowMonsterGiftsModal(false)}
-            style={{
-              position: 'fixed',
-              inset: 0,
-              zIndex: 10050,
-              background: 'rgba(2, 8, 23, 0.86)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: '14px',
-              overflowY: 'auto',
-            }}
+            className="fixed inset-0 z-[10050] bg-black/68 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
           >
             <div
               onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-[560px] max-h-[92dvh] overflow-y-auto rounded-2xl border-2 border-[#f5c451]/55 shadow-[0_26px_70px_rgba(0,0,0,0.9)] p-5 flex flex-col gap-4 text-[#f4f7fc]"
               style={{
-                width: '100%',
-                maxWidth: '580px',
-                maxHeight: '92dvh',
-                overflowY: 'auto',
-                borderRadius: '16px',
-                border: '3px solid #eab308',
-                background: 'linear-gradient(180deg, #0b234d 0%, #061533 60%, #030b1d 100%)',
-                boxShadow: '0 20px 50px rgba(0,0,0,0.9), 0 0 28px rgba(234, 179, 8, 0.35)',
-                padding: '18px',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '14px',
-                color: '#f8fafc',
-                boxSizing: 'border-box',
+                backgroundImage: `linear-gradient(180deg, rgba(10, 16, 34, 0.68) 0%, rgba(8, 12, 24, 0.82) 100%), url("${CLIENT_BG_LEADERBOARD_HALL}")`,
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <MonsterGiftChestIcon size={52} unlocked={monsterGiftState.status === 'ready'} />
-                  <div>
-                    <h2 style={{ margin: 0, fontSize: '24px', fontWeight: '900', color: '#fef08a' }}>
-                      هدايا بعد مهاجمة الوحش
-                    </h2>
-                    <div style={{ fontSize: '15px', fontWeight: '700', color: '#cbd5e1', marginTop: '2px' }}>
-                      لا يُضاف أي ذهب أو جواهر • المكافآت أسلحة وطاقم صيانة وحظ فقط
+              <div className="flex items-center justify-between gap-3 border-b border-[#e0ae4d]/34 pb-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <MonsterGiftChestIcon size={54} unlocked={monsterGiftState.status === 'ready'} />
+                  <div className="min-w-0">
+                    <h2 className="m-0 text-lg font-black text-[#ffe599] truncate">هدايا بعد مهاجمة الوحش</h2>
+                    <div className="text-base sm:text-lg text-[#dbe6f5] mt-0.5">
+                      المكافآت أسلحة وطاقم صيانة وحظ فقط
                     </div>
                   </div>
                 </div>
@@ -6745,116 +4483,67 @@ export default function TribeView({
                   type="button"
                   aria-label="إغلاق"
                   onClick={() => setShowMonsterGiftsModal(false)}
-                  style={{
-                    width: '38px',
-                    height: '38px',
-                    borderRadius: '10px',
-                    border: '1.5px solid #64748b',
-                    background: '#0f2447',
-                    color: '#f8fafc',
-                    fontSize: '20px',
-                    fontWeight: '900',
-                    cursor: 'pointer',
-                    flexShrink: 0,
-                  }}
+                  className="w-11 h-11 rounded-xl border-2 border-[#e0ae4d]/55 bg-[#14203b]/92 hover:bg-[#1f345d] text-white font-black text-xl flex items-center justify-center cursor-pointer shrink-0"
                 >
                   ✕
                 </button>
               </div>
 
               <div
-                style={{
-                  padding: '11px 14px',
-                  borderRadius: '10px',
-                  border:
-                    monsterGiftState.status === 'ready'
-                      ? '1.5px solid #22c55e'
-                      : monsterGiftState.status === 'pending_defeat'
-                      ? '1.5px solid #eab308'
-                      : monsterGiftState.status === 'claimed'
-                      ? '1.5px solid #38bdf8'
-                      : '1.5px solid #f59e0b',
-                  background:
-                    monsterGiftState.status === 'ready'
-                      ? 'rgba(20, 83, 45, 0.45)'
-                      : monsterGiftState.status === 'pending_defeat'
-                      ? 'rgba(113, 63, 18, 0.45)'
-                      : monsterGiftState.status === 'claimed'
-                      ? 'rgba(12, 74, 110, 0.45)'
-                      : 'rgba(120, 53, 15, 0.45)',
-                  fontSize: '17px',
-                  fontWeight: '800',
-                  color:
-                    monsterGiftState.status === 'ready'
-                      ? '#86efac'
-                      : monsterGiftState.status === 'pending_defeat'
-                      ? '#fef08a'
-                      : monsterGiftState.status === 'claimed'
-                      ? '#bae6fd'
-                      : '#fde68a',
-                  textAlign: 'center',
-                }}
+                className={`px-3.5 py-2.5 rounded-xl border text-base sm:text-lg font-bold text-center ${
+                  monsterGiftState.status === 'ready'
+                    ? 'border-[#e0ae4d]/60 bg-[#1d335c]/82 backdrop-blur-sm text-[#ffe599]'
+                    : monsterGiftState.status === 'pending_defeat'
+                    ? 'border-[#f5c451]/60 bg-[#2b200a]/88 backdrop-blur-sm text-[#ffe599]'
+                    : monsterGiftState.status === 'claimed'
+                    ? 'border-[#e0ae4d]/45 bg-[#14203b]/90 text-[#e2eaf7]'
+                    : 'border-[#ff8a5b]/50 bg-[#2a1711] text-[#ffc4ab]'
+                }`}
               >
                 {monsterGiftState.status === 'ready'
                   ? monsterGiftState.rewardMode === 'coop'
-                    ? '🤝 تم القضاء على الوحش بمشاركة الأعضاء! يمكنك الآن استلام هداياك.'
-                    : '🏆 قضيت على الوحش بمفردك! يمكنك الآن استلام هداياك.'
+                    ? 'تم القضاء على الوحش بمشاركة الأعضاء — يمكنك استلام هداياك الآن.'
+                    : 'قضيت على الوحش بمفردك — يمكنك استلام هداياك الآن.'
                   : monsterGiftState.status === 'pending_defeat'
-                  ? '⚔️ لقد هاجمت الوحش في هذه الجولة! ستُفتح الهدايا فور القضاء على الوحش (بمفردك أو بمشاركة الأعضاء).'
+                  ? 'لقد هاجمت الوحش في هذه الجولة! ستُفتح الهدايا فور القضاء عليه.'
                   : monsterGiftState.status === 'claimed'
                   ? monsterGiftState.rewardMode === 'coop'
-                    ? '✓ تم استلام هدايا المشاركة لهذه الجولة بنجاح.'
-                    : '✓ تم استلام هدايا القضاء المنفرد لهذه الجولة بنجاح.'
-                  : '🔒 متاح فقط للأعضاء الذين هاجموا وحش القبيلة (العضو الذي لم يهاجم الوحش لا يحصل على هدايا).'}
+                    ? 'تم استلام هدايا المشاركة لهذه الجولة بنجاح.'
+                    : 'تم استلام هدايا القضاء المنفرد لهذه الجولة بنجاح.'
+                  : 'متاح فقط للأعضاء الذين هاجموا وحش القبيلة.'}
               </div>
 
               {isSingleTierView ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  <div style={{ fontSize: '18px', fontWeight: '900', color: monsterGiftState.rewardMode === 'coop' ? '#86efac' : '#fde047' }}>
+                <div className="flex flex-col gap-2.5">
+                  <div className={`text-base sm:text-lg font-black ${monsterGiftState.rewardMode === 'coop' ? 'text-[#7dd3fc]' : 'text-[#ffe599]'}`}>
                     {monsterGiftState.rewardMode === 'coop'
-                      ? '🤝 الهدايا عند القضاء عليه بمشاركة الأعضاء:'
-                      : '🏆 الهدايا عند القضاء على الوحش بمفردي:'}
+                      ? 'هدايا المشاركة مع الأعضاء:'
+                      : 'هدايا القضاء المنفرد:'}
                   </div>
                   {renderGiftCards(activeItems)}
                 </div>
               ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                    <div style={{ fontSize: '18px', fontWeight: '900', color: '#fde047' }}>
-                      🏆 الهدايا عند القضاء على الوحش بمفردي:
-                    </div>
+                <div className="flex flex-col gap-3.5">
+                  <div className="flex flex-col gap-2">
+                    <div className="text-base sm:text-lg font-black text-[#ffe599]">هدايا القضاء المنفرد:</div>
                     {renderGiftCards(soloGiftItems)}
                   </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                    <div style={{ fontSize: '18px', fontWeight: '900', color: '#86efac' }}>
-                      🤝 الهدايا عند القضاء عليه بمشاركة الأعضاء:
-                    </div>
+                  <div className="flex flex-col gap-2">
+                    <div className="text-base sm:text-lg font-black text-[#7dd3fc]">هدايا المشاركة مع الأعضاء:</div>
                     {renderGiftCards(coopGiftItems)}
                   </div>
                 </div>
               )}
 
-              <div style={{ display: 'flex', gap: '10px', marginTop: '2px' }}>
+              <div className="flex gap-2.5 pt-1">
                 {monsterGiftState.status === 'ready' ? (
                   <button
                     type="button"
                     disabled={isClaimingMonsterGift}
                     onClick={handleClaimMonsterGifts}
-                    style={{
-                      flex: 1,
-                      height: '54px',
-                      borderRadius: '10px',
-                      border: '2px solid #fde047',
-                      background: 'linear-gradient(180deg, #16a34a 0%, #15803d 55%, #14532d 100%)',
-                      color: '#ffffff',
-                      fontFamily: 'inherit',
-                      fontSize: '22px',
-                      fontWeight: '900',
-                      cursor: isClaimingMonsterGift ? 'wait' : 'pointer',
-                      boxShadow: '0 6px 16px rgba(22, 163, 74, 0.45)',
-                    }}
+                    className="flex-1 h-12 rounded-xl bg-gradient-to-l from-[#10b981] to-[#059669] hover:from-[#34d399] hover:to-[#10b981] text-white shadow-[0_8px_22px_rgba(5,150,105,0.35)] font-black text-base sm:text-lg cursor-pointer disabled:opacity-60"
                   >
-                    {isClaimingMonsterGift ? 'جاري الاستلام...' : '🎁 استلام الهدايا الآن'}
+                    {isClaimingMonsterGift ? 'جاري الاستلام...' : 'استلام الهدايا الآن'}
                   </button>
                 ) : monsterGiftState.status === 'locked' || monsterGiftState.status === 'pending_defeat' ? (
                   <button
@@ -6863,37 +4552,15 @@ export default function TribeView({
                       setShowMonsterGiftsModal(false);
                       setManageTab('monster');
                     }}
-                    style={{
-                      flex: 1,
-                      height: '54px',
-                      borderRadius: '10px',
-                      border: '2px solid #facc15',
-                      background: 'linear-gradient(180deg, #9a6510 0%, #6b4208 55%, #472a04 100%)',
-                      color: '#fef08a',
-                      fontFamily: 'inherit',
-                      fontSize: '21px',
-                      fontWeight: '900',
-                      cursor: 'pointer',
-                    }}
+                    className="flex-1 h-12 rounded-xl bg-gradient-to-l from-[#e11d48] to-[#b91c1c] hover:from-[#f43f5e] hover:to-[#dc2626] text-white shadow-[0_8px_22px_rgba(225,29,72,0.38)] font-black text-base sm:text-lg cursor-pointer"
                   >
-                    ⚔️ الذهاب لمهاجمة وحش القبيلة
+                    الذهاب لمهاجمة وحش القبيلة
                   </button>
                 ) : (
                   <button
                     type="button"
                     onClick={() => setShowMonsterGiftsModal(false)}
-                    style={{
-                      flex: 1,
-                      height: '52px',
-                      borderRadius: '10px',
-                      border: '2px solid #60a5fa',
-                      background: 'linear-gradient(180deg, #1e3a8a 0%, #172554 100%)',
-                      color: '#e0f2fe',
-                      fontFamily: 'inherit',
-                      fontSize: '21px',
-                      fontWeight: '900',
-                      cursor: 'pointer',
-                    }}
+                    className="flex-1 h-11 rounded-xl border border-[#e0ae4d]/45 bg-[#14203b]/90 text-[#f4f7fc] font-bold text-base cursor-pointer"
                   >
                     حسناً
                   </button>
@@ -6904,12 +4571,16 @@ export default function TribeView({
         );
       })()}
 
-      {/* Member Click Options Modal (زيارة الميناء / ترقية إلى قائد / طرد العضو) */}
+      {/* Member Action Options Modal */}
       {selectedMemberActionTarget && (() => {
         const myUid = String(currentUser?.uid || currentUser?.id || '').trim();
         const isSelfTarget = Boolean(myUid && String(selectedMemberActionTarget.id).trim() === myUid);
         const canPromote = isCurrentLeader && !isSelfTarget && !selectedMemberActionTarget.isLeader;
         const canKick = isCurrentLeader && !isSelfTarget && !selectedMemberActionTarget.isLeader;
+        const avStr = String(selectedMemberActionTarget.photoURL || selectedMemberActionTarget.avatar || '').trim();
+        const isImgAv = Boolean(
+          selectedMemberActionTarget.photoURL || avStr.startsWith('http') || avStr.startsWith('/') || avStr.startsWith('data:image')
+        );
 
         return (
           <div
@@ -6919,105 +4590,52 @@ export default function TribeView({
               setSelectedMemberActionTarget(null);
               setPendingMemberConfirm(null);
             }}
-            style={{
-              position: 'fixed',
-              inset: 0,
-              zIndex: 10050,
-              background: 'rgba(0, 0, 0, 0.85)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: '18px',
-            }}
+            className="fixed inset-0 z-[10050] bg-black/68 backdrop-blur-sm flex items-center justify-center p-4"
           >
             <div
               onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-[480px] max-h-[90vh] overflow-y-auto rounded-2xl border-2 border-[#f5c451]/70 shadow-[0_26px_70px_rgba(0,0,0,0.9)] p-5 flex flex-col gap-4 text-[#f4f7fc]"
               style={{
-                width: 'min(540px, 95vw)',
-                maxHeight: '90vh',
-                overflowY: 'auto',
-                borderRadius: '24px',
-                border: '3px solid #facc15',
-                background: 'linear-gradient(180deg, #2d1f12 0%, #160f08 100%)',
-                boxShadow:
-                  '0 28px 65px rgba(0, 0, 0, 0.94), 0 0 38px rgba(250, 204, 21, 0.25), inset 0 1px 0 rgba(254, 240, 138, 0.35)',
-                padding: '26px 24px',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '18px',
-                color: '#fef3c7',
+                backgroundImage: `linear-gradient(180deg, rgba(10, 16, 34, 0.68) 0%, rgba(8, 12, 24, 0.82) 100%), url("${CLIENT_BG_LEADERBOARD_HALL}")`,
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
               }}
             >
-              {/* Header with avatar and member details */}
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '16px',
-                  padding: '14px 16px',
-                  borderRadius: '16px',
-                  background: 'rgba(0, 0, 0, 0.38)',
-                  border: '1.5px solid rgba(250, 204, 21, 0.45)',
-                }}
-              >
-                <SpikedMemberAvatarFrame
-                  avatar={selectedMemberActionTarget.avatar}
-                  photoURL={selectedMemberActionTarget.photoURL}
-                  name={selectedMemberActionTarget.name}
-                />
-                <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                    <span
-                      style={{
-                        fontSize: '28px',
-                        fontWeight: '900',
-                        color: '#fef08a',
-                        textShadow: '0 2px 6px rgba(0, 0, 0, 0.9)',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
+              <div className="flex items-center gap-3.5 p-3.5 rounded-xl border border-[#e0ae4d]/34 bg-[#091022]/84 backdrop-blur-sm">
+                <div className={`w-16 h-16 rounded-xl overflow-hidden flex items-center justify-center shrink-0 border ${
+                  selectedMemberActionTarget.isLeader ? 'border-[#f5c451] bg-[#251c0a]/92' : 'border-[#e0ae4d]/45 bg-[#0d152b]/84 backdrop-blur-md'
+                }`}>
+                  {isImgAv && avStr ? (
+                    <img src={avStr} alt={selectedMemberActionTarget.name} referrerPolicy="no-referrer" className="w-full h-full object-cover block" />
+                  ) : (
+                    <span className="text-3xl leading-none">{selectedMemberActionTarget.avatar || '⚓'}</span>
+                  )}
+                </div>
+                <div className="flex-1 min-w-0 space-y-0.5">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="text-lg font-black text-[#fff9eb] truncate">
                       {selectedMemberActionTarget.name}
                     </span>
-                    {selectedMemberActionTarget.isLeader && <RoyalLeaderCrownIcon />}
+                    {selectedMemberActionTarget.isLeader && <span className="text-base shrink-0">👑</span>}
                   </div>
-                  <div style={{ fontSize: '18px', fontWeight: '800', color: '#f1f5f9' }}>
-                    {selectedMemberActionTarget.isLeader ? '👑 قائد القبيلة' : '⚔️ عضو في القبيلة'}
-                    {isSelfTarget ? ' (أنت)' : ''}
+                  <div className="text-base sm:text-lg font-semibold text-[#d4e1f4]">
+                    {selectedMemberActionTarget.isLeader ? 'قائد القبيلة' : 'عضو في القبيلة'}
+                    {isSelfTarget ? ' · أنت' : ''}
                   </div>
-                  <div style={{ fontSize: '19px', fontWeight: '900', color: '#7dd3fc', fontVariantNumeric: 'tabular-nums' }}>
-                    🪙 التبرعات والنقاط: {selectedMemberActionTarget.donations.toLocaleString('en-US')}
+                  <div className="text-base sm:text-lg font-bold text-[#7dd3fc] tabular-nums">
+                    النقاط والتبرعات: {selectedMemberActionTarget.donations.toLocaleString('en-US')}
                   </div>
                 </div>
               </div>
 
-              {/* Action Buttons */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <div className="flex flex-col gap-2.5">
                 <button
                   type="button"
                   disabled={isMemberActionSubmitting}
                   onClick={handleVisitSelectedMember}
-                  style={{
-                    width: '100%',
-                    height: '62px',
-                    borderRadius: '14px',
-                    border: '2.5px solid #38bdf8',
-                    background: 'linear-gradient(180deg, #0284c7 0%, #0369a1 60%, #0c4a6e 100%)',
-                    color: '#ffffff',
-                    fontFamily: 'inherit',
-                    fontSize: '22px',
-                    fontWeight: '900',
-                    cursor: isMemberActionSubmitting ? 'wait' : 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '12px',
-                    boxShadow: '0 6px 16px rgba(2, 132, 199, 0.42)',
-                  }}
+                  className="w-full h-12 rounded-xl bg-gradient-to-l from-[#10b981] to-[#059669] hover:from-[#34d399] hover:to-[#10b981] text-white shadow-[0_8px_22px_rgba(5,150,105,0.35)] font-black text-base cursor-pointer disabled:opacity-60"
                 >
-                  <span>⚓</span>
-                  <span>زيارة الميناء</span>
+                  زيارة الميناء
                 </button>
 
                 <button
@@ -7034,63 +4652,26 @@ export default function TribeView({
                     }
                     setPendingMemberConfirm((prev) => (prev === 'promote' ? null : 'promote'));
                   }}
-                  style={{
-                    width: '100%',
-                    height: '62px',
-                    borderRadius: '14px',
-                    border: `2.5px solid ${canPromote ? '#facc15' : 'rgba(212, 175, 55, 0.45)'}`,
-                    background: canPromote
-                      ? 'linear-gradient(180deg, #d97706 0%, #b45309 60%, #78350f 100%)'
-                      : 'rgba(68, 53, 35, 0.6)',
-                    color: canPromote ? '#ffffff' : '#e7e5e4',
-                    fontFamily: 'inherit',
-                    fontSize: '22px',
-                    fontWeight: '900',
-                    cursor: isMemberActionSubmitting ? 'wait' : 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '12px',
-                    opacity: canPromote ? 1 : 0.85,
-                    boxShadow: canPromote ? '0 6px 16px rgba(217, 119, 6, 0.38)' : 'none',
-                  }}
+                  className={`w-full h-12 rounded-xl border font-bold text-base cursor-pointer disabled:opacity-60 ${
+                    canPromote
+                      ? 'border-[#f5c451]/60 bg-[#2b200a]/88 backdrop-blur-sm hover:bg-[#3b2c0f] text-[#ffe599]'
+                      : 'border-[#e0ae4d]/40 bg-[#0d152b]/82 backdrop-blur-sm text-[#d4e1f4]'
+                  }`}
                 >
-                  <span>👑</span>
-                  <span>ترقية إلى قائد</span>
+                  ترقية إلى قائد
                 </button>
 
                 {pendingMemberConfirm === 'promote' && canPromote && (
-                  <div
-                    style={{
-                      padding: '16px',
-                      borderRadius: '14px',
-                      border: '2px solid #facc15',
-                      background: 'rgba(120, 53, 15, 0.55)',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '12px',
-                    }}
-                  >
-                    <div style={{ fontSize: '18px', fontWeight: '900', color: '#fef08a', textAlign: 'center', lineHeight: 1.5 }}>
+                  <div className="p-3.5 rounded-xl border border-[#f5c451]/60 bg-[#1e180b]/92 flex flex-col gap-2.5">
+                    <div className="text-base sm:text-lg font-bold text-[#ffe599] text-center leading-relaxed">
                       هل أنت متأكد من ترقية ({selectedMemberActionTarget.name}) إلى قائد القبيلة؟ ستنتقل القيادة إليه.
                     </div>
-                    <div style={{ display: 'flex', gap: '10px' }}>
+                    <div className="flex gap-2">
                       <button
                         type="button"
                         disabled={isMemberActionSubmitting}
                         onClick={handlePromoteMemberToLeader}
-                        style={{
-                          flex: 1,
-                          height: '50px',
-                          borderRadius: '10px',
-                          border: '2px solid #fde047',
-                          background: 'linear-gradient(180deg, #16a34a 0%, #15803d 100%)',
-                          color: '#ffffff',
-                          fontFamily: 'inherit',
-                          fontSize: '19px',
-                          fontWeight: '900',
-                          cursor: isMemberActionSubmitting ? 'wait' : 'pointer',
-                        }}
+                        className="flex-1 h-12 rounded-xl bg-gradient-to-l from-[#10b981] to-[#059669] text-white shadow-sm font-black text-base sm:text-lg cursor-pointer"
                       >
                         {isMemberActionSubmitting ? 'جاري التنفيذ...' : 'تأكيد الترقية'}
                       </button>
@@ -7098,18 +4679,7 @@ export default function TribeView({
                         type="button"
                         disabled={isMemberActionSubmitting}
                         onClick={() => setPendingMemberConfirm(null)}
-                        style={{
-                          flex: 1,
-                          height: '50px',
-                          borderRadius: '10px',
-                          border: '2px solid #94a3b8',
-                          background: 'rgba(30, 41, 59, 0.9)',
-                          color: '#f1f5f9',
-                          fontFamily: 'inherit',
-                          fontSize: '19px',
-                          fontWeight: '900',
-                          cursor: 'pointer',
-                        }}
+                        className="flex-1 h-12 rounded-xl border border-[#e0ae4d]/45 bg-[#14203b]/90 text-[#f4f7fc] font-bold text-base sm:text-lg cursor-pointer"
                       >
                         إلغاء
                       </button>
@@ -7131,63 +4701,26 @@ export default function TribeView({
                     }
                     setPendingMemberConfirm((prev) => (prev === 'kick' ? null : 'kick'));
                   }}
-                  style={{
-                    width: '100%',
-                    height: '62px',
-                    borderRadius: '14px',
-                    border: `2.5px solid ${canKick ? '#f87171' : 'rgba(239, 68, 68, 0.45)'}`,
-                    background: canKick
-                      ? 'linear-gradient(180deg, #dc2626 0%, #b91c1c 60%, #7f1d1d 100%)'
-                      : 'rgba(69, 26, 26, 0.58)',
-                    color: canKick ? '#ffffff' : '#e7e5e4',
-                    fontFamily: 'inherit',
-                    fontSize: '22px',
-                    fontWeight: '900',
-                    cursor: isMemberActionSubmitting ? 'wait' : 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '12px',
-                    opacity: canKick ? 1 : 0.85,
-                    boxShadow: canKick ? '0 6px 16px rgba(220, 38, 38, 0.4)' : 'none',
-                  }}
+                  className={`w-full h-12 rounded-xl border font-bold text-base cursor-pointer disabled:opacity-60 ${
+                    canKick
+                      ? 'border-[#f87171]/60 bg-[#3a121b]/88 backdrop-blur-sm hover:bg-[#4c1824] text-[#fecaca]'
+                      : 'border-[#e0ae4d]/40 bg-[#0d152b]/82 backdrop-blur-sm text-[#d4e1f4]'
+                  }`}
                 >
-                  <span>🚫</span>
-                  <span>طرد العضو</span>
+                  طرد العضو
                 </button>
 
                 {pendingMemberConfirm === 'kick' && canKick && (
-                  <div
-                    style={{
-                      padding: '16px',
-                      borderRadius: '14px',
-                      border: '2px solid #f87171',
-                      background: 'rgba(127, 29, 29, 0.58)',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '12px',
-                    }}
-                  >
-                    <div style={{ fontSize: '18px', fontWeight: '900', color: '#fee2e2', textAlign: 'center', lineHeight: 1.5 }}>
+                  <div className="p-3.5 rounded-xl border border-[#f87171]/60 bg-[#2a1017]/92 flex flex-col gap-2.5">
+                    <div className="text-base sm:text-lg font-bold text-[#fecaca] text-center leading-relaxed">
                       هل أنت متأكد من طرد ({selectedMemberActionTarget.name}) من القبيلة؟
                     </div>
-                    <div style={{ display: 'flex', gap: '10px' }}>
+                    <div className="flex gap-2">
                       <button
                         type="button"
                         disabled={isMemberActionSubmitting}
                         onClick={handleKickTribeMember}
-                        style={{
-                          flex: 1,
-                          height: '50px',
-                          borderRadius: '10px',
-                          border: '2px solid #fca5a5',
-                          background: 'linear-gradient(180deg, #dc2626 0%, #991b1b 100%)',
-                          color: '#ffffff',
-                          fontFamily: 'inherit',
-                          fontSize: '19px',
-                          fontWeight: '900',
-                          cursor: isMemberActionSubmitting ? 'wait' : 'pointer',
-                        }}
+                        className="flex-1 h-12 rounded-xl bg-[#dc2626] text-white font-black text-base sm:text-lg cursor-pointer"
                       >
                         {isMemberActionSubmitting ? 'جاري الطرد...' : 'تأكيد الطرد'}
                       </button>
@@ -7195,18 +4728,7 @@ export default function TribeView({
                         type="button"
                         disabled={isMemberActionSubmitting}
                         onClick={() => setPendingMemberConfirm(null)}
-                        style={{
-                          flex: 1,
-                          height: '50px',
-                          borderRadius: '10px',
-                          border: '2px solid #94a3b8',
-                          background: 'rgba(30, 41, 59, 0.9)',
-                          color: '#f1f5f9',
-                          fontFamily: 'inherit',
-                          fontSize: '19px',
-                          fontWeight: '900',
-                          cursor: 'pointer',
-                        }}
+                        className="flex-1 h-12 rounded-xl border border-[#e0ae4d]/45 bg-[#14203b]/90 text-[#f4f7fc] font-bold text-base sm:text-lg cursor-pointer"
                       >
                         إلغاء
                       </button>
@@ -7222,18 +4744,7 @@ export default function TribeView({
                   setSelectedMemberActionTarget(null);
                   setPendingMemberConfirm(null);
                 }}
-                style={{
-                  width: '100%',
-                  height: '54px',
-                  borderRadius: '14px',
-                  border: '2px solid rgba(226, 232, 240, 0.5)',
-                  background: 'rgba(30, 27, 24, 0.92)',
-                  color: '#f8fafc',
-                  fontFamily: 'inherit',
-                  fontSize: '20px',
-                  fontWeight: '900',
-                  cursor: 'pointer',
-                }}
+                className="w-full h-11 rounded-xl border border-[#e0ae4d]/40 bg-[#091022]/84 backdrop-blur-sm hover:bg-[#14203b]/90 text-[#e2eaf7] font-bold text-base cursor-pointer"
               >
                 إغلاق
               </button>
