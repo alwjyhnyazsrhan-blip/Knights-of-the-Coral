@@ -84,16 +84,6 @@ interface SkySmokeBank {
   spriteIdx: number;
 }
 
-const PIRATE_BAY_HOTSPOTS: FireHotspot[] = [
-  // Main watchtower & wooden village huts on upper-left shore
-  { nx: 0.28, ny: 0.25, scale: 1.15, waterReflectY: 0.36, waterReflectSpan: 0.18, waterReflectWidth: 0.22 },
-  { nx: 0.11, ny: 0.27, scale: 0.90, waterReflectY: 0.39, waterReflectSpan: 0.14, waterReflectWidth: 0.16 },
-  // Secondary bay watchtower
-  { nx: 0.54, ny: 0.25, scale: 0.88, waterReflectY: 0.34, waterReflectSpan: 0.16, waterReflectWidth: 0.16 },
-  // Foreground wooden pier & pirate flag on lower-left beach
-  { nx: 0.22, ny: 0.78, scale: 0.85, waterReflectY: 0.84, waterReflectSpan: 0.12, waterReflectWidth: 0.18 },
-];
-
 const LONDON_HOTSPOTS: FireHotspot[] = [
   { nx: 0.28, ny: 0.27, scale: 1.08, waterReflectY: 0.32, waterReflectSpan: 0.20, waterReflectWidth: 0.24 },
   { nx: 0.85, ny: 0.25, scale: 0.96, waterReflectY: 0.32, waterReflectSpan: 0.18, waterReflectWidth: 0.20 },
@@ -115,6 +105,13 @@ const MOONLIT_BAY_HOTSPOTS: FireHotspot[] = [
   { nx: 0.19, ny: 0.76, scale: 0.84, waterReflectY: 0.82, waterReflectSpan: 0.12, waterReflectWidth: 0.18 },
 ];
 
+const TOKYO_BAY_HOTSPOTS: FireHotspot[] = [
+  { nx: 0.25, ny: 0.34, scale: 0.96, waterReflectY: 0.44, waterReflectSpan: 0.16, waterReflectWidth: 0.20 },
+  { nx: 0.64, ny: 0.26, scale: 1.00, waterReflectY: 0.34, waterReflectSpan: 0.20, waterReflectWidth: 0.18 },
+  { nx: 0.86, ny: 0.27, scale: 0.92, waterReflectY: 0.34, waterReflectSpan: 0.18, waterReflectWidth: 0.20 },
+  { nx: 0.24, ny: 0.77, scale: 0.86, waterReflectY: 0.83, waterReflectSpan: 0.12, waterReflectWidth: 0.18 },
+];
+
 /**
  * Photorealistic harbor-wide burning atmosphere:
  * - Back canvas (zIndex 6): real-time shimmering fire reflections on water, shoreline volumetric smoke plumes,
@@ -123,7 +120,7 @@ const MOONLIT_BAY_HOTSPOTS: FireHotspot[] = [
  *   that float cleanly in front of buildings and ships for genuine 3D depth.
  */
 export const HarborInfernoOverlay: React.FC<HarborInfernoOverlayProps> = ({
-  bgTheme = 'pirate_bay',
+  bgTheme = 'london_day',
   lowGraphics = false,
 }) => {
   const backCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -146,7 +143,9 @@ export const HarborInfernoOverlay: React.FC<HarborInfernoOverlayProps> = ({
         ? GREEN_COAST_HOTSPOTS
         : bgTheme === 'moonlit_bay'
         ? MOONLIT_BAY_HOTSPOTS
-        : PIRATE_BAY_HOTSPOTS;
+        : bgTheme === 'tokyo_bay'
+        ? TOKYO_BAY_HOTSPOTS
+        : LONDON_HOTSPOTS;
 
     // Work at a crisp but mobile-friendly logical resolution scaled to cover the harbor container
     let W = 640;

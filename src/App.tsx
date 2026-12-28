@@ -50,7 +50,7 @@ import {
   applyFishRemovedToFreshnessState,
   computeFishFreshnessMetrics,
 } from './utils/fishFreshness';
-import { SHOP_SHIPS, FISH_REWARD_DATA, getHarborImageUrl, FISH_HOUSE_LEVELS, getFishHouseImageUrl, getFishHouseCapacity, getFishHouseUpgradeCost, getFishHouseUpgradeDurationMs, formatFishHouseUpgradeDuration, getFishHouseSkipGemCost, getShipCapacity, getShipBaseCapacity, getShipEnergyCatchStats, getSubmarineDisplayTier, getSubmarineTag, getSubmarineUpgradeRule, getSubmarineFishInfo, rollSubmarineFishCatch, getFishImageUrl, getFishRewardForShip, getFishUnitPrice, getShipMaxHeart, normalizeShipEnergyToCargo, calculateWeaponShipDamage, GOLD_COIN_ICON, GEM_ICON, WAREHOUSE_BG, SHIP_BACKGROUND_IMAGE, PIRATE_SHOP_BG, WEAPON_SMALL_MISSILE_ICON, WEAPON_SMALL_MISSILE_BG, WEAPON_MEDIUM_MISSILE_ICON, WEAPON_MEDIUM_MISSILE_BG, WEAPON_LARGE_MISSILE_ICON, WEAPON_LARGE_MISSILE_BG, WEAPON_MEDIA_BOMB_ICON, WEAPON_MEDIA_BOMB_BG, WEAPON_ATOMIC_BOMB_ICON, WEAPON_ATOMIC_BOMB_BG, SHIP_GUARDIAN_ICON, SHIP_GUARDIAN_BG, FIXER_SMALL_ICON, FIXER_SMALL_BG, FIXER_MEDIUM_ICON, FIXER_MEDIUM_BG, FIXER_LARGE_ICON, FIXER_LARGE_BG, FIXER_LEGENDARY_ICON, FIXER_LEGENDARY_BG, SAILOR_ICON, SAILOR_BG, GOLDEN_HUNTER_ICON, GOLDEN_HUNTER_BG, MARKET_EXPERT_ICON, MARKET_EXPERT_BG, LUCK_PIRATE_ICON, LUCK_PIRATE_BG, SHIP_PILOT_ICON, SHIP_PILOT_BG, SHIP_THIEF_ICON, SHIP_THIEF_BG, CREW_SHOP_ITEMS, WEAPONS_DATA, HARBOR_BACKGROUNDS, DEFAULT_BG_THEME, VALID_BG_THEMES, PIRATE_BAY_NIGHT_BG, isHarborNightTime, getHarborBackgroundUrl, getHarborThemeLayout, resolveCanonicalHarborBgId, isHarborBackgroundOwned, FLEET_POKEDEX_CATALOG, resolvePokedexFishId, FISH_FREEZE_CARD_ID, FISH_FREEZE_CARD_DURATION_MS } from './data';
+import { SHOP_SHIPS, FISH_REWARD_DATA, getHarborImageUrl, FISH_HOUSE_LEVELS, getFishHouseImageUrl, getFishHouseCapacity, getFishHouseUpgradeCost, getFishHouseUpgradeDurationMs, formatFishHouseUpgradeDuration, getFishHouseSkipGemCost, getShipCapacity, getShipBaseCapacity, getShipEnergyCatchStats, getSubmarineDisplayTier, getSubmarineTag, getSubmarineUpgradeRule, getSubmarineFishInfo, rollSubmarineFishCatch, getFishImageUrl, getFishRewardForShip, getFishUnitPrice, getShipMaxHeart, normalizeShipEnergyToCargo, calculateWeaponShipDamage, GOLD_COIN_ICON, GEM_ICON, WAREHOUSE_BG, SHIP_BACKGROUND_IMAGE, PIRATE_SHOP_BG, WEAPON_SMALL_MISSILE_ICON, WEAPON_SMALL_MISSILE_BG, WEAPON_MEDIUM_MISSILE_ICON, WEAPON_MEDIUM_MISSILE_BG, WEAPON_LARGE_MISSILE_ICON, WEAPON_LARGE_MISSILE_BG, WEAPON_MEDIA_BOMB_ICON, WEAPON_MEDIA_BOMB_BG, WEAPON_ATOMIC_BOMB_ICON, WEAPON_ATOMIC_BOMB_BG, SHIP_GUARDIAN_ICON, SHIP_GUARDIAN_BG, FIXER_SMALL_ICON, FIXER_SMALL_BG, FIXER_MEDIUM_ICON, FIXER_MEDIUM_BG, FIXER_LARGE_ICON, FIXER_LARGE_BG, FIXER_LEGENDARY_ICON, FIXER_LEGENDARY_BG, SAILOR_ICON, SAILOR_BG, GOLDEN_HUNTER_ICON, GOLDEN_HUNTER_BG, MARKET_EXPERT_ICON, MARKET_EXPERT_BG, LUCK_PIRATE_ICON, LUCK_PIRATE_BG, SHIP_PILOT_ICON, SHIP_PILOT_BG, SHIP_THIEF_ICON, SHIP_THIEF_BG, CREW_SHOP_ITEMS, WEAPONS_DATA, HARBOR_BACKGROUNDS, DEFAULT_BG_THEME, VALID_BG_THEMES, isHarborNightTime, getHarborBackgroundUrl, getHarborThemeLayout, resolveCanonicalHarborBgId, isHarborBackgroundOwned, FLEET_POKEDEX_CATALOG, resolvePokedexFishId, FISH_FREEZE_CARD_ID, FISH_FREEZE_CARD_DURATION_MS } from './data';
 import { CARGO_SHIPS_BUNDLE, CARGO_SHIP_FISH } from './data/rechargeCatalog';
 import { validateAllThreeShipsFishing } from './utils/attackValidation';
 import { isAttackChatMessage, isTribeChatMessage, shouldHideFromGeneralChat, buildPrivateChannel, parsePrivateChannel } from './utils/chatFilter';
@@ -146,6 +146,17 @@ import HarborInfernoOverlay from './components/HarborInfernoOverlay';
 import HarborLoadingScreen from './components/HarborLoadingScreen';
 import { TribeMonsterHarborBattle } from './components/TribeMonsterHarborBattle';
 import tribeMonsterIconImg from './assets/images/tribe_monster_icon_v2.webp';
+import { DragonHarborCompanion, DragonHarborStrikeOverlay, DragonStrikeWeaponType } from './components/DragonHarborCompanion';
+import { DragonSystemModal, DragonViewTab } from './components/DragonSystemModal';
+import {
+  DragonElement,
+  DragonState,
+  loadDragonState,
+  saveDragonState,
+  computeDragonPvpCombat,
+  getDragonPvpCapabilities,
+  normalizeDragonState,
+} from './utils/dragonSystem';
 import {
   ClanNavIcon,
   RankNavIcon,
@@ -951,6 +962,73 @@ export default function App() {
     damage: number;
     phase: 'flying' | 'impact';
   } | null>(null);
+  const [visitedDragonStrikeOverlay, setVisitedDragonStrikeOverlay] = useState<{
+    dragonAtkBonus: number;
+    dragonDefBlocked: number;
+    attackerElement: DragonElement;
+    defenderElement: DragonElement;
+    targetX: string;
+    targetY: string;
+    weaponType?: DragonStrikeWeaponType;
+    impactDelayMs?: number;
+    key: number;
+  } | null>(null);
+  const visitedDragonStrikeTimerRef = useRef<number | null>(null);
+  const triggerVisitedDragonStrike = useCallback((overlay: {
+    dragonAtkBonus: number;
+    dragonDefBlocked: number;
+    attackerElement: DragonElement;
+    defenderElement: DragonElement;
+    targetX: string;
+    targetY: string;
+    weaponType?: DragonStrikeWeaponType;
+    impactDelayMs?: number;
+  }) => {
+    if (overlay.dragonAtkBonus <= 0 && overlay.dragonDefBlocked <= 0 && !overlay.weaponType) return;
+    if (visitedDragonStrikeTimerRef.current) {
+      window.clearTimeout(visitedDragonStrikeTimerRef.current);
+    }
+    const flightDuration = Math.max(2100, (overlay.impactDelayMs || 900) + 1400);
+    setVisitedDragonStrikeOverlay({ ...overlay, key: Date.now() });
+    visitedDragonStrikeTimerRef.current = window.setTimeout(() => {
+      setVisitedDragonStrikeOverlay(null);
+      visitedDragonStrikeTimerRef.current = null;
+    }, flightDuration);
+  }, []);
+
+  const [ownDragonStrikeOverlay, setOwnDragonStrikeOverlay] = useState<{
+    dragonAtkBonus: number;
+    dragonDefBlocked: number;
+    attackerElement: DragonElement;
+    defenderElement: DragonElement;
+    targetX: string;
+    targetY: string;
+    weaponType?: DragonStrikeWeaponType;
+    impactDelayMs?: number;
+    key: number;
+  } | null>(null);
+  const ownDragonStrikeTimerRef = useRef<number | null>(null);
+  const triggerOwnDragonStrike = useCallback((overlay: {
+    dragonAtkBonus: number;
+    dragonDefBlocked: number;
+    attackerElement: DragonElement;
+    defenderElement: DragonElement;
+    targetX: string;
+    targetY: string;
+    weaponType?: DragonStrikeWeaponType;
+    impactDelayMs?: number;
+  }) => {
+    if (overlay.dragonAtkBonus <= 0 && overlay.dragonDefBlocked <= 0 && !overlay.weaponType) return;
+    if (ownDragonStrikeTimerRef.current) {
+      window.clearTimeout(ownDragonStrikeTimerRef.current);
+    }
+    const flightDuration = Math.max(2100, (overlay.impactDelayMs || 900) + 1400);
+    setOwnDragonStrikeOverlay({ ...overlay, key: Date.now() });
+    ownDragonStrikeTimerRef.current = window.setTimeout(() => {
+      setOwnDragonStrikeOverlay(null);
+      ownDragonStrikeTimerRef.current = null;
+    }, flightDuration);
+  }, []);
   const [isOwnHarborShaking, setIsOwnHarborShaking] = useState<boolean>(false);
   const [incomingAttackAlert, setIncomingAttackAlert] = useState<{
     id: string;
@@ -1205,6 +1283,23 @@ export default function App() {
     };
   }, []);
   const [profileTheme, setProfileTheme] = useState<string>('default');
+
+  // --- Dragon Companion System (نظام التنين) ---
+  const [dragonState, setDragonState] = useState<DragonState>(() =>
+    loadDragonState(auth.currentUser?.uid)
+  );
+  const dragonStateRef = useRef<DragonState>(dragonState);
+  const [showDragonModal, setShowDragonModal] = useState<boolean>(false);
+  const [dragonModalView, setDragonModalView] = useState<DragonViewTab>('home');
+
+  useEffect(() => {
+    setDragonState(loadDragonState(currentUser?.uid));
+  }, [currentUser?.uid]);
+
+  useEffect(() => {
+    dragonStateRef.current = dragonState;
+    saveDragonState(dragonState, currentUser?.uid);
+  }, [dragonState, currentUser?.uid]);
 
   // --- Crew Services ---
   const [crewServices, setCrewServices] = useState<Record<string, any>>(DEFAULT_CREW_SERVICES);
@@ -2526,7 +2621,19 @@ export default function App() {
     isAtomicBomb?: boolean;
     burnsPort?: boolean;
     extraUserPatch?: Record<string, any>;
-  }): Promise<{ ships: any[]; portDestroyed: boolean; blackDeathHits: number; updatedAt: string; dealtDamage: number } | null> => {
+    attackerDragon?: DragonState | null;
+  }): Promise<{
+    ships: any[];
+    portDestroyed: boolean;
+    blackDeathHits: number;
+    updatedAt: string;
+    dealtDamage: number;
+    baseWeaponDamage: number;
+    dragonAtkBonus: number;
+    dragonDefBlocked: number;
+    attackerElement: DragonElement;
+    defenderElement: DragonElement;
+  } | null> => {
     const cleanTargetId = resolveCanonicalUid(params.targetDocId);
     if (!cleanTargetId || cleanTargetId.startsWith('rival_')) return null;
     if (auth.currentUser && cleanTargetId === auth.currentUser.uid) return null;
@@ -2535,6 +2642,16 @@ export default function App() {
       return await runSerializedUserDocOp(cleanTargetId, async () => {
         const freshDoc = await getUserDoc(cleanTargetId);
         if (!freshDoc) return null;
+
+        const defenderDragon = normalizeDragonState(freshDoc.dragonState);
+        const effectiveAttackerDragon =
+          params.attackerDragon !== undefined ? params.attackerDragon : dragonStateRef.current;
+        const pvpCombat = computeDragonPvpCombat({
+          baseWeaponDamage: params.damage,
+          attackerDragon: effectiveAttackerDragon,
+          defenderDragon,
+        });
+        const effectiveStrikeDamage = pvpCombat.netDamage;
 
         const baseShips = (Array.isArray(freshDoc.ships) && freshDoc.ships.length > 0)
           ? freshDoc.ships
@@ -2558,8 +2675,8 @@ export default function App() {
 
           const maxH = getShipMaxHeart(normalized);
           const currentHeart = typeof normalized.heart === 'number' ? Math.min(Math.max(0, normalized.heart), maxH) : maxH;
-          const newHeart = Math.max(0, currentHeart - params.damage);
-          maxDealt = Math.max(maxDealt, params.damage);
+          const newHeart = Math.max(0, currentHeart - effectiveStrikeDamage);
+          maxDealt = Math.max(maxDealt, effectiveStrikeDamage);
           return {
             ...normalized,
             maxHeart: maxH,
@@ -2607,7 +2724,12 @@ export default function App() {
           portDestroyed: nextPortDestroyed,
           blackDeathHits: nextBlackDeathHits,
           updatedAt: savedIso,
-          dealtDamage: maxDealt || params.damage
+          dealtDamage: maxDealt || effectiveStrikeDamage,
+          baseWeaponDamage: pvpCombat.baseWeaponDamage,
+          dragonAtkBonus: pvpCombat.dragonAtkBonus,
+          dragonDefBlocked: pvpCombat.dragonDefBlocked,
+          attackerElement: pvpCombat.attackerElement,
+          defenderElement: pvpCombat.defenderElement,
         };
       });
     } catch (err) {
@@ -3517,9 +3639,36 @@ export default function App() {
     });
 
     const flatDamage = 1000;
-    let smallDealtDamage = 0;
+    const smallCombatPreview = computeDragonPvpCombat({
+      baseWeaponDamage: flatDamage,
+      attackerDragon: dragonStateRef.current,
+      defenderDragon: normalizeDragonState(targetSnapshot?.dragonState),
+    });
+    let smallDealtDamage = smallCombatPreview.netDamage;
+    let smallDragonAtkBonus = smallCombatPreview.dragonAtkBonus;
+    let smallDragonDefBlocked = smallCombatPreview.dragonDefBlocked;
     let smallImpactDone = false;
-    let smallPersistedResult: { ships: any[]; portDestroyed: boolean; updatedAt: string; dealtDamage: number } | null = null;
+    let smallPersistedResult: {
+      ships: any[];
+      portDestroyed: boolean;
+      updatedAt: string;
+      dealtDamage: number;
+      dragonAtkBonus: number;
+      dragonDefBlocked: number;
+      attackerElement: DragonElement;
+      defenderElement: DragonElement;
+    } | null = null;
+
+    triggerVisitedDragonStrike({
+      dragonAtkBonus: smallCombatPreview.dragonAtkBonus,
+      dragonDefBlocked: smallCombatPreview.dragonDefBlocked,
+      attackerElement: smallCombatPreview.attackerElement,
+      defenderElement: smallCombatPreview.defenderElement,
+      targetX: targetLeft,
+      targetY: targetTop,
+      weaponType: 'ROCKET_SMALL',
+      impactDelayMs: 750,
+    });
 
     const targetIdxForState = targetShip?.id ? baseShips.findIndex((s: any) => s.id === targetShip.id) : 0;
     const resolvedIdxForState = targetIdxForState >= 0 ? targetIdxForState : 0;
@@ -3533,7 +3682,7 @@ export default function App() {
         const normalized = normalizeShipEnergyToCargo(s, false);
         if (idx === resolvedTargetIdx) {
           const maxH = getShipMaxHeart(normalized);
-          const dmg = flatDamage;
+          const dmg = smallCombatPreview.netDamage;
           smallDealtDamage = dmg;
           const currentHeart = typeof normalized.heart === 'number' ? Math.min(normalized.heart, maxH) : maxH;
           const newHeart = Math.max(0, currentHeart - dmg);
@@ -3542,26 +3691,8 @@ export default function App() {
         return normalized;
       });
 
-      const targetShipSunk = computedShips[resolvedTargetIdx]?.heart <= 0;
-
+      const targetShipSunkFallback = computedShips[resolvedTargetIdx]?.heart <= 0;
       const nowTime = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
-      const newReport = {
-        id: `rocket_small_${Date.now()}`,
-        opponent: username,
-        opponentName: username,
-        opponentAvatar: avatar || '☠️',
-        type: 'defense',
-        result: 'defeat',
-        isVictory: false,
-        goldChange: 0,
-        time: nowTime,
-        date: new Date().toISOString(),
-        title: targetShipSunk ? '🔥 تم تدمير إحدى سفنك بصاروخ صغير!' : '🚀 استهداف سفينتك بصاروخ صغير!',
-        log: [
-          `🚀 قام القبطان @${username} باستهداف سفينتك (${targetShip.name || 'سفينة الأسطول'}) بصاروخ صغير ملحقاً ضرر ${smallDealtDamage.toLocaleString()} من الطاقة!`,
-          targetShipSunk ? `🔥 احترق هيكل السفينة المستهدفة (${targetShip.name || 'سفينة الأسطول'}) وتوقفت عن الإبحار.` : `⚠️ قم بصيانة وإصلاح أضرار هيكل السفينة فوراً.`
-        ]
-      };
 
       void (async () => {
         const persisted = await persistTargetHarborDamage({
@@ -3570,9 +3701,42 @@ export default function App() {
           targetShipId: resolvedTargetShipId,
           targetShipIndex: resolvedTargetIdx,
           allShips: false,
+          attackerDragon: dragonStateRef.current,
         });
         smallPersistedResult = persisted;
+        const confirmedDmg = persisted ? persisted.dealtDamage : smallDealtDamage;
+        const confirmedAtkBonus = persisted ? persisted.dragonAtkBonus : smallDragonAtkBonus;
+        const confirmedDefBlocked = persisted ? persisted.dragonDefBlocked : smallDragonDefBlocked;
+        const confirmedAtkElem = persisted ? persisted.attackerElement : smallCombatPreview.attackerElement;
+        const confirmedDefElem = persisted ? persisted.defenderElement : smallCombatPreview.defenderElement;
+        smallDealtDamage = confirmedDmg;
+        smallDragonAtkBonus = confirmedAtkBonus;
+        smallDragonDefBlocked = confirmedDefBlocked;
+
+        const targetShipSunk = persisted
+          ? (persisted.ships[resolvedTargetIdx]?.heart ?? 0) <= 0
+          : targetShipSunkFallback;
+
+        const newReport = {
+          id: `rocket_small_${Date.now()}`,
+          opponent: username,
+          opponentName: username,
+          opponentAvatar: avatar || '☠️',
+          type: 'defense',
+          result: 'defeat',
+          isVictory: false,
+          goldChange: 0,
+          time: nowTime,
+          date: new Date().toISOString(),
+          title: targetShipSunk ? '🔥 تم تدمير إحدى سفنك بصاروخ صغير!' : '🚀 استهداف سفينتك بصاروخ صغير!',
+          log: [
+            `🚀 قام القبطان @${username} باستهداف سفينتك (${targetShip.name || 'سفينة الأسطول'}) بصاروخ صغير${confirmedAtkBonus > 0 ? ` + هجوم التنين (+${confirmedAtkBonus.toLocaleString()})` : ''}${confirmedDefBlocked > 0 ? `، وتصدّى تنينك لـ ${confirmedDefBlocked.toLocaleString()} ضرر` : ''}، صافي الضرر: ${confirmedDmg.toLocaleString()} من الطاقة!`,
+            targetShipSunk ? `🔥 احترق هيكل السفينة المستهدفة (${targetShip.name || 'سفينة الأسطول'}) وتوقفت عن الإبحار.` : `⚠️ قم بصيانة وإصلاح أضرار هيكل السفينة فوراً.`
+          ]
+        };
+
         if (persisted && smallImpactDone) {
+          setLastRocketDamage(confirmedDmg);
           setInspectedPlayer((prev: any) => prev && getTargetDefenderId(prev) === targetDocId
             ? { ...prev, ships: persisted.ships, portDestroyed: persisted.portDestroyed, updatedAt: persisted.updatedAt }
             : prev
@@ -3584,7 +3748,13 @@ export default function App() {
           ));
         }
         await createHarborEvent(targetDocId, 'ROCKET_SMALL', {
-          damage: smallDealtDamage,
+          damage: confirmedDmg,
+          baseWeaponDamage: flatDamage,
+          dragonAtkBonus: confirmedAtkBonus,
+          dragonDefBlocked: confirmedDefBlocked,
+          attackerElement: confirmedAtkElem,
+          defenderElement: confirmedDefElem,
+          netDamageApplied: true,
           targetShipId: resolvedTargetShipId,
           targetShipIndex: resolvedTargetIdx,
           targetX: targetLeft,
@@ -3611,11 +3781,15 @@ export default function App() {
 
       playSmallRocketExplosionSound();
 
-      if (targetDocId) {
-        setLastRocketDamage(smallDealtDamage || 1000);
+      const confirmed = smallPersistedResult;
+      const effectiveShownDamage = confirmed ? confirmed.dealtDamage : smallDealtDamage;
+      const effectiveAtkBonus = confirmed ? confirmed.dragonAtkBonus : smallDragonAtkBonus;
+      const effectiveDefBlocked = confirmed ? confirmed.dragonDefBlocked : smallDragonDefBlocked;
 
-        if (smallPersistedResult) {
-          const confirmed = smallPersistedResult;
+      if (targetDocId) {
+        setLastRocketDamage(effectiveShownDamage || flatDamage);
+
+        if (confirmed) {
           setInspectedPlayer((prev: any) => prev && getTargetDefenderId(prev) === targetDocId
             ? { ...prev, ships: confirmed.ships, portDestroyed: confirmed.portDestroyed, updatedAt: confirmed.updatedAt }
             : prev
@@ -3627,13 +3801,13 @@ export default function App() {
           ));
         } else {
           setInspectedPlayer((prev: any) => prev && getTargetDefenderId(prev) === targetDocId
-            ? applyWeaponDamageToPlayerState(prev, flatDamage, resolvedShipIdForState, resolvedIdxForState, false)
+            ? applyWeaponDamageToPlayerState(prev, effectiveShownDamage, resolvedShipIdForState, resolvedIdxForState, false)
             : prev
           );
 
           setRealPlayers(prev => prev.map(p => {
             if (getTargetDefenderId(p) === targetDocId || p.id === targetDocId || p.userId === targetDocId) {
-              return applyWeaponDamageToPlayerState(p, flatDamage, resolvedShipIdForState, resolvedIdxForState, false);
+              return applyWeaponDamageToPlayerState(p, effectiveShownDamage, resolvedShipIdForState, resolvedIdxForState, false);
             }
             return p;
           }));
@@ -3642,7 +3816,7 @@ export default function App() {
 
       const tribePts = awardTribeAttackPoints(targetSnapshot, targetDocId, TRIBE_PVP_POINTS.smallRocket, 'قصف بصاروخ صغير');
       showToast(
-        `💥 تم إطلاق الصاروخ الصغير وإصابة السفينة بضرر ${(smallDealtDamage || flatDamage).toLocaleString()} من الطاقة${tribePts > 0 ? ` (+${tribePts.toLocaleString()} في قوة القبيلة)` : ''}!`,
+        `💥 تم إطلاق الصاروخ الصغير وإصابة السفينة بصافي ضرر ${effectiveShownDamage.toLocaleString()} طاقة${effectiveAtkBonus > 0 ? ` (🐉 +${effectiveAtkBonus.toLocaleString()} من التنين)` : ''}${effectiveDefBlocked > 0 ? ` (🛡️ تصدى تنين الخصم لـ ${effectiveDefBlocked.toLocaleString()})` : ''}${tribePts > 0 ? ` (+${tribePts.toLocaleString()} في قوة القبيلة)` : ''}!`,
         "success"
       );
 
@@ -3712,9 +3886,36 @@ export default function App() {
     });
 
     const flatDamage = 5000;
-    let medDealtDamage = 0;
+    const medCombatPreview = computeDragonPvpCombat({
+      baseWeaponDamage: flatDamage,
+      attackerDragon: dragonStateRef.current,
+      defenderDragon: normalizeDragonState(targetSnapshot?.dragonState),
+    });
+    let medDealtDamage = medCombatPreview.netDamage;
+    let medDragonAtkBonus = medCombatPreview.dragonAtkBonus;
+    let medDragonDefBlocked = medCombatPreview.dragonDefBlocked;
     let medImpactDone = false;
-    let medPersistedResult: { ships: any[]; portDestroyed: boolean; updatedAt: string; dealtDamage: number } | null = null;
+    let medPersistedResult: {
+      ships: any[];
+      portDestroyed: boolean;
+      updatedAt: string;
+      dealtDamage: number;
+      dragonAtkBonus: number;
+      dragonDefBlocked: number;
+      attackerElement: DragonElement;
+      defenderElement: DragonElement;
+    } | null = null;
+
+    triggerVisitedDragonStrike({
+      dragonAtkBonus: medCombatPreview.dragonAtkBonus,
+      dragonDefBlocked: medCombatPreview.dragonDefBlocked,
+      attackerElement: medCombatPreview.attackerElement,
+      defenderElement: medCombatPreview.defenderElement,
+      targetX: targetLeft,
+      targetY: targetTop,
+      weaponType: 'ROCKET_MEDIUM',
+      impactDelayMs: 900,
+    });
 
     const medTargetIdx = targetShip?.id ? baseShips.findIndex((s: any) => s.id === targetShip.id) : 0;
     const medResolvedIdx = medTargetIdx >= 0 ? medTargetIdx : 0;
@@ -3728,7 +3929,7 @@ export default function App() {
         const normalized = normalizeShipEnergyToCargo(s, false);
         if (idx === resolvedTargetIdx) {
           const maxH = getShipMaxHeart(normalized);
-          const dmg = flatDamage;
+          const dmg = medCombatPreview.netDamage;
           medDealtDamage = dmg;
           const currentHeart = typeof normalized.heart === 'number' ? Math.min(normalized.heart, maxH) : maxH;
           const newHeart = Math.max(0, currentHeart - dmg);
@@ -3737,26 +3938,8 @@ export default function App() {
         return normalized;
       });
 
-      const targetShipSunk = computedShips[resolvedTargetIdx]?.heart <= 0;
-
+      const targetShipSunkFallback = computedShips[resolvedTargetIdx]?.heart <= 0;
       const nowTime = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
-      const newReport = {
-        id: `rocket_med_${Date.now()}`,
-        opponent: username,
-        opponentName: username,
-        opponentAvatar: avatar || '☠️',
-        type: 'defense',
-        result: 'defeat',
-        isVictory: false,
-        goldChange: 0,
-        time: nowTime,
-        date: new Date().toISOString(),
-        title: targetShipSunk ? '🔥 تم تدمير إحدى سفنك بصاروخ متوسط!' : '🚀 استهداف سفينتك بصاروخ متوسط!',
-        log: [
-          `🚀 قام القبطان @${username} باستهداف سفينتك (${targetShip.name || 'سفينة الأسطول'}) بصاروخ متوسط ملحقاً ضرر ${medDealtDamage.toLocaleString()} من الطاقة!`,
-          targetShipSunk ? `🔥 احترق هيكل السفينة المستهدفة (${targetShip.name || 'سفينة الأسطول'}) وتوقفت عن الإبحار.` : `⚠️ قم بصيانة وإصلاح أضرار هيكل السفينة فوراً.`
-        ]
-      };
 
       void (async () => {
         const persisted = await persistTargetHarborDamage({
@@ -3765,9 +3948,42 @@ export default function App() {
           targetShipId: resolvedTargetShipId,
           targetShipIndex: resolvedTargetIdx,
           allShips: false,
+          attackerDragon: dragonStateRef.current,
         });
         medPersistedResult = persisted;
+        const confirmedDmg = persisted ? persisted.dealtDamage : medDealtDamage;
+        const confirmedAtkBonus = persisted ? persisted.dragonAtkBonus : medDragonAtkBonus;
+        const confirmedDefBlocked = persisted ? persisted.dragonDefBlocked : medDragonDefBlocked;
+        const confirmedAtkElem = persisted ? persisted.attackerElement : medCombatPreview.attackerElement;
+        const confirmedDefElem = persisted ? persisted.defenderElement : medCombatPreview.defenderElement;
+        medDealtDamage = confirmedDmg;
+        medDragonAtkBonus = confirmedAtkBonus;
+        medDragonDefBlocked = confirmedDefBlocked;
+
+        const targetShipSunk = persisted
+          ? (persisted.ships[resolvedTargetIdx]?.heart ?? 0) <= 0
+          : targetShipSunkFallback;
+
+        const newReport = {
+          id: `rocket_med_${Date.now()}`,
+          opponent: username,
+          opponentName: username,
+          opponentAvatar: avatar || '☠️',
+          type: 'defense',
+          result: 'defeat',
+          isVictory: false,
+          goldChange: 0,
+          time: nowTime,
+          date: new Date().toISOString(),
+          title: targetShipSunk ? '🔥 تم تدمير إحدى سفنك بصاروخ متوسط!' : '🚀 استهداف سفينتك بصاروخ متوسط!',
+          log: [
+            `🚀 قام القبطان @${username} باستهداف سفينتك (${targetShip.name || 'سفينة الأسطول'}) بصاروخ متوسط${confirmedAtkBonus > 0 ? ` + هجوم التنين (+${confirmedAtkBonus.toLocaleString()})` : ''}${confirmedDefBlocked > 0 ? `، وتصدّى تنينك لـ ${confirmedDefBlocked.toLocaleString()} ضرر` : ''}، صافي الضرر: ${confirmedDmg.toLocaleString()} من الطاقة!`,
+            targetShipSunk ? `🔥 احترق هيكل السفينة المستهدفة (${targetShip.name || 'سفينة الأسطول'}) وتوقفت عن الإبحار.` : `⚠️ قم بصيانة وإصلاح أضرار هيكل السفينة فوراً.`
+          ]
+        };
+
         if (persisted && medImpactDone) {
+          setLastRocketDamage(confirmedDmg);
           setInspectedPlayer((prev: any) => prev && getTargetDefenderId(prev) === targetDocId
             ? { ...prev, ships: persisted.ships, portDestroyed: persisted.portDestroyed, updatedAt: persisted.updatedAt }
             : prev
@@ -3779,7 +3995,13 @@ export default function App() {
           ));
         }
         await createHarborEvent(targetDocId, 'ROCKET_MEDIUM', {
-          damage: medDealtDamage,
+          damage: confirmedDmg,
+          baseWeaponDamage: flatDamage,
+          dragonAtkBonus: confirmedAtkBonus,
+          dragonDefBlocked: confirmedDefBlocked,
+          attackerElement: confirmedAtkElem,
+          defenderElement: confirmedDefElem,
+          netDamageApplied: true,
           targetShipId: resolvedTargetShipId,
           targetShipIndex: resolvedTargetIdx,
           targetX: targetLeft,
@@ -3806,11 +4028,15 @@ export default function App() {
 
       playMediumRocketExplosionSound();
 
-      if (targetDocId) {
-        setLastRocketDamage(medDealtDamage || 5000);
+      const confirmed = medPersistedResult;
+      const effectiveShownDamage = confirmed ? confirmed.dealtDamage : medDealtDamage;
+      const effectiveAtkBonus = confirmed ? confirmed.dragonAtkBonus : medDragonAtkBonus;
+      const effectiveDefBlocked = confirmed ? confirmed.dragonDefBlocked : medDragonDefBlocked;
 
-        if (medPersistedResult) {
-          const confirmed = medPersistedResult;
+      if (targetDocId) {
+        setLastRocketDamage(effectiveShownDamage || flatDamage);
+
+        if (confirmed) {
           setInspectedPlayer((prev: any) => prev && getTargetDefenderId(prev) === targetDocId
             ? { ...prev, ships: confirmed.ships, portDestroyed: confirmed.portDestroyed, updatedAt: confirmed.updatedAt }
             : prev
@@ -3822,13 +4048,13 @@ export default function App() {
           ));
         } else {
           setInspectedPlayer((prev: any) => prev && getTargetDefenderId(prev) === targetDocId
-            ? applyWeaponDamageToPlayerState(prev, flatDamage, medResolvedShipId, medResolvedIdx, false)
+            ? applyWeaponDamageToPlayerState(prev, effectiveShownDamage, medResolvedShipId, medResolvedIdx, false)
             : prev
           );
 
           setRealPlayers(prev => prev.map(p => {
             if (getTargetDefenderId(p) === targetDocId || p.id === targetDocId || p.userId === targetDocId) {
-              return applyWeaponDamageToPlayerState(p, flatDamage, medResolvedShipId, medResolvedIdx, false);
+              return applyWeaponDamageToPlayerState(p, effectiveShownDamage, medResolvedShipId, medResolvedIdx, false);
             }
             return p;
           }));
@@ -3837,7 +4063,7 @@ export default function App() {
 
       const tribePts = awardTribeAttackPoints(targetSnapshot, targetDocId, TRIBE_PVP_POINTS.mediumRocket, 'قصف بصاروخ متوسط');
       showToast(
-        `💥 تم إطلاق الصاروخ المتوسط وإصابة السفينة بضرر ${(medDealtDamage || flatDamage).toLocaleString()} من الطاقة${tribePts > 0 ? ` (+${tribePts.toLocaleString()} في قوة القبيلة)` : ''}!`,
+        `💥 تم إطلاق الصاروخ المتوسط وإصابة السفينة بصافي ضرر ${effectiveShownDamage.toLocaleString()} طاقة${effectiveAtkBonus > 0 ? ` (🐉 +${effectiveAtkBonus.toLocaleString()} من التنين)` : ''}${effectiveDefBlocked > 0 ? ` (🛡️ تصدى تنين الخصم لـ ${effectiveDefBlocked.toLocaleString()})` : ''}${tribePts > 0 ? ` (+${tribePts.toLocaleString()} في قوة القبيلة)` : ''}!`,
         "success"
       );
 
@@ -3907,9 +4133,36 @@ export default function App() {
     });
 
     const flatDamage = 10000;
-    let primaryDealtDamage = 0;
+    const largeCombatPreview = computeDragonPvpCombat({
+      baseWeaponDamage: flatDamage,
+      attackerDragon: dragonStateRef.current,
+      defenderDragon: normalizeDragonState(targetSnapshot?.dragonState),
+    });
+    let primaryDealtDamage = largeCombatPreview.netDamage;
+    let largeDragonAtkBonus = largeCombatPreview.dragonAtkBonus;
+    let largeDragonDefBlocked = largeCombatPreview.dragonDefBlocked;
     let largeImpactDone = false;
-    let largePersistedResult: { ships: any[]; portDestroyed: boolean; updatedAt: string; dealtDamage: number } | null = null;
+    let largePersistedResult: {
+      ships: any[];
+      portDestroyed: boolean;
+      updatedAt: string;
+      dealtDamage: number;
+      dragonAtkBonus: number;
+      dragonDefBlocked: number;
+      attackerElement: DragonElement;
+      defenderElement: DragonElement;
+    } | null = null;
+
+    triggerVisitedDragonStrike({
+      dragonAtkBonus: largeCombatPreview.dragonAtkBonus,
+      dragonDefBlocked: largeCombatPreview.dragonDefBlocked,
+      attackerElement: largeCombatPreview.attackerElement,
+      defenderElement: largeCombatPreview.defenderElement,
+      targetX: targetLeft,
+      targetY: targetTop,
+      weaponType: 'ROCKET_LARGE',
+      impactDelayMs: 1200,
+    });
 
     const largeTargetIdx = targetShip?.id ? baseShips.findIndex((s: any) => s.id === targetShip.id) : 0;
     const largeResolvedIdx = largeTargetIdx >= 0 ? largeTargetIdx : 0;
@@ -3923,7 +4176,7 @@ export default function App() {
         const normalized = normalizeShipEnergyToCargo(s, false);
         if (idx === resolvedTargetIdx) {
           const maxH = getShipMaxHeart(normalized);
-          const dmg = flatDamage;
+          const dmg = largeCombatPreview.netDamage;
           primaryDealtDamage = dmg;
           const currentHeart = typeof normalized.heart === 'number' ? Math.min(normalized.heart, maxH) : maxH;
           const newHeart = Math.max(0, currentHeart - dmg);
@@ -3938,26 +4191,8 @@ export default function App() {
         return normalized;
       });
 
-      const targetShipSunk = computedShips[resolvedTargetIdx]?.heart <= 0;
-
+      const targetShipSunkFallback = computedShips[resolvedTargetIdx]?.heart <= 0;
       const nowTime = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
-      const newReport = {
-        id: `rocket_large_${Date.now()}`,
-        opponent: username,
-        opponentName: username,
-        opponentAvatar: avatar || '☠️',
-        type: 'defense',
-        result: 'defeat',
-        isVictory: false,
-        goldChange: 0,
-        time: nowTime,
-        date: new Date().toISOString(),
-        title: targetShipSunk ? '🔥 تم تدمير إحدى سفنك بصاروخ كبير!' : '🚀 قصف صاروخي فتاك على سفينتك!',
-        log: [
-          `🚀 قصف القبطان @${username} سفينتك (${targetShip.name || 'سفينة الأسطول'}) بصاروخ كبير مدمّر ملحقاً ضرر ${primaryDealtDamage.toLocaleString()} من الطاقة!`,
-          targetShipSunk ? `🔥 احترق هيكل السفينة المستهدفة (${targetShip.name || 'سفينة الأسطول'}) بالكامل وتوقفت عن الإبحار.` : `⚠️ تعرضت السفينة المستهدفة لأضرار جسيمة، توجه للصيانة والإصلاح فوراً.`
-        ]
-      };
 
       void (async () => {
         const persisted = await persistTargetHarborDamage({
@@ -3966,9 +4201,42 @@ export default function App() {
           targetShipId: resolvedTargetShipId,
           targetShipIndex: resolvedTargetIdx,
           allShips: false,
+          attackerDragon: dragonStateRef.current,
         });
         largePersistedResult = persisted;
+        const confirmedDmg = persisted ? persisted.dealtDamage : primaryDealtDamage;
+        const confirmedAtkBonus = persisted ? persisted.dragonAtkBonus : largeDragonAtkBonus;
+        const confirmedDefBlocked = persisted ? persisted.dragonDefBlocked : largeDragonDefBlocked;
+        const confirmedAtkElem = persisted ? persisted.attackerElement : largeCombatPreview.attackerElement;
+        const confirmedDefElem = persisted ? persisted.defenderElement : largeCombatPreview.defenderElement;
+        primaryDealtDamage = confirmedDmg;
+        largeDragonAtkBonus = confirmedAtkBonus;
+        largeDragonDefBlocked = confirmedDefBlocked;
+
+        const targetShipSunk = persisted
+          ? (persisted.ships[resolvedTargetIdx]?.heart ?? 0) <= 0
+          : targetShipSunkFallback;
+
+        const newReport = {
+          id: `rocket_large_${Date.now()}`,
+          opponent: username,
+          opponentName: username,
+          opponentAvatar: avatar || '☠️',
+          type: 'defense',
+          result: 'defeat',
+          isVictory: false,
+          goldChange: 0,
+          time: nowTime,
+          date: new Date().toISOString(),
+          title: targetShipSunk ? '🔥 تم تدمير إحدى سفنك بصاروخ كبير!' : '🚀 قصف صاروخي فتاك على سفينتك!',
+          log: [
+            `🚀 قصف القبطان @${username} سفينتك (${targetShip.name || 'سفينة الأسطول'}) بصاروخ كبير مدمّر${confirmedAtkBonus > 0 ? ` + هجوم التنين (+${confirmedAtkBonus.toLocaleString()})` : ''}${confirmedDefBlocked > 0 ? `، وتصدّى تنينك لـ ${confirmedDefBlocked.toLocaleString()} ضرر` : ''}، صافي الضرر: ${confirmedDmg.toLocaleString()} من الطاقة!`,
+            targetShipSunk ? `🔥 احترق هيكل السفينة المستهدفة (${targetShip.name || 'سفينة الأسطول'}) بالكامل وتوقفت عن الإبحار.` : `⚠️ تعرضت السفينة المستهدفة لأضرار جسيمة، توجه للصيانة والإصلاح فوراً.`
+          ]
+        };
+
         if (persisted && largeImpactDone) {
+          setLastRocketDamage(confirmedDmg);
           setInspectedPlayer((prev: any) => prev && getTargetDefenderId(prev) === targetDocId
             ? { ...prev, ships: persisted.ships, portDestroyed: persisted.portDestroyed, updatedAt: persisted.updatedAt }
             : prev
@@ -3980,7 +4248,13 @@ export default function App() {
           ));
         }
         await createHarborEvent(targetDocId, 'ROCKET_LARGE', {
-          damage: primaryDealtDamage,
+          damage: confirmedDmg,
+          baseWeaponDamage: flatDamage,
+          dragonAtkBonus: confirmedAtkBonus,
+          dragonDefBlocked: confirmedDefBlocked,
+          attackerElement: confirmedAtkElem,
+          defenderElement: confirmedDefElem,
+          netDamageApplied: true,
           targetShipId: resolvedTargetShipId,
           targetShipIndex: resolvedTargetIdx,
           targetX: targetLeft,
@@ -4007,11 +4281,15 @@ export default function App() {
 
       playLargeRocketExplosionSound();
 
-      if (targetDocId) {
-        setLastRocketDamage(primaryDealtDamage || 10000);
+      const confirmed = largePersistedResult;
+      const effectiveShownDamage = confirmed ? confirmed.dealtDamage : primaryDealtDamage;
+      const effectiveAtkBonus = confirmed ? confirmed.dragonAtkBonus : largeDragonAtkBonus;
+      const effectiveDefBlocked = confirmed ? confirmed.dragonDefBlocked : largeDragonDefBlocked;
 
-        if (largePersistedResult) {
-          const confirmed = largePersistedResult;
+      if (targetDocId) {
+        setLastRocketDamage(effectiveShownDamage || flatDamage);
+
+        if (confirmed) {
           setInspectedPlayer((prev: any) => prev && getTargetDefenderId(prev) === targetDocId
             ? { ...prev, ships: confirmed.ships, portDestroyed: confirmed.portDestroyed, updatedAt: confirmed.updatedAt }
             : prev
@@ -4023,13 +4301,13 @@ export default function App() {
           ));
         } else {
           setInspectedPlayer((prev: any) => prev && getTargetDefenderId(prev) === targetDocId
-            ? applyWeaponDamageToPlayerState(prev, flatDamage, largeResolvedShipId, largeResolvedIdx, false)
+            ? applyWeaponDamageToPlayerState(prev, effectiveShownDamage, largeResolvedShipId, largeResolvedIdx, false)
             : prev
           );
 
           setRealPlayers(prev => prev.map(p => {
             if (getTargetDefenderId(p) === targetDocId || p.id === targetDocId || p.userId === targetDocId) {
-              return applyWeaponDamageToPlayerState(p, flatDamage, largeResolvedShipId, largeResolvedIdx, false);
+              return applyWeaponDamageToPlayerState(p, effectiveShownDamage, largeResolvedShipId, largeResolvedIdx, false);
             }
             return p;
           }));
@@ -4038,7 +4316,7 @@ export default function App() {
 
       const tribePts = awardTribeAttackPoints(targetSnapshot, targetDocId, TRIBE_PVP_POINTS.largeRocket, 'قصف بصاروخ كبير');
       showToast(
-        `💥 تم إطلاق الصاروخ الكبير وإصابة السفينة المحددة بضرر ${(primaryDealtDamage || flatDamage).toLocaleString()} من الطاقة${tribePts > 0 ? ` (+${tribePts.toLocaleString()} في قوة القبيلة)` : ''}!`,
+        `💥 تم إطلاق الصاروخ الكبير وإصابة السفينة بصافي ضرر ${effectiveShownDamage.toLocaleString()} طاقة${effectiveAtkBonus > 0 ? ` (🐉 +${effectiveAtkBonus.toLocaleString()} من التنين)` : ''}${effectiveDefBlocked > 0 ? ` (🛡️ تصدى تنين الخصم لـ ${effectiveDefBlocked.toLocaleString()})` : ''}${tribePts > 0 ? ` (+${tribePts.toLocaleString()} في قوة القبيلة)` : ''}!`,
         "success"
       );
 
@@ -4151,6 +4429,11 @@ export default function App() {
     else if (selectedAdKey === 'anf') adTitle = '👑 وإذا سطا خاف الأنام';
 
     const flatDamage = 45000;
+    const adCombatPreview = computeDragonPvpCombat({
+      baseWeaponDamage: flatDamage,
+      attackerDragon: dragonStateRef.current,
+      defenderDragon: normalizeDragonState(targetSnapshot?.dragonState),
+    });
     const baseShips = (targetSnapshot.ships && Array.isArray(targetSnapshot.ships) && targetSnapshot.ships.length > 0)
       ? targetSnapshot.ships
       : getInspectedPlayerShips(targetSnapshot);
@@ -4159,7 +4442,7 @@ export default function App() {
       const normalized = normalizeShipEnergyToCargo(s, false);
       const maxH = getShipMaxHeart(normalized);
       const currentHeart = typeof normalized.heart === 'number' ? Math.min(normalized.heart, maxH) : maxH;
-      const newHeart = Math.max(0, currentHeart - flatDamage);
+      const newHeart = Math.max(0, currentHeart - adCombatPreview.netDamage);
       return {
         ...normalized,
         maxHeart: maxH,
@@ -4170,7 +4453,7 @@ export default function App() {
     });
 
     const activeUpdatedShips = updatedShips.filter((s: any) => s.exists !== false);
-    const allDestroyed = activeUpdatedShips.length > 0 && activeUpdatedShips.every((s: any) => typeof s.heart === 'number' && s.heart <= 0);
+    const allDestroyedFallback = activeUpdatedShips.length > 0 && activeUpdatedShips.every((s: any) => typeof s.heart === 'number' && s.heart <= 0);
     const nowIso = new Date().toISOString();
     const expiresAtIso = new Date(Date.now() + 60 * 60 * 1000).toISOString();
     const resolvedSignMsg = trimmedCustom || 'تم تدمير سفينك';
@@ -4189,7 +4472,28 @@ export default function App() {
     const predictedAdPortDestroyed = true;
 
     let adImpactDone = false;
-    let adPersistedResult: { ships: any[]; portDestroyed: boolean; blackDeathHits: number; updatedAt: string; dealtDamage: number } | null = null;
+    let adPersistedResult: {
+      ships: any[];
+      portDestroyed: boolean;
+      blackDeathHits: number;
+      updatedAt: string;
+      dealtDamage: number;
+      dragonAtkBonus: number;
+      dragonDefBlocked: number;
+      attackerElement: DragonElement;
+      defenderElement: DragonElement;
+    } | null = null;
+
+    triggerVisitedDragonStrike({
+      dragonAtkBonus: adCombatPreview.dragonAtkBonus,
+      dragonDefBlocked: adCombatPreview.dragonDefBlocked,
+      attackerElement: adCombatPreview.attackerElement,
+      defenderElement: adCombatPreview.defenderElement,
+      targetX: '48%',
+      targetY: '52%',
+      weaponType: 'AD_BOMB',
+      impactDelayMs: 850,
+    });
 
     if (targetDocId) {
       recentAttackShipDamageRef.current[targetDocId] = {
@@ -4204,23 +4508,6 @@ export default function App() {
     }
 
     const nowTime = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
-    const newReport = {
-      id: `ad_bomb_${Date.now()}`,
-      opponent: username,
-      opponentName: username,
-      opponentAvatar: avatar || '📡',
-      type: 'defense',
-      result: 'defeat',
-      isVictory: false,
-      goldChange: 0,
-      time: nowTime,
-      date: nowIso,
-      title: '📡🔥 برقية الدمار: تم إحراق وتدمير خلفية الميناء!',
-      log: [
-        `📡 قام القبطان @${username} بإطلاق برقية الدمار [${trimmedCustom || adTitle}] على مينائك ملحقاً ضرر ${flatDamage.toLocaleString()} من طاقة جميع السفن!`,
-        `🔥 احترقت خلفية الميناء ومنشآته بالكامل! اضغط على زر [إعادة إعمار الميناء] لترميم الميناء.`,
-      ]
-    };
 
     if (targetDocId) {
       void (async () => {
@@ -4229,12 +4516,39 @@ export default function App() {
           damage: flatDamage,
           allShips: true,
           burnsPort: true,
+          attackerDragon: dragonStateRef.current,
           extraUserPatch: {
             activeAd: selectedAdKey,
             harborSign: nextHarborSign,
           },
         });
         adPersistedResult = persisted;
+        const confirmedDmg = persisted ? persisted.dealtDamage : adCombatPreview.netDamage;
+        const confirmedAtkBonus = persisted ? persisted.dragonAtkBonus : adCombatPreview.dragonAtkBonus;
+        const confirmedDefBlocked = persisted ? persisted.dragonDefBlocked : adCombatPreview.dragonDefBlocked;
+        const confirmedAtkElem = persisted ? persisted.attackerElement : adCombatPreview.attackerElement;
+        const confirmedDefElem = persisted ? persisted.defenderElement : adCombatPreview.defenderElement;
+        const confirmedActive = (persisted ? persisted.ships : updatedShips).filter((s: any) => s.exists !== false);
+        const allDestroyed = confirmedActive.length > 0 && confirmedActive.every((s: any) => typeof s.heart === 'number' && s.heart <= 0);
+
+        const newReport = {
+          id: `ad_bomb_${Date.now()}`,
+          opponent: username,
+          opponentName: username,
+          opponentAvatar: avatar || '📡',
+          type: 'defense',
+          result: 'defeat',
+          isVictory: false,
+          goldChange: 0,
+          time: nowTime,
+          date: nowIso,
+          title: '📡🔥 برقية الدمار: تم إحراق وتدمير خلفية الميناء!',
+          log: [
+            `📡 قام القبطان @${username} بإطلاق برقية الدمار [${trimmedCustom || adTitle}]${confirmedAtkBonus > 0 ? ` + هجوم التنين (+${confirmedAtkBonus.toLocaleString()})` : ''}${confirmedDefBlocked > 0 ? `، وتصدّى تنينك لـ ${confirmedDefBlocked.toLocaleString()} ضرر` : ''} على مينائك بصافي ضرر ${confirmedDmg.toLocaleString()} من طاقة جميع السفن!`,
+            `🔥 احترقت خلفية الميناء ومنشآته بالكامل! اضغط على زر [إعادة إعمار الميناء] لترميم الميناء.`,
+          ]
+        };
+
         if (persisted && adImpactDone) {
           setInspectedPlayer((prev: any) => prev && getTargetDefenderId(prev) === targetDocId
             ? {
@@ -4263,7 +4577,13 @@ export default function App() {
           ));
         }
         await createHarborEvent(targetDocId, 'AD_BOMB', {
-          damage: flatDamage,
+          damage: confirmedDmg,
+          baseWeaponDamage: flatDamage,
+          dragonAtkBonus: confirmedAtkBonus,
+          dragonDefBlocked: confirmedDefBlocked,
+          attackerElement: confirmedAtkElem,
+          defenderElement: confirmedDefElem,
+          netDamageApplied: true,
           allDestroyed,
           portDestroyed: persisted ? persisted.portDestroyed : predictedAdPortDestroyed,
           blackDeathHits: persisted ? persisted.blackDeathHits : predictedAdHits,
@@ -4332,16 +4652,24 @@ export default function App() {
       setShowSmokeExplosion(false);
       playDetonationWarningVoiceAndSound();
 
+      const confirmed = adPersistedResult;
+      const effectiveShownDamage = confirmed ? confirmed.dealtDamage : adCombatPreview.netDamage;
+      const effectiveAtkBonus = confirmed ? confirmed.dragonAtkBonus : adCombatPreview.dragonAtkBonus;
+      const effectiveDefBlocked = confirmed ? confirmed.dragonDefBlocked : adCombatPreview.dragonDefBlocked;
+      const finalShips = confirmed ? confirmed.ships : updatedShips;
+      const finalActive = finalShips.filter((s: any) => s.exists !== false);
+      const allDestroyedFinal = finalActive.length > 0 && finalActive.every((s: any) => typeof s.heart === 'number' && s.heart <= 0);
+
       const tribePts = awardTribeAttackPoints(targetSnapshot, targetDocId, TRIBE_PVP_POINTS.detonationMessage, 'إطلاق برقية الدمار');
       if (trimmedCustom) {
         showToast(
-          `🔥🪵 تم إحراق ميناء الخصم وتثبيت اللوحة "${trimmedCustom}" وإنقاص ${flatDamage.toLocaleString()} من طاقة سفنه${tribePts > 0 ? ` (+${tribePts.toLocaleString()} في قوة القبيلة)` : ''}!`,
+          `🔥🪵 تم إحراق ميناء الخصم وتثبيت اللوحة "${trimmedCustom}" بصافي ضرر ${effectiveShownDamage.toLocaleString()}${effectiveAtkBonus > 0 ? ` (🐉 +${effectiveAtkBonus.toLocaleString()})` : ''}${effectiveDefBlocked > 0 ? ` (🛡️ تصدى تنين الخصم لـ ${effectiveDefBlocked.toLocaleString()})` : ''}${tribePts > 0 ? ` (+${tribePts.toLocaleString()} في قوة القبيلة)` : ''}!`,
           "success"
         );
         setAdBombCustomSignText('');
       } else {
         showToast(
-          `💥🔥 تم إطلاق برقية الدمار وإحراق ميناء الخصم وإنقاص ${flatDamage.toLocaleString()} من طاقة أسطوله${tribePts > 0 ? ` (+${tribePts.toLocaleString()} في قوة القبيلة)` : ''}!`,
+          `💥🔥 تم إطلاق برقية الدمار وإحراق ميناء الخصم بصافي ضرر ${effectiveShownDamage.toLocaleString()}${effectiveAtkBonus > 0 ? ` (🐉 +${effectiveAtkBonus.toLocaleString()})` : ''}${effectiveDefBlocked > 0 ? ` (🛡️ تصدى تنين الخصم لـ ${effectiveDefBlocked.toLocaleString()})` : ''}${tribePts > 0 ? ` (+${tribePts.toLocaleString()} في قوة القبيلة)` : ''}!`,
           "success"
         );
         setPostDetonationModal({
@@ -4350,7 +4678,7 @@ export default function App() {
           targetPlayerName: resolveRealUsername(targetSnapshot?.username, extractEmailUsername(targetSnapshot?.email)) || '',
           targetPlayerAvatar: targetSnapshot?.avatar || '⚓',
           adTitle,
-          allDestroyed
+          allDestroyed: allDestroyedFinal ?? allDestroyedFallback
         });
         setDetonationCustomMessage('');
       }
@@ -4455,6 +4783,11 @@ export default function App() {
     });
 
     const flatDamage = 70000;
+    const atomicCombatPreview = computeDragonPvpCombat({
+      baseWeaponDamage: flatDamage,
+      attackerDragon: dragonStateRef.current,
+      defenderDragon: normalizeDragonState(targetSnapshot?.dragonState),
+    });
     const baseShips = (targetSnapshot.ships && Array.isArray(targetSnapshot.ships) && targetSnapshot.ships.length > 0)
       ? targetSnapshot.ships
       : getInspectedPlayerShips(targetSnapshot);
@@ -4463,7 +4796,7 @@ export default function App() {
       const normalized = normalizeShipEnergyToCargo(s, false);
       const maxH = getShipMaxHeart(normalized);
       const currentHeart = typeof normalized.heart === 'number' ? Math.min(normalized.heart, maxH) : maxH;
-      const newHeart = Math.max(0, currentHeart - flatDamage);
+      const newHeart = Math.max(0, currentHeart - atomicCombatPreview.netDamage);
       return {
         ...normalized,
         maxHeart: maxH,
@@ -4473,15 +4806,33 @@ export default function App() {
       };
     });
 
-    const activeUpdatedShips = updatedShips.filter((s: any) => s.exists !== false);
-    const allDestroyed = activeUpdatedShips.length > 0 && activeUpdatedShips.every((s: any) => typeof s.heart === 'number' && s.heart <= 0);
-
     const prevBlackDeathHits = Math.max(0, Math.floor(Number(targetSnapshot.blackDeathHits) || 0));
     const predictedBlackDeathHits = Math.max(1, prevBlackDeathHits + 1);
     const predictedPortDestroyed = true;
 
     let atomicImpactDone = false;
-    let atomicPersistedResult: { ships: any[]; portDestroyed: boolean; blackDeathHits: number; updatedAt: string; dealtDamage: number } | null = null;
+    let atomicPersistedResult: {
+      ships: any[];
+      portDestroyed: boolean;
+      blackDeathHits: number;
+      updatedAt: string;
+      dealtDamage: number;
+      dragonAtkBonus: number;
+      dragonDefBlocked: number;
+      attackerElement: DragonElement;
+      defenderElement: DragonElement;
+    } | null = null;
+
+    triggerVisitedDragonStrike({
+      dragonAtkBonus: atomicCombatPreview.dragonAtkBonus,
+      dragonDefBlocked: atomicCombatPreview.dragonDefBlocked,
+      attackerElement: atomicCombatPreview.attackerElement,
+      defenderElement: atomicCombatPreview.defenderElement,
+      targetX: '45%',
+      targetY: '48%',
+      weaponType: 'ATOMIC_BOMB',
+      impactDelayMs: 1350,
+    });
 
     if (targetDocId) {
       recentAttackShipDamageRef.current[targetDocId] = {
@@ -4504,10 +4855,18 @@ export default function App() {
           damage: flatDamage,
           allShips: true,
           isAtomicBomb: true,
+          attackerDragon: dragonStateRef.current,
         });
         atomicPersistedResult = persisted;
         const effectiveHits = persisted ? persisted.blackDeathHits : predictedBlackDeathHits;
         const effectiveDestroyed = persisted ? persisted.portDestroyed : predictedPortDestroyed;
+        const confirmedDmg = persisted ? persisted.dealtDamage : atomicCombatPreview.netDamage;
+        const confirmedAtkBonus = persisted ? persisted.dragonAtkBonus : atomicCombatPreview.dragonAtkBonus;
+        const confirmedDefBlocked = persisted ? persisted.dragonDefBlocked : atomicCombatPreview.dragonDefBlocked;
+        const confirmedAtkElem = persisted ? persisted.attackerElement : atomicCombatPreview.attackerElement;
+        const confirmedDefElem = persisted ? persisted.defenderElement : atomicCombatPreview.defenderElement;
+        const confirmedActive = (persisted ? persisted.ships : updatedShips).filter((s: any) => s.exists !== false);
+        const allDestroyed = confirmedActive.length > 0 && confirmedActive.every((s: any) => typeof s.heart === 'number' && s.heart <= 0);
 
         const newReport = {
           id: `atomic_${Date.now()}`,
@@ -4522,8 +4881,8 @@ export default function App() {
           date: new Date().toISOString(),
           title: '🚨🔥 كارثة جحيم الأعماق: تم إحراق وتدمير خلفية الميناء!',
           log: [
-            `💣 شن القبطان @${username} هجوماً بقنبلة جحيم الأعماق على مينائك!`,
-            `💥 أدت القنبلة إلى إنقاص -${flatDamage.toLocaleString()} من طاقة كل سفينة في الأسطول.`,
+            `💣 شن القبطان @${username} هجوماً بقنبلة جحيم الأعماق على مينائك${confirmedAtkBonus > 0 ? ` + هجوم التنين (+${confirmedAtkBonus.toLocaleString()})` : ''}!`,
+            `💥 ${confirmedDefBlocked > 0 ? `تصدّى تنينك لـ ${confirmedDefBlocked.toLocaleString()} ضرر، وأدت الضربة إلى إنقاص -${confirmedDmg.toLocaleString()} من طاقة كل سفينة.` : `أدت القنبلة إلى إنقاص -${confirmedDmg.toLocaleString()} من طاقة كل سفينة في الأسطول.`}`,
             `🔥 احترقت خلفية الميناء ومنشآته بالكامل! اضغط على زر [إعادة إعمار الميناء] لترميم الميناء.`
           ]
         };
@@ -4552,7 +4911,13 @@ export default function App() {
           ));
         }
         await createHarborEvent(targetDocId, 'ATOMIC_BOMB', {
-          damage: flatDamage,
+          damage: confirmedDmg,
+          baseWeaponDamage: flatDamage,
+          dragonAtkBonus: confirmedAtkBonus,
+          dragonDefBlocked: confirmedDefBlocked,
+          attackerElement: confirmedAtkElem,
+          defenderElement: confirmedDefElem,
+          netDamageApplied: true,
           allDestroyed,
           portDestroyed: effectiveDestroyed,
           blackDeathHits: effectiveHits,
@@ -4578,6 +4943,9 @@ export default function App() {
       const effectiveShips = confirmed ? confirmed.ships : updatedShips;
       const effectiveDestroyed = confirmed ? confirmed.portDestroyed : predictedPortDestroyed;
       const effectiveHits = confirmed ? confirmed.blackDeathHits : predictedBlackDeathHits;
+      const effectiveShownDamage = confirmed ? confirmed.dealtDamage : atomicCombatPreview.netDamage;
+      const effectiveAtkBonus = confirmed ? confirmed.dragonAtkBonus : atomicCombatPreview.dragonAtkBonus;
+      const effectiveDefBlocked = confirmed ? confirmed.dragonDefBlocked : atomicCombatPreview.dragonDefBlocked;
 
       if (targetDocId) {
         setInspectedPlayer((prev: any) => prev && getTargetDefenderId(prev) === targetDocId
@@ -4606,6 +4974,10 @@ export default function App() {
       }
 
       const tribePts = awardTribeAttackPoints(targetSnapshot, targetDocId, TRIBE_PVP_POINTS.blackDeathNuke, 'إطلاق قنبلة جحيم الأعماق');
+      showToast(
+        `☢️ انفجرت قنبلة جحيم الأعماق بصافي ضرر ${effectiveShownDamage.toLocaleString()} لكل سفينة${effectiveAtkBonus > 0 ? ` (🐉 +${effectiveAtkBonus.toLocaleString()} من التنين)` : ''}${effectiveDefBlocked > 0 ? ` (🛡️ تصدى تنين الخصم لـ ${effectiveDefBlocked.toLocaleString()})` : ''}${tribePts > 0 ? ` (+${tribePts.toLocaleString()} في قوة القبيلة)` : ''}!`,
+        'success'
+      );
 
       setTimeout(() => {
         setIsShaking(false);
@@ -6045,6 +6417,7 @@ export default function App() {
       tribeName,
       bgTheme,
       profileTheme,
+      dragonState,
       lastTribeMonsterByTribe: lastTribeMonsterByTribeRef.current,
       lastGoldDonateByTribe: lastGoldDonateByTribeRef.current,
       processedHarborEventIds: Array.from(processedHarborEventIdsRef.current).slice(-120),
@@ -6413,6 +6786,11 @@ export default function App() {
       setProfileTheme(data.profileTheme);
     } else if (isInitial) {
       setProfileTheme('default');
+    }
+
+    if (data.dragonState && typeof data.dragonState === 'object') {
+      const normDragon = normalizeDragonState(data.dragonState);
+      if (normDragon) setDragonState(normDragon);
     }
 
     if (data.settings && typeof data.settings === 'object') {
@@ -6996,7 +7374,7 @@ export default function App() {
     fishStorageLevel, fishStorageUpgrade, shipTowerLevel, shipTowerUpgrade, ships, crew, quests, battleReports,
     attackLogs, supportGifts, fishInventory, fishFreshnessState, discoveredFish, weapons, crewServices,
     crewInventory, crewExpirations, shieldInventory, portDestroyed, blackDeathHits, activeAd, harborSign, friends, friendRequests,
-    tribeId, tribeName, tribes, bgTheme, profileTheme,
+    tribeId, tribeName, tribes, bgTheme, profileTheme, dragonState,
     language, showDeathBanners, showAttackNotifications, showChestNotifications,
     showPopupAlerts, disableAnimatedBackground, powerSaver, showSoundTones,
     customizeIconFunctions, showRelatedAlerts, disableQuickChat, powerSaverLogin,
@@ -7138,7 +7516,7 @@ export default function App() {
     fishStorageLevel, fishStorageUpgrade, shipTowerLevel, shipTowerUpgrade, ships, crew, quests, battleReports,
     attackLogs, supportGifts, fishInventory, fishFreshnessState, discoveredFish, weapons, crewServices,
     crewInventory, crewExpirations, shieldInventory, portDestroyed, blackDeathHits, activeAd, harborSign, friends, friendRequests,
-    tribeId, tribeName, tribes, bgTheme, profileTheme,
+    tribeId, tribeName, tribes, bgTheme, profileTheme, dragonState,
     language, showDeathBanners, showAttackNotifications, showChestNotifications,
     showPopupAlerts, disableAnimatedBackground, powerSaver, showSoundTones,
     customizeIconFunctions, showRelatedAlerts, disableQuickChat, powerSaverLogin,
@@ -8482,9 +8860,19 @@ export default function App() {
               AD_BOMB: 45000,
               ATOMIC_BOMB: 70000,
             };
-            const dmg = typeof ev.payload?.damage === 'number' && ev.payload.damage > 0
+            const rawDmg = typeof ev.payload?.damage === 'number' && ev.payload.damage > 0
               ? ev.payload.damage
               : (fallbackDamageMap[ev.type] ?? 1000);
+            const evDragonAtkBonus = Math.max(0, Math.round(Number(ev.payload?.dragonAtkBonus) || 0));
+            let evDragonDefBlocked = Math.max(0, Math.round(Number(ev.payload?.dragonDefBlocked) || 0));
+            const ownDefCap = getDragonPvpCapabilities(dragonStateRef.current);
+            const evAttackerElement: DragonElement =
+              ev.payload?.attackerElement === 'ice' || ev.payload?.attackerElement === 'storm' ? ev.payload.attackerElement : 'fire';
+            const evDefenderElement: DragonElement =
+              ev.payload?.defenderElement === 'ice' || ev.payload?.defenderElement === 'storm' || ev.payload?.defenderElement === 'fire'
+                ? ev.payload.defenderElement
+                : ownDefCap.element;
+
             const targetShipId = ev.payload?.targetShipId;
             const targetShipIdx = typeof ev.payload?.targetShipIndex === 'number' ? ev.payload.targetShipIndex : 0;
             const attackerId = ev.attackerId || '';
@@ -8492,7 +8880,14 @@ export default function App() {
             const attackerAvatar = ev.attackerAvatar || '☠️';
             const isAreaAttack = ev.type === 'ATOMIC_BOMB' || ev.type === 'AD_BOMB';
             const isInstantDestroy = ev.type === 'ATOMIC_BOMB' || ev.type === 'AD_BOMB';
-            const effectiveDmg = dmg;
+
+            const alreadyAppliedToRow = Boolean(ev.payload?.damageAppliedToUserRow);
+            let effectiveDmg = rawDmg;
+            if (!alreadyAppliedToRow && !ev.payload?.netDamageApplied && ownDefCap.defPower > 0) {
+              const minPen = Math.max(250, Math.round(rawDmg * 0.25));
+              effectiveDmg = Math.max(minPen, rawDmg - ownDefCap.defPower);
+              evDragonDefBlocked = Math.max(0, rawDmg - effectiveDmg);
+            }
 
             const activeTargetCandidate =
               workingShips.find((s: any) => targetShipId && s.id === targetShipId) ||
@@ -8508,7 +8903,6 @@ export default function App() {
               ? activeTargetCandidate.top
               : (typeof ev.payload?.targetY === 'string' && ev.payload.targetY.includes('%') ? ev.payload.targetY : fallbackPos.t);
 
-            const alreadyAppliedToRow = Boolean(ev.payload?.damageAppliedToUserRow);
             if (alreadyAppliedToRow) {
               const localUpdatedMs = lastDbData.current?.updatedAt ? Date.parse(String(lastDbData.current.updatedAt)) : 0;
               const appliedUpdatedMs = ev.payload?.appliedUpdatedAt ? Date.parse(String(ev.payload.appliedUpdatedAt)) : 0;
@@ -8568,6 +8962,8 @@ export default function App() {
             };
             const wMeta = weaponMetaMap[ev.type] || { title: 'هجوم معادٍ', icon: '💥' };
 
+            const dragonCombatNote = `${evDragonAtkBonus > 0 ? ` (+${evDragonAtkBonus.toLocaleString()} من تنين المهاجم)` : ''}${evDragonDefBlocked > 0 ? ` 🛡️ وتصدّى تنينك لـ ${evDragonDefBlocked.toLocaleString()} ضرر` : ''}`;
+
             const rawReport = ev.payload?.newReport || {
               id: `report_${evId}`,
               opponent: attackerName,
@@ -8580,7 +8976,7 @@ export default function App() {
               time: nowTime,
               date: new Date().toISOString(),
               title: isAllDestroyed ? '🚨 تم تدمير طاقة جميع سفن أسطولك!' : `🚨 ${wMeta.title} على مينائك!`,
-              log: [`${wMeta.icon} قام القبطان @${attackerName} بمهاجمة مينائك (${wMeta.title}) ملحقاً ضرر ${effectiveDmg.toLocaleString()} من الطاقة${isInstantDestroy ? ` لكل سفينة (بالتساوي من أصل ${dmg.toLocaleString()})` : ''}!`]
+              log: [`${wMeta.icon} قام القبطان @${attackerName} بمهاجمة مينائك (${wMeta.title})${dragonCombatNote}، ملحقاً صافي ضرر ${effectiveDmg.toLocaleString()} من الطاقة!`]
             };
             const normalizedReport = {
               ...rawReport,
@@ -8603,8 +8999,8 @@ export default function App() {
               time: nowTime,
               title: `${wMeta.title} ${wMeta.icon}`,
               description: isAreaAttack
-                ? `شن القبطان @${attackerName} ${wMeta.title} على جميع سفن أسطولك بضرر ${effectiveDmg.toLocaleString()} طاقة لكل سفينة!`
-                : `استهدف القبطان @${attackerName} سفينتك (${activeTargetCandidate?.name || 'سفينة الأسطول'}) بـ ${wMeta.title} وألحق ضرر ${effectiveDmg.toLocaleString()} طاقة!`,
+                ? `شن القبطان @${attackerName} ${wMeta.title} على جميع سفن أسطولك${dragonCombatNote} بصافي ضرر ${effectiveDmg.toLocaleString()} طاقة لكل سفينة!`
+                : `استهدف القبطان @${attackerName} سفينتك (${activeTargetCandidate?.name || 'سفينة الأسطول'}) بـ ${wMeta.title}${dragonCombatNote} بصافي ضرر ${effectiveDmg.toLocaleString()} طاقة!`,
               goldLooted: 0,
               shipsDamaged: isAreaAttack ? activeUpdated.length : 1,
               isAvenged: false,
@@ -8640,6 +9036,36 @@ export default function App() {
             }
 
             playHarborAttackVisual({ type: ev.type, targetX: impactX, targetY: impactY, damage: effectiveDmg });
+            if (canSeeOwnHarborCombat()) {
+              const incomingWeaponType: DragonStrikeWeaponType | undefined =
+                ev.type === 'ROCKET_SMALL' ||
+                ev.type === 'ROCKET_MEDIUM' ||
+                ev.type === 'ROCKET_LARGE' ||
+                ev.type === 'AD_BOMB' ||
+                ev.type === 'ATOMIC_BOMB'
+                  ? ev.type
+                  : undefined;
+              const incomingImpactDelayMs =
+                ev.type === 'ROCKET_SMALL'
+                  ? 750
+                  : ev.type === 'ROCKET_MEDIUM'
+                  ? 900
+                  : ev.type === 'ROCKET_LARGE'
+                  ? 1200
+                  : ev.type === 'AD_BOMB'
+                  ? 850
+                  : 1350;
+              triggerOwnDragonStrike({
+                dragonAtkBonus: evDragonAtkBonus,
+                dragonDefBlocked: evDragonDefBlocked,
+                attackerElement: evAttackerElement,
+                defenderElement: evDefenderElement,
+                targetX: impactX,
+                targetY: impactY,
+                weaponType: incomingWeaponType,
+                impactDelayMs: incomingImpactDelayMs,
+              });
+            }
 
             setIncomingAttackAlert({
               id: evId,
@@ -8648,14 +9074,18 @@ export default function App() {
               attackerAvatar,
               weaponTitle: wMeta.title,
               weaponIcon: wMeta.icon,
-              summary: isAreaAttack
-                ? `ضرر -${effectiveDmg.toLocaleString()} طاقة لكل سفينة${isInstantDestroy ? ' (توزيع متساوٍ)' : ''}`
-                : `استهداف (${activeTargetCandidate?.name || 'سفينة'}) بضرر -${effectiveDmg.toLocaleString()} طاقة`,
+              summary: (isAreaAttack
+                ? `صافي ضرر -${effectiveDmg.toLocaleString()} طاقة لكل سفينة`
+                : `استهداف (${activeTargetCandidate?.name || 'سفينة'}) بصافي ضرر -${effectiveDmg.toLocaleString()} طاقة`) +
+                (evDragonDefBlocked > 0 ? ` • 🛡️ تصدّي تنينك: -${evDragonDefBlocked.toLocaleString()}` : ''),
               damage: effectiveDmg,
               time: nowTime,
             });
 
-            showToast(`🚨 هجوم معادٍ! هاجم القبطان @${attackerName} ميناءك بـ ${wMeta.title}!`, 'error');
+            showToast(
+              `🚨 هجوم معادٍ! هاجم القبطان @${attackerName} ميناءك بـ ${wMeta.title}${evDragonDefBlocked > 0 ? ` (🛡️ تصدّى تنينك لـ ${evDragonDefBlocked.toLocaleString()} ضرر)` : ''}!`,
+              'error'
+            );
           } else if (ev.type === 'MONSTER_TRIBE_ATTACK') {
             const dmg = typeof ev.payload?.damage === 'number' && ev.payload.damage > 0 ? ev.payload.damage : 10000;
             const monsterName = ev.payload?.monsterName || 'وحش القبيلة';
@@ -16153,6 +16583,26 @@ export default function App() {
                 ) : null;
               })()}
 
+              {/* Fire Dragon Companion on Own Harbor */}
+              <DragonHarborCompanion
+                dragon={dragonState}
+                left="15%"
+                top="61%"
+                facing="right"
+                onOpenSanctuary={() => {
+                  setDragonModalView('home');
+                  setShowDragonModal(true);
+                }}
+                onOpenGear={() => {
+                  setDragonModalView('gear');
+                  setShowDragonModal(true);
+                }}
+                onOpenArena={() => {
+                  setDragonModalView('arena');
+                  setShowDragonModal(true);
+                }}
+              />
+
               <div 
                 className="building-hotspot" 
                 style={{ 
@@ -16165,7 +16615,7 @@ export default function App() {
                   alignItems: 'center',
                   justifyContent: 'center',
                   cursor: 'pointer',
-                  zIndex: (!bgTheme || bgTheme === 'pirate_bay' || bgTheme === 'pirate_bay_night') ? 5 : 10,
+                  zIndex: 10,
                   willChange: 'transform'
                 }} 
                 onClick={() => {
@@ -16561,7 +17011,7 @@ export default function App() {
       </div>
 
       {/* Live Incoming Enemy Combat Visuals Rendered Above Harbor, Top Bar, and Damage Banners */}
-      {activeTab === 'harbor' && !inspectedPlayerShipVisit && ownAttackEffect && (
+      {activeTab === 'harbor' && !inspectedPlayerShipVisit && (ownAttackEffect || ownDragonStrikeOverlay) && (
         <div
           className="harbor-combat-layer"
           style={{
@@ -16576,16 +17026,16 @@ export default function App() {
             overflow: 'hidden'
           }}
         >
-          {ownAttackEffect.phase === 'flying' && ownAttackEffect.type === 'ROCKET_SMALL' && (
+          {ownAttackEffect?.phase === 'flying' && ownAttackEffect.type === 'ROCKET_SMALL' && (
             <FlyingNavalMissile tier="small" targetX={ownAttackEffect.targetX} targetY={ownAttackEffect.targetY} />
           )}
-          {ownAttackEffect.phase === 'flying' && ownAttackEffect.type === 'ROCKET_MEDIUM' && (
+          {ownAttackEffect?.phase === 'flying' && ownAttackEffect.type === 'ROCKET_MEDIUM' && (
             <FlyingNavalMissile tier="medium" targetX={ownAttackEffect.targetX} targetY={ownAttackEffect.targetY} />
           )}
-          {ownAttackEffect.phase === 'flying' && ownAttackEffect.type === 'ROCKET_LARGE' && (
+          {ownAttackEffect?.phase === 'flying' && ownAttackEffect.type === 'ROCKET_LARGE' && (
             <FlyingNavalMissile tier="large" targetX={ownAttackEffect.targetX} targetY={ownAttackEffect.targetY} />
           )}
-          {ownAttackEffect.phase === 'impact' && ownAttackEffect.type === 'ROCKET_SMALL' && (
+          {ownAttackEffect?.phase === 'impact' && ownAttackEffect.type === 'ROCKET_SMALL' && (
             <SmallRocketExplosion
               x={ownAttackEffect.targetX}
               y={ownAttackEffect.targetY}
@@ -16593,7 +17043,7 @@ export default function App() {
               onComplete={() => finishOwnAttackVisualRef.current?.()}
             />
           )}
-          {ownAttackEffect.phase === 'impact' && ownAttackEffect.type === 'ROCKET_MEDIUM' && (
+          {ownAttackEffect?.phase === 'impact' && ownAttackEffect.type === 'ROCKET_MEDIUM' && (
             <MediumRocketExplosion
               x={ownAttackEffect.targetX}
               y={ownAttackEffect.targetY}
@@ -16601,7 +17051,7 @@ export default function App() {
               onComplete={() => finishOwnAttackVisualRef.current?.()}
             />
           )}
-          {ownAttackEffect.phase === 'impact' && ownAttackEffect.type === 'ROCKET_LARGE' && (
+          {ownAttackEffect?.phase === 'impact' && ownAttackEffect.type === 'ROCKET_LARGE' && (
             <LargeRocketExplosion
               x={ownAttackEffect.targetX}
               y={ownAttackEffect.targetY}
@@ -16609,7 +17059,7 @@ export default function App() {
               onComplete={() => finishOwnAttackVisualRef.current?.()}
             />
           )}
-          {ownAttackEffect.type === 'ATOMIC_BOMB' && (
+          {ownAttackEffect?.type === 'ATOMIC_BOMB' && (
             <AtomicBombExplosion
               x="45%"
               surfaceY="48%"
@@ -16617,11 +17067,25 @@ export default function App() {
               onComplete={() => finishOwnAttackVisualRef.current?.()}
             />
           )}
-          {ownAttackEffect.type === 'AD_BOMB' && (
+          {ownAttackEffect?.type === 'AD_BOMB' && (
             <AdBombStrike
               x={ownAttackEffect.targetX}
               y={ownAttackEffect.targetY}
               onComplete={() => finishOwnAttackVisualRef.current?.()}
+            />
+          )}
+          {ownDragonStrikeOverlay && (
+            <DragonHarborStrikeOverlay
+              key={ownDragonStrikeOverlay.key}
+              dragonAtkBonus={ownDragonStrikeOverlay.dragonAtkBonus}
+              dragonDefBlocked={ownDragonStrikeOverlay.dragonDefBlocked}
+              attackerElement={ownDragonStrikeOverlay.attackerElement}
+              defenderElement={ownDragonStrikeOverlay.defenderElement}
+              targetX={ownDragonStrikeOverlay.targetX}
+              targetY={ownDragonStrikeOverlay.targetY}
+              isOwnDefenseView={true}
+              weaponType={ownDragonStrikeOverlay.weaponType}
+              impactDelayMs={ownDragonStrikeOverlay.impactDelayMs}
             />
           )}
         </div>
@@ -20411,6 +20875,21 @@ export default function App() {
               ) : null;
             })()}
 
+            {/* Defender Guardian Dragon on Visited Enemy Harbor */}
+            {(() => {
+              const enemyHarborDragon = normalizeDragonState(inspectedPlayer?.dragonState);
+              return enemyHarborDragon ? (
+                <DragonHarborCompanion
+                  dragon={enemyHarborDragon}
+                  readOnlyEnemy={true}
+                  left="13%"
+                  top="63%"
+                  facing="right"
+                  scale={0.96}
+                />
+              ) : null;
+            })()}
+
             {/* 2. Ship House / Tower (بيت السفن) */}
             <div
               style={{
@@ -20423,7 +20902,7 @@ export default function App() {
                 alignItems: 'center',
                 justifyContent: 'center',
                 cursor: 'pointer',
-                zIndex: (!inspectedPlayer.bgTheme || inspectedPlayer.bgTheme === 'pirate_bay' || inspectedPlayer.bgTheme === 'pirate_bay_night') ? 5 : 10,
+                zIndex: 10,
                 willChange: 'transform'
               }}
               onClick={() => {
@@ -21116,6 +21595,22 @@ export default function App() {
                 x="48%"
                 y="52%"
                 onComplete={() => setShowSmokeExplosion(false)}
+              />
+            )}
+
+            {/* Dragon Attack Bonus & Defender Shield Visuals on Visited Harbor */}
+            {visitedDragonStrikeOverlay && (
+              <DragonHarborStrikeOverlay
+                key={visitedDragonStrikeOverlay.key}
+                dragonAtkBonus={visitedDragonStrikeOverlay.dragonAtkBonus}
+                dragonDefBlocked={visitedDragonStrikeOverlay.dragonDefBlocked}
+                attackerElement={visitedDragonStrikeOverlay.attackerElement}
+                defenderElement={visitedDragonStrikeOverlay.defenderElement}
+                targetX={visitedDragonStrikeOverlay.targetX}
+                targetY={visitedDragonStrikeOverlay.targetY}
+                isOwnDefenseView={false}
+                weaponType={visitedDragonStrikeOverlay.weaponType}
+                impactDelayMs={visitedDragonStrikeOverlay.impactDelayMs}
               />
             )}
 
@@ -22671,9 +23166,41 @@ export default function App() {
                   );
                 })()}
 
-                <h4 style={{ textAlign: 'right', fontSize: '38px', color: '#f1f5f9', marginBottom: '20px', fontWeight: '900' }}>
+                <h4 style={{ textAlign: 'right', fontSize: '38px', color: '#f1f5f9', marginBottom: '14px', fontWeight: '900' }}>
                   🎯 اختر صاروخ من مخزنك:
                 </h4>
+
+                {(() => {
+                  const myDragonCaps = getDragonPvpCapabilities(dragonState);
+                  const enemyDragon = normalizeDragonState(inspectedPlayer?.dragonState);
+                  const enemyDragonCaps = getDragonPvpCapabilities(enemyDragon);
+                  return (
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '12px',
+                        padding: '14px 18px',
+                        marginBottom: '18px',
+                        borderRadius: '18px',
+                        background: 'linear-gradient(135deg, rgba(11, 19, 38, 0.94), rgba(24, 34, 62, 0.92))',
+                        border: '2px solid rgba(245, 196, 81, 0.65)',
+                        boxShadow: '0 6px 18px rgba(0,0,0,0.5)',
+                      }}
+                    >
+                      <div style={{ fontSize: '20px', fontWeight: '900', color: '#ffe599' }}>
+                        🐉 تنينك يشارك مع السلاح: <span style={{ color: '#ff9c73' }}>+{myDragonCaps.atkBonus.toLocaleString('en-US')} ضرر إضافي</span>
+                      </div>
+                      {enemyDragonCaps.defPower > 0 && (
+                        <div style={{ fontSize: '18px', fontWeight: '900', color: '#bae6fd' }}>
+                          🛡️ تنين الخصم يتصدّى حتى: <span style={{ color: '#7dd3fc' }}>-{enemyDragonCaps.defPower.toLocaleString('en-US')} ضرر</span>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
 
                 {/* Weapons List Container */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
@@ -25674,6 +26201,20 @@ export default function App() {
           setGold={setGold}
           initialShipId={upgradeSubmarineShipId}
           onClose={() => setShowSubmarineUpgradeModal(false)}
+        />
+      )}
+
+      {showDragonModal && (
+        <DragonSystemModal
+          dragon={dragonState}
+          setDragon={setDragonState}
+          gold={gold}
+          setGold={setGold}
+          gems={gems}
+          setGems={setGems}
+          initialView={dragonModalView}
+          onClose={() => setShowDragonModal(false)}
+          showToast={showToast}
         />
       )}
 

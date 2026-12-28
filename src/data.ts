@@ -1,6 +1,5 @@
 import { getLiveFishMarketQuote } from './utils/fishMarket';
 import {
-  CLIENT_NEW_HARBOR_BG,
   CLIENT_BG_SHOP_MARKET,
   CLIENT_BG_WAREHOUSE_VAULT,
   CORAL_CARD_BG_MEDIA_BOMB,
@@ -119,8 +118,6 @@ export const getHarborImageUrl = (level: number) => {
   return getClientShipHouseImageUrl(level);
 };
 
-export const PIRATE_BAY_NIGHT_BG = CLIENT_NEW_HARBOR_BG;
-
 export const isHarborNightTime = (nowMs: number = Date.now()): boolean => {
   const hour = new Date(Number.isFinite(nowMs) ? nowMs : Date.now()).getHours();
   return hour >= 18 || hour < 6;
@@ -138,37 +135,18 @@ export interface HarborBackgroundOption {
   rarity: string;
 }
 
-export const DEFAULT_BG_THEME = 'pirate_bay';
+export const DEFAULT_BG_THEME = 'london_day';
 
 export const HARBOR_BACKGROUNDS: HarborBackgroundOption[] = [
-  {
-    id: 'pirate_bay',
-    title: 'بحيرة الظلام الإمبراطورية (الرئيسية)',
-    subtitle: 'المرفأ الرئيسي الجديد — أرصفة رخامية ومياه زمردية صافية',
-    image: CLIENT_NEW_HARBOR_BG,
-    nightImage: CLIENT_NEW_HARBOR_BG,
-    priceGold: 0,
-    isFree: true,
-    rarity: 'رئيسية • نهار / ليل',
-  },
-  {
-    id: 'pirate_bay_night',
-    title: 'خليج الظلام — السكون المسائي',
-    subtitle: 'واجهة الميناء الجديدة بإضاءة هادئة ومتوازنة',
-    image: CLIENT_NEW_HARBOR_BG,
-    priceGold: 0,
-    isFree: true,
-    rarity: 'ليلية',
-  },
   {
     id: 'london_day',
     title: 'لندن التاريخية — النهار ☀️',
     subtitle: 'إطلالة ساحرة على ساعة بيغ بن وجسر البرج تحت سماء النهار',
     image: '/assets/aistudio/IMG-20261221-WA0037_3ff34379.webp',
     priceGold: 0,
-    priceGems: 1000,
-    isFree: false,
-    rarity: 'نهارية • نادرة',
+    priceGems: 0,
+    isFree: true,
+    rarity: 'نهارية • رئيسية',
   },
   {
     id: 'london_night',
@@ -221,11 +199,20 @@ export const HARBOR_BACKGROUNDS: HarborBackgroundOption[] = [
     isFree: false,
     rarity: 'نهار / ليل • نادرة',
   },
+  {
+    id: 'tokyo_bay',
+    title: 'خليج طوكيو الساحلي 🗼',
+    subtitle: 'تعاقب تلقائي: خلفية النهار (6:00 ص – 6:00 م) وخلفية الليل (6:00 م – 6:00 ص)',
+    image: '/assets/aistudio/IMG-20261226-WA0015_07ec94e8.jpg',
+    nightImage: '/assets/aistudio/IMG-20261226-WA0008_b96f3464.jpg',
+    priceGold: 0,
+    priceGems: 1000,
+    isFree: false,
+    rarity: 'نهار / ليل • نادرة',
+  },
 ];
 
 export const VALID_BG_THEMES = [
-  'pirate_bay',
-  'pirate_bay_night',
   'london_day',
   'london_night',
   'green_coast_day',
@@ -233,6 +220,7 @@ export const VALID_BG_THEMES = [
   'moonlit_bay',
   'statue_of_liberty_day',
   'statue_of_liberty_night',
+  'tokyo_bay',
   'destroyed',
 ];
 
@@ -267,7 +255,7 @@ export const getHarborBackgroundUrl = (
   if (found) {
     return isNight && found.nightImage ? found.nightImage : found.image;
   }
-  return isNight ? PIRATE_BAY_NIGHT_BG : CLIENT_NEW_HARBOR_BG;
+  return HARBOR_BACKGROUNDS[0].image;
 };
 
 export interface HarborSpotCoord {
@@ -283,27 +271,6 @@ export interface HarborThemeLayout {
   docks: Record<string, HarborSpotCoord>;
   fishSpots: Record<string, HarborSpotCoord>;
 }
-
-const PIRATE_BAY_HARBOR_LAYOUT: HarborThemeLayout = {
-  fishHouse: { left: '5%', top: '38%' },
-  shipTowerOwn: { left: '72%', top: '34%' },
-  shipTowerVisited: { left: '72%', top: '32%' },
-  woodenSign: { left: '22%', top: '42%' },
-  docks: {
-    s1: { l: '27%', t: '44%' },
-    s2: { l: '25%', t: '56%' },
-    s3: { l: '26%', t: '68%' },
-    s4: { l: '29%', t: '76%' },
-    s5: { l: '32%', t: '80%' },
-  },
-  fishSpots: {
-    s1: { l: '52%', t: '44%' },
-    s2: { l: '53%', t: '56%' },
-    s3: { l: '52%', t: '68%' },
-    s4: { l: '53%', t: '76%' },
-    s5: { l: '54%', t: '80%' },
-  },
-};
 
 const LONDON_HARBOR_LAYOUT: HarborThemeLayout = {
   fishHouse: { left: '8%', top: '36%' },
@@ -389,6 +356,27 @@ const STATUE_OF_LIBERTY_HARBOR_LAYOUT: HarborThemeLayout = {
   },
 };
 
+const TOKYO_BAY_HARBOR_LAYOUT: HarborThemeLayout = {
+  fishHouse: { left: '7%', top: '37%' },
+  shipTowerOwn: { left: '75%', top: '22%' },
+  shipTowerVisited: { left: '75%', top: '19%' },
+  woodenSign: { left: '27%', top: '42%' },
+  docks: {
+    s1: { l: '37%', t: '38%' },
+    s2: { l: '28%', t: '49%' },
+    s3: { l: '29%', t: '60%' },
+    s4: { l: '38%', t: '71%' },
+    s5: { l: '46%', t: '81%' },
+  },
+  fishSpots: {
+    s1: { l: '60%', t: '38%' },
+    s2: { l: '59%', t: '49%' },
+    s3: { l: '59%', t: '60%' },
+    s4: { l: '62%', t: '71%' },
+    s5: { l: '66%', t: '81%' },
+  },
+};
+
 export const getHarborThemeLayout = (
   bgTheme?: string,
   _portDestroyed?: boolean
@@ -405,7 +393,10 @@ export const getHarborThemeLayout = (
   if (bgTheme === 'statue_of_liberty_day' || bgTheme === 'statue_of_liberty_night') {
     return STATUE_OF_LIBERTY_HARBOR_LAYOUT;
   }
-  return PIRATE_BAY_HARBOR_LAYOUT;
+  if (bgTheme === 'tokyo_bay') {
+    return TOKYO_BAY_HARBOR_LAYOUT;
+  }
+  return LONDON_HARBOR_LAYOUT;
 };
 
 export const FISH_HOUSE_CAPACITY_BY_LEVEL: Record<number, number> = {

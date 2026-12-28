@@ -19,6 +19,7 @@ import {
 import { registerNewUserSession, setLoginInProgress } from '../services/sessionManager';
 import { isDisallowedDefaultUsername } from '../utils/playerIdentity';
 import { CLIENT_BRAND_NAME, CLIENT_NEW_HARBOR_BG } from '../utils/clientThemeAssets';
+import { DEFAULT_BG_THEME } from '../data';
 
 interface RegisterScreenProps {
   onSuccess: (name: string, email: string) => void;
@@ -285,7 +286,7 @@ export default function RegisterScreen({
             tribeId: '',
             tribeName: '',
             portDestroyed: false,
-            bgTheme: 'pirate_bay',
+            bgTheme: DEFAULT_BG_THEME,
             profileTheme: 'default',
             createdAt: nowIso,
             updatedAt: nowIso,
