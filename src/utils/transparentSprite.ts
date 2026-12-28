@@ -319,6 +319,29 @@ export function removeDarkSkyAndCropMonster(src: string): Promise<string> {
           return;
         }
 
+        // Fast passthrough when the sprite is already a clean transparent cutout
+        const probeCanvas = document.createElement('canvas');
+        probeCanvas.width = Math.min(w, 64);
+        probeCanvas.height = Math.min(h, 64);
+        const probeCtx = probeCanvas.getContext('2d', { willReadFrequently: true });
+        if (probeCtx) {
+          probeCtx.drawImage(img, 0, 0, probeCanvas.width, probeCanvas.height);
+          const pw = probeCanvas.width;
+          const ph = probeCanvas.height;
+          const pData = probeCtx.getImageData(0, 0, pw, ph).data;
+          const corners = [
+            0,
+            (pw - 1) * 4,
+            (ph - 1) * pw * 4,
+            ((ph - 1) * pw + (pw - 1)) * 4,
+          ];
+          const transparentCorners = corners.filter((idx) => pData[idx + 3] < 24).length;
+          if (transparentCorners >= 3) {
+            resolve(src);
+            return;
+          }
+        }
+
         // Crop out top mobile status bar / UI button and bottom reflection
         const yStart = Math.floor(h * 0.295);
         const yEnd = Math.floor(h * 0.772);
@@ -678,40 +701,40 @@ export function segmentTribeMonsterRig(src: string): Promise<TribeMonsterRig | n
                 return layerCanvas.toDataURL('image/png');
               };
 
-              // Waistline curves slightly higher on the outer tentacle curls than at center belt
+              // Waistline curves cleanly above the swirling abyssal tentacles
               const waistLineY = (nx: number): number => {
                 const distFromCenter = Math.abs(nx - 0.5);
-                return distFromCenter > 0.24 ? 0.55 : 0.61;
+                return distFromCenter > 0.22 ? 0.58 : 0.65;
               };
 
-              // 1. Lower tentacles + sea foam skirt
+              // 1. Lower swirling abyssal kraken tentacles
               const tentaclesUrl = buildLayer((nx, ny) => {
                 const cutY = waistLineY(nx);
-                return smoothstep(cutY - 0.055, cutY + 0.035, ny);
+                return smoothstep(cutY - 0.05, cutY + 0.04, ny);
               });
 
-              // 2. Central head + chest + armored abs (above waist, between shoulders)
+              // 2. Central crowned sea-serpent head + glowing rune chest & armored waist
               const torsoHeadUrl = buildLayer((nx, ny) => {
                 const cutY = waistLineY(nx);
-                const aboveWaist = 1 - smoothstep(cutY - 0.025, cutY + 0.05, ny);
-                const leftShoulder = smoothstep(0.32, 0.39, nx);
-                const rightShoulder = 1 - smoothstep(0.60, 0.67, nx);
+                const aboveWaist = 1 - smoothstep(cutY - 0.03, cutY + 0.05, ny);
+                const leftShoulder = smoothstep(0.24, 0.34, nx);
+                const rightShoulder = 1 - smoothstep(0.66, 0.76, nx);
                 return aboveWaist * leftShoulder * rightShoulder;
               });
 
-              // 3. Left arm + left shoulder dorsal fin + red wristband + fist
+              // 3. Left armored arm + barnacle bracer + raised claws
               const leftArmUrl = buildLayer((nx, ny) => {
                 const cutY = waistLineY(nx);
-                const aboveWaist = 1 - smoothstep(cutY - 0.025, cutY + 0.045, ny);
-                const armMask = 1 - smoothstep(0.32, 0.40, nx);
+                const aboveWaist = 1 - smoothstep(cutY - 0.04, cutY + 0.03, ny);
+                const armMask = 1 - smoothstep(0.24, 0.35, nx);
                 return aboveWaist * armMask;
               });
 
-              // 4. Right arm + right shoulder dorsal fin + red wristband + fist
+              // 4. Right armored arm + barnacle bracer + raised claws
               const rightArmUrl = buildLayer((nx, ny) => {
                 const cutY = waistLineY(nx);
-                const aboveWaist = 1 - smoothstep(cutY - 0.025, cutY + 0.045, ny);
-                const armMask = smoothstep(0.59, 0.67, nx);
+                const aboveWaist = 1 - smoothstep(cutY - 0.04, cutY + 0.03, ny);
+                const armMask = smoothstep(0.65, 0.76, nx);
                 return aboveWaist * armMask;
               });
 

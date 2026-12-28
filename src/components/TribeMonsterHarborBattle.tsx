@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import tribeMonsterIconImg from '../assets/images/tribe_monster_icon_v2.webp';
+import tribeMonsterIconImg from '../assets/images/tribe_monster_icon_v3.webp';
+import tribeMonsterBossImg from '../assets/images/tribe_monster_boss_v3_cutout.webp';
 import {
   FIXER_LARGE_ICON,
   FIXER_LEGENDARY_ICON,
@@ -154,7 +155,7 @@ export const getMonsterWeaponQty = (
 };
 
 export const TRIBE_MONSTER_HARBOR_BG_SRC = '/assets/aistudio/IMG-20261205-WA0017_19227ee4.webp';
-const TRIBE_MONSTER_SPRITE_SRC = '/assets/aistudio/IMG-20261205-WA0016_a3267eb3.webp';
+const TRIBE_MONSTER_SPRITE_SRC = tribeMonsterBossImg;
 
 export const TRIBE_MONSTER_SOLO_MAX_HP = 1_100_000;
 export const TRIBE_MONSTER_SOLO_STRIKE_DAMAGE = 1_000;

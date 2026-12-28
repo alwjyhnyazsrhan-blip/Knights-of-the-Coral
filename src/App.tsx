@@ -145,7 +145,7 @@ import RealisticBurnEffect from './components/RealisticBurnEffect';
 import HarborInfernoOverlay from './components/HarborInfernoOverlay';
 import HarborLoadingScreen from './components/HarborLoadingScreen';
 import { TribeMonsterHarborBattle } from './components/TribeMonsterHarborBattle';
-import tribeMonsterIconImg from './assets/images/tribe_monster_icon_v2.webp';
+import tribeMonsterIconImg from './assets/images/tribe_monster_icon_v3.webp';
 import { DragonHarborCompanion, DragonHarborStrikeOverlay, DragonStrikeWeaponType } from './components/DragonHarborCompanion';
 import { DragonSystemModal, DragonViewTab } from './components/DragonSystemModal';
 import {
@@ -1527,16 +1527,18 @@ export default function App() {
   const getActiveFleetStealLockRemainingMs = (nowMs = timerNow): number => {
     const activeFleet = ships.filter((s) => s.exists);
     if (activeFleet.length === 0) return 0;
-    if (activeFleet.some((s) => !isShipStealing(s, nowMs) && getShipStealCooldownRemainingMs(s.id, nowMs) <= 0)) {
+    if (activeFleet.some((s) => !isShipStealing(s, nowMs) && !isShipCurrentlyFishing(s) && getShipStealCooldownRemainingMs(s.id, nowMs) <= 0)) {
       return 0;
     }
     const cooldownRems = activeFleet
-      .filter((s) => !isShipStealing(s, nowMs))
+      .filter((s) => !isShipStealing(s, nowMs) && !isShipCurrentlyFishing(s))
       .map((s) => getShipStealCooldownRemainingMs(s.id, nowMs))
       .filter((ms) => ms > 0);
     if (cooldownRems.length === 0) return 0;
     return Math.min(...cooldownRems);
   };
+  const isShipCurrentlyFishing = (ship: ShipState | null | undefined): boolean =>
+    Boolean(ship && ship.exists && ship.status === 'fishing');
   const hasShipPendingSteal = (ship: ShipState | null | undefined): boolean =>
     Boolean(ship && ship.exists && (ship.isStealing || (typeof ship.stealEndTime === 'number' && ship.stealEndTime > 0)));
   const isShipStealing = (ship: ShipState | null | undefined, nowMs = Date.now()): boolean =>
@@ -11059,6 +11061,12 @@ export default function App() {
       }
       return;
     }
+    if (selectedShip && isShipStealing(selectedShip, Date.now())) {
+      if (!isAuto) {
+        showToast('⚠️ هذه السفينة تقوم بعملية سرقة حالياً! أوقف السرقة أو انتظر عودتها قبل إرسالها للصيد.', 'warning');
+      }
+      return;
+    }
 
     const storageCap = getFishHouseCapacity(fishStorageLevelRef.current);
     const currentStored = Object.values(fishInventoryRef.current || {}).reduce<number>(
@@ -16939,7 +16947,7 @@ export default function App() {
                             style={{
                               position: 'absolute',
                               top: '58%',
-                              left: '74%',
+                              left: '70%',
                               width: 'calc(var(--ship-render-width) * 0.42)',
                               zIndex: 3,
                               pointerEvents: 'none',
@@ -21873,11 +21881,18 @@ export default function App() {
                       {(() => {
                         const activeFleetNow = ships.filter((s) => s.exists);
                         const readyFleetShip = activeFleetNow.find(
-                          (s) => !isShipStealing(s, timerNow) && getShipStealCooldownRemainingMs(s.id, timerNow) <= 0
+                          (s) => !isShipStealing(s, timerNow) && !isShipCurrentlyFishing(s) && getShipStealCooldownRemainingMs(s.id, timerNow) <= 0
                         );
                         const anyStealingNow = activeFleetNow.some((s) => isShipStealing(s, timerNow));
                         const fleetCooldownRemMs = getActiveFleetStealLockRemainingMs(timerNow);
                         const isFullyCooldownBlocked = !readyFleetShip && !anyStealingNow && fleetCooldownRemMs > 0;
+                        const isAllFishingBlocked =
+                          !readyFleetShip &&
+                          !anyStealingNow &&
+                          !isFullyCooldownBlocked &&
+                          activeFleetNow.length > 0 &&
+                          activeFleetNow.every((s) => isShipCurrentlyFishing(s));
+                        const isStealButtonBlocked = isFullyCooldownBlocked || isAllFishingBlocked;
                         return (
                           <button
                             type="button"
@@ -21889,17 +21904,25 @@ export default function App() {
                               const now = Date.now();
                               const liveFleet = shipsRef.current.filter((s) => s.exists);
                               const liveReadyShip = liveFleet.find(
-                                (s) => !isShipStealing(s, now) && getShipStealCooldownRemainingMs(s.id, now) <= 0
+                                (s) => !isShipStealing(s, now) && !isShipCurrentlyFishing(s) && getShipStealCooldownRemainingMs(s.id, now) <= 0
                               );
                               const liveAnyStealing = liveFleet.some((s) => isShipStealing(s, now));
                               if (!liveReadyShip && !liveAnyStealing) {
-                                const remList = liveFleet
+                                const nonFishingCooldowns = liveFleet
+                                  .filter((s) => !isShipCurrentlyFishing(s))
                                   .map((s) => getShipStealCooldownRemainingMs(s.id, now))
                                   .filter((ms) => ms > 0);
-                                const shortestRem = remList.length > 0 ? Math.min(...remList) : 0;
+                                const shortestRem = nonFishingCooldowns.length > 0 ? Math.min(...nonFishingCooldowns) : 0;
                                 if (shortestRem > 0) {
                                   showToast(
-                                    `⏳ جميع سفنك في فترة التهدئة! انتظر ${formatFishingCountdown(shortestRem)} قبل تنفيذ سرقة جديدة (التهدئة 5 دقائق).`,
+                                    `⏳ جميع سفنك المتاحة في فترة التهدئة! انتظر ${formatFishingCountdown(shortestRem)} قبل تنفيذ سرقة جديدة (التهدئة 5 دقائق).`,
+                                    'warning'
+                                  );
+                                  return;
+                                }
+                                if (liveFleet.some((s) => isShipCurrentlyFishing(s))) {
+                                  showToast(
+                                    '⚠️ لا يمكنك السرقة إلا إذا كانت سفينتك في حالة عدم الصيد! أعد إحدى سفنك من الصيد إلى المرساة أولاً.',
                                     'warning'
                                   );
                                   return;
@@ -21909,30 +21932,32 @@ export default function App() {
                               setActiveInteractionType('steal');
                             }}
                             style={{
-                              background: isFullyCooldownBlocked
+                              background: isStealButtonBlocked
                                 ? 'linear-gradient(to bottom, #475569, #334155)'
                                 : 'linear-gradient(to bottom, #f59e0b, #d97706)',
-                              border: isFullyCooldownBlocked ? '2.5px solid #94a3b8' : '2.5px solid #fde68a',
-                              color: isFullyCooldownBlocked ? '#fde68a' : '#111827',
+                              border: isStealButtonBlocked ? '2.5px solid #94a3b8' : '2.5px solid #fde68a',
+                              color: isStealButtonBlocked ? '#fde68a' : '#111827',
                               borderRadius: '20px',
                               padding: '22px 26px',
                               fontWeight: '900',
                               fontSize: '36px',
-                              cursor: isFullyCooldownBlocked ? 'not-allowed' : 'pointer',
-                              boxShadow: isFullyCooldownBlocked ? 'none' : '0 6px 18px rgba(245, 158, 11, 0.4)',
+                              cursor: isStealButtonBlocked ? 'not-allowed' : 'pointer',
+                              boxShadow: isStealButtonBlocked ? 'none' : '0 6px 18px rgba(245, 158, 11, 0.4)',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
                               gap: '14px'
                             }}
                           >
-                            <span>{isFullyCooldownBlocked ? '⏳' : '🏴‍☠️'}</span>
+                            <span>{isFullyCooldownBlocked ? '⏳' : isAllFishingBlocked ? '🎣' : '🏴‍☠️'}</span>
                             <span>
                               {isFullyCooldownBlocked
                                 ? `سرقة (متبقي ${formatFishingCountdown(fleetCooldownRemMs)})`
-                                : readyFleetShip
-                                  ? 'سرقة'
-                                  : 'سرقة (إدارة السفن الجارية)'}
+                                : isAllFishingBlocked
+                                  ? 'سرقة (أوقف الصيد أولاً)'
+                                  : readyFleetShip
+                                    ? 'سرقة'
+                                    : 'سرقة (إدارة السفن الجارية)'}
                             </span>
                           </button>
                         );
@@ -22051,7 +22076,7 @@ export default function App() {
                   const activeFleet = ships.filter((s) => s.exists);
                   const availableSet = new Set(
                     activeFleet
-                      .filter((s) => !isShipStealing(s, timerNow) && getShipStealCooldownRemainingMs(s.id, timerNow) <= 0)
+                      .filter((s) => !isShipStealing(s, timerNow) && !isShipCurrentlyFishing(s) && getShipStealCooldownRemainingMs(s.id, timerNow) <= 0)
                       .map((s) => s.id)
                   );
                   const chosenShips = activeFleet
@@ -22065,6 +22090,13 @@ export default function App() {
                     const stealingNow = isShipStealing(shipObj, timerNow);
                     if (stealingNow) {
                       setStealControlShipId(shipObj.id);
+                      return;
+                    }
+                    if (isShipCurrentlyFishing(shipObj)) {
+                      showToast(
+                        `⚠️ لا يمكنك السرقة بالسفينة [${shipObj.name}] لأنها في حالة الصيد! أعدها إلى المرساة أولاً لتتمكن من السرقة بها.`,
+                        'warning'
+                      );
                       return;
                     }
                     const shipCooldownRem = getShipStealCooldownRemainingMs(shipObj.id, timerNow);
@@ -22081,6 +22113,10 @@ export default function App() {
                   const selectedShipCooldownRemMs = selectedShip
                     ? getShipStealCooldownRemainingMs(selectedShip.id, timerNow)
                     : getActiveFleetStealLockRemainingMs(timerNow);
+                  const allNonStealingAreFishing =
+                    activeFleet.length > 0 &&
+                    activeFleet.filter((s) => !isShipStealing(s, timerNow)).length > 0 &&
+                    activeFleet.filter((s) => !isShipStealing(s, timerNow)).every((s) => isShipCurrentlyFishing(s));
 
                   const launchSingleShipSteal = () => {
                     const now = Date.now();
@@ -22088,9 +22124,11 @@ export default function App() {
                       const remMs = getActiveFleetStealLockRemainingMs(now);
                       if (remMs > 0) {
                         showToast(
-                          `⏳ جميع السفن المتبقية في فترة التهدئة (متبقي ${formatFishingCountdown(remMs)})!`,
+                          `⏳ جميع السفن المتاحة في فترة التهدئة (متبقي ${formatFishingCountdown(remMs)})!`,
                           'warning'
                         );
+                      } else if (shipsRef.current.filter((s) => s.exists && !isShipStealing(s, now)).some((s) => isShipCurrentlyFishing(s))) {
+                        showToast('⚠️ لا يمكنك السرقة إلا إذا كانت سفينتك في حالة عدم الصيد! أعد إحدى سفنك من الصيد إلى المرساة أولاً.', 'warning');
                       } else {
                         showToast('⚠️ اختر سفينة متاحة لإطلاق عملية السرقة!', 'error');
                       }
@@ -22107,6 +22145,14 @@ export default function App() {
 
                     if (isShipStealing(liveShip, now)) {
                       setStealControlShipId(liveShip.id);
+                      return;
+                    }
+
+                    if (isShipCurrentlyFishing(liveShip)) {
+                      showToast(
+                        `⚠️ لا يمكنك السرقة بالسفينة [${liveShip.name}] لأنها في حالة الصيد! أعدها إلى المرساة أولاً لتتمكن من السرقة.`,
+                        'warning'
+                      );
                       return;
                     }
 
@@ -22240,14 +22286,16 @@ export default function App() {
                           ) : (
                             activeFleet.map((s) => {
                               const stealingNow = isShipStealing(s, timerNow);
+                              const isFishingNow = !stealingNow && isShipCurrentlyFishing(s);
                               const remainingMs = stealingNow
                                 ? Math.max(0, (s.stealEndTime || 0) - timerNow)
                                 : 0;
-                              const shipCooldownRemMs = !stealingNow
+                              const shipCooldownRemMs = !stealingNow && !isFishingNow
                                 ? getShipStealCooldownRemainingMs(s.id, timerNow)
                                 : 0;
-                              const isShipCoolingDown = !stealingNow && shipCooldownRemMs > 0;
-                              const isSelected = !stealingNow && !isShipCoolingDown && selectedShip?.id === s.id;
+                              const isShipCoolingDown = !stealingNow && !isFishingNow && shipCooldownRemMs > 0;
+                              const isShipUnavailable = isShipCoolingDown || isFishingNow;
+                              const isSelected = !stealingNow && !isShipUnavailable && selectedShip?.id === s.id;
                               const lvl = getShipEffectiveLevel(s);
                               const spec = SHOP_SHIPS.find((sp: any) => sp.level === lvl) || SHOP_SHIPS[0];
                               const shipPower = (s.power || spec.power || 10) + ((s.speedLevel || 1) - 1) * 5 + (s.crewPower || 0);
@@ -22257,32 +22305,34 @@ export default function App() {
                                 <button
                                   key={s.id}
                                   type="button"
-                                  aria-disabled={isShipCoolingDown}
+                                  aria-disabled={isShipUnavailable}
                                   onClick={() => selectShipForRaid(s)}
                                   style={{
                                     width: '100%',
                                     background: stealingNow
                                       ? 'linear-gradient(135deg, rgba(120, 53, 15, 0.35), rgba(20, 12, 6, 0.92))'
-                                      : isShipCoolingDown
+                                      : isShipUnavailable
                                         ? 'linear-gradient(135deg, rgba(51, 65, 85, 0.45), rgba(15, 23, 42, 0.92))'
                                         : isSelected
                                           ? 'linear-gradient(135deg, rgba(217, 119, 6, 0.36), rgba(15, 23, 42, 0.95))'
                                           : 'linear-gradient(135deg, rgba(20, 83, 45, 0.25), rgba(15, 23, 42, 0.9))',
                                     border: stealingNow
                                       ? '2.5px solid #f59e0b'
-                                      : isShipCoolingDown
-                                        ? '2px solid #64748b'
-                                        : isSelected
-                                          ? '3px solid #facc15'
-                                          : '2px solid #22c55e',
+                                      : isFishingNow
+                                        ? '2px solid #38bdf8'
+                                        : isShipCoolingDown
+                                          ? '2px solid #64748b'
+                                          : isSelected
+                                            ? '3px solid #facc15'
+                                            : '2px solid #22c55e',
                                     borderRadius: '18px',
                                     padding: '16px 20px',
                                     display: 'flex',
                                     alignItems: 'center',
                                     justifyContent: 'space-between',
                                     gap: '16px',
-                                    cursor: isShipCoolingDown ? 'not-allowed' : 'pointer',
-                                    opacity: isShipCoolingDown ? 0.8 : stealingNow ? 0.92 : 1,
+                                    cursor: isShipUnavailable ? 'not-allowed' : 'pointer',
+                                    opacity: isShipUnavailable ? 0.8 : stealingNow ? 0.92 : 1,
                                     boxShadow: isSelected
                                       ? '0 0 20px rgba(250, 204, 21, 0.35)'
                                       : '0 4px 14px rgba(0, 0, 0, 0.35)',
@@ -22324,19 +22374,23 @@ export default function App() {
                                   <span style={{
                                     background: stealingNow
                                       ? 'linear-gradient(180deg, #f59e0b, #d97706)'
-                                      : isShipCoolingDown
-                                        ? 'linear-gradient(180deg, #475569, #334155)'
-                                        : isSelected
-                                          ? 'linear-gradient(180deg, #facc15, #ca8a04)'
-                                          : 'linear-gradient(180deg, #22c55e, #15803d)',
-                                    color: stealingNow || isSelected ? '#111827' : isShipCoolingDown ? '#fde68a' : '#ffffff',
+                                      : isFishingNow
+                                        ? 'linear-gradient(180deg, #0369a1, #0c4a6e)'
+                                        : isShipCoolingDown
+                                          ? 'linear-gradient(180deg, #475569, #334155)'
+                                          : isSelected
+                                            ? 'linear-gradient(180deg, #facc15, #ca8a04)'
+                                            : 'linear-gradient(180deg, #22c55e, #15803d)',
+                                    color: stealingNow || isSelected ? '#111827' : isFishingNow ? '#bae6fd' : isShipCoolingDown ? '#fde68a' : '#ffffff',
                                     border: stealingNow
                                       ? '2px solid #fde68a'
-                                      : isShipCoolingDown
-                                        ? '2px solid #94a3b8'
-                                        : isSelected
-                                          ? '2px solid #fef9c3'
-                                          : '2px solid #86efac',
+                                      : isFishingNow
+                                        ? '2px solid #38bdf8'
+                                        : isShipCoolingDown
+                                          ? '2px solid #94a3b8'
+                                          : isSelected
+                                            ? '2px solid #fef9c3'
+                                            : '2px solid #86efac',
                                     borderRadius: '14px',
                                     padding: '8px 18px',
                                     fontSize: '25px',
@@ -22346,11 +22400,13 @@ export default function App() {
                                   }}>
                                     {stealingNow
                                       ? `🔒 تسرق (${formatFishingCountdown(remainingMs)}) • إيقاف/استمرار`
-                                      : isShipCoolingDown
-                                        ? `⏳ تهدئة (${formatFishingCountdown(shipCooldownRemMs)})`
-                                        : isSelected
-                                          ? '✓ مختارة'
-                                          : 'تصطاد'}
+                                      : isFishingNow
+                                        ? '🎣 تصطاد (أوقفها أولاً)'
+                                        : isShipCoolingDown
+                                          ? `⏳ تهدئة (${formatFishingCountdown(shipCooldownRemMs)})`
+                                          : isSelected
+                                            ? '✓ مختارة'
+                                            : '⚓ جاهزة'}
                                   </span>
                                 </button>
                               );
@@ -22475,7 +22531,9 @@ export default function App() {
                           ? '🏴‍☠️ إطلاق عملية السرقة والتسلل (5 دقائق)'
                           : selectedShipCooldownRemMs > 0
                             ? `⏳ انتظر ${formatFishingCountdown(selectedShipCooldownRemMs)} للسرقة مجدداً`
-                            : '⚠️ لا توجد سفينة متاحة حالياً — اختر أو أوقف سفينة'}
+                            : allNonStealingAreFishing
+                              ? '🎣 أعد سفينتك من الصيد أولاً للسرقة'
+                              : '⚠️ لا توجد سفينة متاحة حالياً — اختر أو أوقف سفينة'}
                       </button>
 
                       <button

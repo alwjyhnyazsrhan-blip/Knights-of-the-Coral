@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import tribeMonsterIconImg from '../assets/images/tribe_monster_icon_v2.webp';
+import tribeMonsterIconImg from '../assets/images/tribe_monster_icon_v3.webp';
+import tribeMonsterBossImg from '../assets/images/tribe_monster_boss_v3_cutout.webp';
 import { auth } from '../firebase';
 import { supabase } from '../supabase';
 import {
@@ -987,7 +988,7 @@ export default function TribeView({
   onRecordGoldDonate,
   onVisitMember,
 }: TribeViewProps) {
-  const tribeMonsterPortraitUrl = useMonsterCutoutUrl('/assets/aistudio/IMG-20261205-WA0016_a3267eb3.webp');
+  const tribeMonsterPortraitUrl = useMonsterCutoutUrl(tribeMonsterBossImg);
   const hasJoinedTribe = Boolean(tribeId && tribeId.trim().length > 0);
   const [screenMode, setScreenMode] = useState<TribeScreenMode>(() => (hasJoinedTribe ? 'manage' : 'menu'));
   const [manageTab, setManageTab] = useState<TribeManageTab>(() => initialManageTab);
@@ -3315,7 +3316,7 @@ export default function TribeView({
                           loading="eager"
                           decoding="async"
                           draggable={false}
-                          className="w-full h-full object-cover object-[50%_22%] block pointer-events-none"
+                          className="w-full h-full object-cover object-[50%_18%] block pointer-events-none"
                         />
                       </button>
 
