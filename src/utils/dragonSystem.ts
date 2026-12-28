@@ -4,6 +4,10 @@ import dragonGearHelmImg from '../assets/images/dragon_gear_helm_cutout.webp';
 import dragonGearArmorImg from '../assets/images/dragon_gear_armor_cutout.webp';
 import dragonGearWeaponImg from '../assets/images/dragon_gear_weapon_cutout.webp';
 import dragonGearOrbImg from '../assets/images/dragon_gear_orb_cutout.webp';
+import dragonEggFireImg from '../assets/images/dragon_egg_fire_cutout.webp';
+import dragonEggIceImg from '../assets/images/dragon_egg_ice_cutout.webp';
+import dragonEggStormImg from '../assets/images/dragon_egg_storm_cutout.webp';
+import starShardCoinImg from '../assets/images/star_shard_coin_cutout.webp';
 
 export {
   dragonFireHeroImg,
@@ -12,6 +16,10 @@ export {
   dragonGearArmorImg,
   dragonGearWeaponImg,
   dragonGearOrbImg,
+  dragonEggFireImg,
+  dragonEggIceImg,
+  dragonEggStormImg,
+  starShardCoinImg,
 };
 
 export type DragonElement = 'fire' | 'ice' | 'storm';
@@ -30,6 +38,7 @@ export interface DragonGearItem {
   hpBonus: number;
   critRateBonus: number; // percentage e.g. 12 = +12%
   critDmgBonus: number;
+  exclusiveSource?: 'recharge';
 }
 
 export interface DragonPreset {
@@ -44,6 +53,9 @@ export interface DragonState {
   level: number;
   xp: number;
   stars: number; // 1..10
+  starShards: number; // Special event currency used ONLY for raising dragon stars
+  eggType?: DragonElement; // Selected egg form ('fire' | 'ice' | 'storm')
+  hatched?: boolean; // Whether the dragon has hatched from its egg
   energy: number;
   maxEnergy: number;
   arenaWinsTotal: number;
@@ -84,6 +96,119 @@ export const DRAGON_CHEST_WINS_REQUIRED = 3;
 export const DRAGON_EXTRA_BATTLE_GEM_COST = 50;
 export const DRAGON_GEAR_BOX_GOLD_COST = 250000;
 export const DRAGON_GEAR_BOX_GEM_COST = 120;
+
+export const STAR_SHARDS_PER_ARENA_CHEST = 8;
+export const STAR_SHARDS_PER_QUEST_CLAIM = 3;
+export const STAR_SHARDS_PER_TRIBE_MONSTER_WIN = 12;
+
+export const DRAGON_PVP_ATTACK_XP = {
+  ROCKET_SMALL: 60,
+  ROCKET_MEDIUM: 100,
+  ROCKET_LARGE: 150,
+  AD_BOMB: 220,
+  ATOMIC_BOMB: 320,
+} as const;
+
+export type DragonGrowthStageId = 'egg' | 'hatchling' | 'young' | 'adult' | 'elder';
+
+export interface DragonGrowthStage {
+  id: DragonGrowthStageId;
+  label: string;
+  minLevel: number;
+  scale: number;
+  harborScale: number;
+  color: string;
+  desc: string;
+}
+
+export function getDragonGrowthStage(level: number, hatched = true): DragonGrowthStage {
+  if (!hatched) {
+    return {
+      id: 'egg',
+      label: 'بيضة',
+      minLevel: 0,
+      scale: 0.9,
+      harborScale: 0.72,
+      color: '#fde047',
+      desc: 'بيضة تنين نابضة بالطاقة جاهزة للتفقيس.',
+    };
+  }
+  if (level < 10) {
+    return {
+      id: 'hatchling',
+      label: 'صغير',
+      minLevel: 1,
+      scale: 0.8,
+      harborScale: 0.82,
+      color: '#86efac',
+      desc: 'تنين صغير فقس للتو ويكبر مع كل هجوم.',
+    };
+  }
+  if (level < 25) {
+    return {
+      id: 'young',
+      label: 'يافع',
+      minLevel: 10,
+      scale: 0.92,
+      harborScale: 0.94,
+      color: '#7dd3fc',
+      desc: 'تنين يافع تتسع أجنحته وتزداد قوته القتالية.',
+    };
+  }
+  if (level < 50) {
+    return {
+      id: 'adult',
+      label: 'بالغ',
+      minLevel: 25,
+      scale: 1.03,
+      harborScale: 1.04,
+      color: '#ff9c5c',
+      desc: 'تنين بالغ مهيب يفرض سيطرته على الموانئ.',
+    };
+  }
+  return {
+    id: 'elder',
+    label: 'أسطوري',
+    minLevel: 50,
+    scale: 1.14,
+    harborScale: 1.15,
+    color: '#f5c451',
+    desc: 'تنين أسطوري عملاق في ذروة عظمته ونموه.',
+  };
+}
+
+export const EGG_META: Record<
+  DragonElement,
+  { label: string; title: string; image: string; color: string; border: string; glow: string; desc: string }
+> = {
+  fire: {
+    label: 'ناري',
+    title: 'بيضة الحمم البركانية',
+    image: dragonEggFireImg,
+    color: '#ff9c5c',
+    border: '#f97316',
+    glow: 'rgba(249, 115, 22, 0.6)',
+    desc: 'تفقس إلى التنين الناري الهجومي ذي اللهب المتقد والضرر العالي.',
+  },
+  ice: {
+    label: 'جليدي',
+    title: 'بيضة الصقيع البلورية',
+    image: dragonEggIceImg,
+    color: '#7dd3fc',
+    border: '#38bdf8',
+    glow: 'rgba(56, 189, 248, 0.6)',
+    desc: 'تفقس إلى التنين الجليدي الدفاعي الصلب ذي الدرع المتجمد.',
+  },
+  storm: {
+    label: 'عاصف',
+    title: 'بيضة البرق الملكية',
+    image: dragonEggStormImg,
+    color: '#d8b4fe',
+    border: '#a855f7',
+    glow: 'rgba(168, 85, 247, 0.6)',
+    desc: 'تفقس إلى التنين العاصف المتوازن ذي الضربات الحرجة الصاعقة.',
+  },
+};
 
 export const ELEMENT_META: Record<
   DragonElement,
@@ -206,10 +331,10 @@ export function generateGearItem(
 
   let pickedRarity = rarity;
   if (!pickedRarity) {
+    // SS rarity is strictly exclusive to recharge packages and never drops from random rolls.
     const roll = Math.random();
-    if (roll < 0.08) pickedRarity = 'SS';
-    else if (roll < 0.30) pickedRarity = 'S';
-    else if (roll < 0.65) pickedRarity = 'A';
+    if (roll < 0.28) pickedRarity = 'S';
+    else if (roll < 0.64) pickedRarity = 'A';
     else pickedRarity = 'B';
   }
 
@@ -259,6 +384,27 @@ export function generateGearItem(
     hpBonus,
     critRateBonus,
     critDmgBonus,
+    ...(pickedRarity === 'SS' ? { exclusiveSource: 'recharge' as const } : {}),
+  };
+}
+
+export function grantRechargeDragonSSGear(
+  state: DragonState,
+  count = 1,
+  preferredSlot?: DragonGearSlot
+): { state: DragonState; items: DragonGearItem[] } {
+  const safeCount = Math.max(1, Math.min(10, Math.round(count)));
+  const levelBand = Math.min(60, Math.max(20, Math.ceil(state.level / 10) * 10));
+  const items: DragonGearItem[] = [];
+  for (let i = 0; i < safeCount; i++) {
+    items.push(generateGearItem(preferredSlot || 'weapon', 'SS', levelBand));
+  }
+  return {
+    state: {
+      ...state,
+      inventory: [...items, ...state.inventory],
+    },
+    items,
   };
 }
 
@@ -278,71 +424,24 @@ export function getGearEnhanceCost(item: DragonGearItem): number {
 }
 
 export function createInitialDragonState(): DragonState {
-  const starterWeapon = generateGearItem('weapon', 'S', 20);
-  starterWeapon.enhance = 4;
-  const starterHelm = generateGearItem('helm', 'S', 20);
-  starterHelm.enhance = 3;
-  const starterArmor = generateGearItem('armor', 'A', 20);
-  starterArmor.enhance = 2;
-  const starterOrb = generateGearItem('orb', 'S', 20);
-  starterOrb.enhance = 3;
-
-  const extraHelm = generateGearItem('helm', 'B', 10);
-  const extraWeapon = generateGearItem('weapon', 'SS', 30);
-  extraWeapon.enhance = 2;
-  const extraArmor = generateGearItem('armor', 'S', 30);
-  const extraOrb = generateGearItem('orb', 'A', 10);
-
   return {
-    name: 'التنين الناري',
+    name: 'بيضة التنين',
     element: 'fire',
-    level: 15,
-    xp: 220,
-    stars: 2,
+    level: 0,
+    xp: 0,
+    stars: 1,
+    starShards: 0,
+    eggType: 'fire',
+    hatched: false,
     energy: 379,
     maxEnergy: 379,
     arenaWinsTotal: 0,
     chestProgress: 0,
     freeBattlesLeft: DRAGON_DAILY_FREE_BATTLES,
     lastResetDate: getTodayKey(),
-    equipped: {
-      weapon: starterWeapon.id,
-      helm: starterHelm.id,
-      armor: starterArmor.id,
-      orb: starterOrb.id,
-    },
-    inventory: [
-      starterWeapon,
-      starterHelm,
-      starterArmor,
-      starterOrb,
-      extraWeapon,
-      extraArmor,
-      extraHelm,
-      extraOrb,
-    ],
-    presets: [
-      {
-        id: 'preset_attack',
-        name: 'هجوم',
-        equipped: {
-          weapon: extraWeapon.id,
-          helm: starterHelm.id,
-          armor: starterArmor.id,
-          orb: starterOrb.id,
-        },
-      },
-      {
-        id: 'preset_defense',
-        name: 'دفاع',
-        equipped: {
-          weapon: starterWeapon.id,
-          helm: starterHelm.id,
-          armor: extraArmor.id,
-          orb: starterOrb.id,
-        },
-      },
-    ],
+    equipped: {},
+    inventory: [],
+    presets: [],
   };
 }
 
@@ -356,12 +455,29 @@ export function loadDragonState(playerUid?: string | null): DragonState {
     const raw = localStorage.getItem(getDragonStorageKey(playerUid));
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<DragonState>;
-      if (parsed && Array.isArray(parsed.inventory) && parsed.inventory.length > 0) {
+      if (parsed && typeof parsed === 'object' && Array.isArray(parsed.inventory)) {
         const today = getTodayKey();
         const needsReset = parsed.lastResetDate !== today;
+        const parsedLevel =
+          typeof parsed.level === 'number' && Number.isFinite(parsed.level)
+            ? Math.max(0, Math.min(DRAGON_MAX_LEVEL, Math.round(parsed.level)))
+            : 0;
         return {
           ...createInitialDragonState(),
           ...parsed,
+          level: parsedLevel,
+          starShards:
+            typeof parsed.starShards === 'number' && Number.isFinite(parsed.starShards)
+              ? Math.max(0, Math.round(parsed.starShards))
+              : 0,
+          eggType:
+            parsed.eggType === 'ice' || parsed.eggType === 'storm' || parsed.eggType === 'fire'
+              ? parsed.eggType
+              : parsed.element === 'ice' || parsed.element === 'storm' || parsed.element === 'fire'
+              ? parsed.element
+              : 'fire',
+          hatched:
+            typeof parsed.hatched === 'boolean' ? parsed.hatched : parsedLevel > 0,
           freeBattlesLeft: needsReset
             ? DRAGON_DAILY_FREE_BATTLES
             : typeof parsed.freeBattlesLeft === 'number'
@@ -388,7 +504,29 @@ export function saveDragonState(state: DragonState, playerUid?: string | null): 
 }
 
 export function computeDragonStats(state: DragonState): DragonComputedStats {
-  const starMultiplierPct = (state.stars - 1) * 16; // +16% per star above 1
+  if (state.hatched === false || state.level <= 0) {
+    return {
+      baseAtk: 0,
+      baseDef: 0,
+      baseHp: 0,
+      baseCritRate: 0,
+      baseCritDmg: 0,
+      gearAtk: 0,
+      gearDef: 0,
+      gearHp: 0,
+      gearCritRate: 0,
+      gearCritDmg: 0,
+      atk: 0,
+      def: 0,
+      hp: 0,
+      critRate: 0,
+      critDmg: 0,
+      starMultiplierPct: 0,
+      totalPower: 0,
+      xpNeeded: 450,
+    };
+  }
+  const starMultiplierPct = Math.max(0, (state.stars - 1) * 16); // +16% per star above 1
   const starMult = 1 + starMultiplierPct / 100;
   const elemAtkMult = state.element === 'fire' ? 1.12 : state.element === 'storm' ? 1.05 : 0.96;
   const elemDefMult = state.element === 'ice' ? 1.16 : 1.0;
@@ -455,10 +593,9 @@ export function getDragonTrainCostGold(level: number, pack: 'small' | 'large'): 
   return pack === 'small' ? Math.round(25000 + level * 4200) : Math.round(110000 + level * 18000);
 }
 
-export function getDragonStarUpgradeCost(stars: number): { gold: number; gems: number } {
+export function getDragonStarUpgradeCost(stars: number): { shards: number } {
   return {
-    gold: Math.round(180000 * Math.pow(1.65, Math.max(0, stars - 1))),
-    gems: Math.round(80 * Math.pow(1.5, Math.max(0, stars - 1))),
+    shards: Math.round(10 * Math.pow(1.42, Math.max(0, stars - 1))),
   };
 }
 
@@ -551,10 +688,19 @@ export function normalizeDragonState(raw: any): DragonState | null {
     ...raw,
     element: validElem,
     name: typeof raw.name === 'string' && raw.name.trim() ? raw.name.trim() : fallback.name,
-    level: typeof raw.level === 'number' && !isNaN(raw.level) ? Math.max(1, Math.min(DRAGON_MAX_LEVEL, Math.round(raw.level))) : fallback.level,
+    level: typeof raw.level === 'number' && !isNaN(raw.level) ? Math.max(0, Math.min(DRAGON_MAX_LEVEL, Math.round(raw.level))) : fallback.level,
     xp: typeof raw.xp === 'number' && !isNaN(raw.xp) ? Math.max(0, Math.round(raw.xp)) : fallback.xp,
     stars: typeof raw.stars === 'number' && !isNaN(raw.stars) ? Math.max(1, Math.min(DRAGON_MAX_STARS, Math.round(raw.stars))) : fallback.stars,
-    inventory: Array.isArray(raw.inventory) && raw.inventory.length > 0 ? raw.inventory : fallback.inventory,
+    starShards: typeof raw.starShards === 'number' && !isNaN(raw.starShards) ? Math.max(0, Math.round(raw.starShards)) : 0,
+    eggType:
+      raw.eggType === 'ice' || raw.eggType === 'storm' || raw.eggType === 'fire'
+        ? raw.eggType
+        : validElem,
+    hatched:
+      typeof raw.hatched === 'boolean'
+        ? raw.hatched
+        : typeof raw.level === 'number' && raw.level > 0,
+    inventory: Array.isArray(raw.inventory) ? raw.inventory : fallback.inventory,
     equipped: raw.equipped && typeof raw.equipped === 'object' ? raw.equipped : fallback.equipped,
     presets: Array.isArray(raw.presets) ? raw.presets : fallback.presets,
     freeBattlesLeft: needsReset
@@ -589,6 +735,17 @@ export function getDragonPvpCapabilities(dragon?: DragonState | null): DragonPvp
     };
   }
   const normalized = normalizeDragonState(dragon) || dragon;
+  if (normalized.hatched === false || normalized.level <= 0) {
+    return {
+      atkBonus: 0,
+      defPower: 0,
+      fullAtk: 0,
+      fullDef: 0,
+      name: normalized.name,
+      element: normalized.element,
+      level: 0,
+    };
+  }
   const stats = computeDragonStats(normalized);
   return {
     atkBonus: Math.max(0, Math.round(stats.atk * 0.045)),

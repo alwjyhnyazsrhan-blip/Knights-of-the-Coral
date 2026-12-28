@@ -1046,6 +1046,56 @@ async function creditPackageRewardsToPlayerInSupabase(
     existingData.weapons = nextWeapons;
   }
 
+  // Credit exclusive SS dragon weapon(s) — strictly obtained via recharge approval
+  const ssCount = Math.max(0, Math.round(Number(pkg.givesDragonSSGear) || 0));
+  if (ssCount > 0) {
+    const existingDragon: Record<string, any> =
+      existingData.dragonState && typeof existingData.dragonState === "object"
+        ? { ...(existingData.dragonState as Record<string, any>) }
+        : {
+            name: "بيضة التنين",
+            element: "fire",
+            level: 0,
+            xp: 0,
+            stars: 1,
+            starShards: 0,
+            eggType: "fire",
+            hatched: false,
+            energy: 379,
+            maxEnergy: 379,
+            arenaWinsTotal: 0,
+            chestProgress: 0,
+            freeBattlesLeft: 12,
+            lastResetDate: new Date().toISOString().slice(0, 10),
+            equipped: {},
+            inventory: [],
+            presets: [],
+          };
+    const currentInv = Array.isArray(existingDragon.inventory)
+      ? [...existingDragon.inventory]
+      : [];
+    const dragonLevel = Math.max(1, Number(existingDragon.level) || 15);
+    const levelBand = Math.min(60, Math.max(20, Math.ceil(dragonLevel / 10) * 10));
+    const lMult = 0.65 + (levelBand / 10) * 0.42;
+    const baseFactor = 3.0 * lMult;
+    const newSSItems = Array.from({ length: ssCount }, (_, idx) => ({
+      id: `dg_ss_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 7)}`,
+      name: "نصل ناب التنين (خرافي)",
+      slot: "weapon",
+      rarity: "SS",
+      level: levelBand,
+      enhance: 0,
+      atkBonus: Math.round(6200 * baseFactor),
+      defBonus: 0,
+      hpBonus: 0,
+      critRateBonus: Math.min(25, Math.round(4 + 6 + 3.0 * 2.5)),
+      critDmgBonus: Math.round(14000 * baseFactor),
+      exclusiveSource: "recharge",
+    }));
+    existingDragon.inventory = [...newSSItems, ...currentInv];
+    existingData.dragonState = existingDragon;
+  }
+
   // Credit bonus crew (for Cargo Ships bundle)
   if (pkg.givesCrew && typeof pkg.givesCrew === "object") {
     const nextCrewInventory =

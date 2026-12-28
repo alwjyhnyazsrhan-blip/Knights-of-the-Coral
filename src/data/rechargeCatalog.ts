@@ -27,6 +27,7 @@ export interface RechargePackageSpec {
   givesGems: number;
   givesWeapons?: Record<string, number>;
   givesCrew?: Record<string, number>;
+  givesDragonSSGear?: number;
   givesCargoShips?: CargoShipBundleSpec[];
 }
 
@@ -114,6 +115,7 @@ export const RECHARGE_CATALOG: RechargePackageSpec[] = [
     artSubEmoji: '💎',
     givesGems: 1100,
     givesWeapons: { atomicBomb: 6 },
+    givesDragonSSGear: 1,
   },
   {
     id: 'pack_4000_gems',
@@ -128,6 +130,7 @@ export const RECHARGE_CATALOG: RechargePackageSpec[] = [
     artSubEmoji: '💎',
     givesGems: 4450,
     givesWeapons: { atomicBomb: 26 },
+    givesDragonSSGear: 1,
   },
   {
     id: 'pack_15000_gems',
@@ -142,6 +145,7 @@ export const RECHARGE_CATALOG: RechargePackageSpec[] = [
     artSubEmoji: '💎',
     givesGems: 16800,
     givesWeapons: { atomicBomb: 100 },
+    givesDragonSSGear: 2,
   },
   {
     id: 'pack_35000_gems',
@@ -156,6 +160,7 @@ export const RECHARGE_CATALOG: RechargePackageSpec[] = [
     artSubEmoji: '💎',
     givesGems: 39800,
     givesWeapons: { atomicBomb: 233 },
+    givesDragonSSGear: 2,
   },
   {
     id: 'pack_75000_gems',
@@ -170,6 +175,7 @@ export const RECHARGE_CATALOG: RechargePackageSpec[] = [
     artSubEmoji: '🏴‍☠️',
     givesGems: 86000,
     givesWeapons: { atomicBomb: 500 },
+    givesDragonSSGear: 3,
   },
   {
     id: 'pack_165000_gems',
@@ -184,6 +190,7 @@ export const RECHARGE_CATALOG: RechargePackageSpec[] = [
     artSubEmoji: '🧭',
     givesGems: 191000,
     givesWeapons: { atomicBomb: 1100 },
+    givesDragonSSGear: 4,
   },
 ];
 

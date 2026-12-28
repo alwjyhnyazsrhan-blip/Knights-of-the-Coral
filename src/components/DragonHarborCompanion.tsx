@@ -3,10 +3,12 @@ import {
   DragonElement,
   DragonState,
   ELEMENT_META,
+  EGG_META,
   DRAGON_CHEST_WINS_REQUIRED,
   dragonFireHeroImg,
   computeDragonStats,
   formatDragonCompact,
+  getDragonGrowthStage,
   getDragonPvpCapabilities,
 } from '../utils/dragonSystem';
 import {
@@ -52,6 +54,7 @@ export const DragonHarborCompanion: React.FC<DragonHarborCompanionProps> = ({
   const elem = ELEMENT_META[dragon.element];
   const stats = computeDragonStats(dragon);
   const pvpCaps = getDragonPvpCapabilities(dragon);
+  const growthStage = getDragonGrowthStage(dragon.level, dragon.hatched !== false);
 
   return (
     <div
@@ -149,13 +152,22 @@ export const DragonHarborCompanion: React.FC<DragonHarborCompanionProps> = ({
               }}
             >
               <img
-                src={dragonFireHeroImg}
-                alt={dragon.name}
+                src={
+                  dragon.hatched === false
+                    ? EGG_META[dragon.eggType || dragon.element].image
+                    : dragonFireHeroImg
+                }
+                alt={
+                  dragon.hatched === false
+                    ? EGG_META[dragon.eggType || dragon.element].title
+                    : dragon.name
+                }
+                referrerPolicy="no-referrer"
                 style={{
                   width: '56px',
                   height: '56px',
                   objectFit: 'contain',
-                  filter: elem.filter,
+                  filter: dragon.hatched === false ? 'none' : elem.filter,
                 }}
               />
             </div>
@@ -179,7 +191,8 @@ export const DragonHarborCompanion: React.FC<DragonHarborCompanionProps> = ({
                 </span>
               </div>
               <div style={{ fontSize: '13px', fontWeight: 700, color: '#dbe6f5', marginTop: '2px' }}>
-                المستوى <strong style={{ color: '#ffe599' }}>{dragon.level}</strong> · القوة{' '}
+                المستوى <strong style={{ color: '#ffe599' }}>{dragon.level}</strong> · المرحلة{' '}
+                <strong style={{ color: growthStage.color }}>{growthStage.label}</strong> · القوة{' '}
                 <strong style={{ color: '#7dd3fc' }}>{formatDragonCompact(stats.totalPower)}</strong>
               </div>
               {readOnlyEnemy ? (
@@ -196,52 +209,76 @@ export const DragonHarborCompanion: React.FC<DragonHarborCompanionProps> = ({
 
           {!readOnlyEnemy && (
             <>
-              <div style={{ display: 'grid', gridTemplateColumns: '1.25fr 0.75fr', gap: '8px' }}>
+              {dragon.hatched === false ? (
                 <button
                   type="button"
                   onClick={() => {
                     setPopoverOpen(false);
-                    onOpenArena?.();
+                    onOpenSanctuary?.();
                   }}
                   style={{
+                    width: '100%',
                     borderRadius: '12px',
                     border: '2px solid #ffe599',
                     background: 'linear-gradient(180deg, #f5c451 0%, #d97706 100%)',
                     color: '#1c1002',
-                    padding: '9px 10px',
+                    padding: '10px 12px',
                     fontWeight: 900,
                     fontSize: '15px',
-                    lineHeight: 1.15,
                     cursor: 'pointer',
                     boxShadow: '0 6px 16px rgba(217, 119, 6, 0.45)',
                   }}
                 >
-                  <div>⚔️ دخول الحلبة</div>
-                  <div style={{ fontSize: '11px', opacity: 0.9, marginTop: '2px' }}>
-                    المجانية: {dragon.freeBattlesLeft}
-                  </div>
+                  🥚 اختر البيضة وفقّس تنينك الآن!
                 </button>
+              ) : (
+                <div style={{ display: 'grid', gridTemplateColumns: '1.25fr 0.75fr', gap: '8px' }}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPopoverOpen(false);
+                      onOpenArena?.();
+                    }}
+                    style={{
+                      borderRadius: '12px',
+                      border: '2px solid #ffe599',
+                      background: 'linear-gradient(180deg, #f5c451 0%, #d97706 100%)',
+                      color: '#1c1002',
+                      padding: '9px 10px',
+                      fontWeight: 900,
+                      fontSize: '15px',
+                      lineHeight: 1.15,
+                      cursor: 'pointer',
+                      boxShadow: '0 6px 16px rgba(217, 119, 6, 0.45)',
+                    }}
+                  >
+                    <div>⚔️ دخول الحلبة</div>
+                    <div style={{ fontSize: '11px', opacity: 0.9, marginTop: '2px' }}>
+                      المجانية: {dragon.freeBattlesLeft}
+                    </div>
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPopoverOpen(false);
-                    onOpenGear?.();
-                  }}
-                  style={{
-                    borderRadius: '12px',
-                    border: '2px solid rgba(224, 174, 77, 0.65)',
-                    background: 'linear-gradient(180deg, #1b2848 0%, #0e1730 100%)',
-                    color: '#ffe599',
-                    padding: '9px 10px',
-                    fontWeight: 900,
-                    fontSize: '15px',
-                    cursor: 'pointer',
-                  }}
-                >
-                  🛡️ العتاد
-                </button>
-              </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPopoverOpen(false);
+                      onOpenGear?.();
+                    }}
+                    style={{
+                      borderRadius: '12px',
+                      border: '2px solid rgba(224, 174, 77, 0.65)',
+                      background: 'linear-gradient(180deg, #1b2848 0%, #0e1730 100%)',
+                      color: '#ffe599',
+                      padding: '9px 10px',
+                      fontWeight: 900,
+                      fontSize: '15px',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    🛡️ العتاد
+                  </button>
+                </div>
+              )}
 
               <button
                 type="button"
@@ -302,13 +339,36 @@ export const DragonHarborCompanion: React.FC<DragonHarborCompanionProps> = ({
             pointerEvents: 'none',
           }}
         />
-        <RealisticLivingDragon
-          element={dragon.element}
-          facing={facing}
-          pose="idle"
-          alt={dragon.name}
-          style={{ width: '200px', height: '200px' }}
-        />
+        {dragon.hatched === false ? (
+          <img
+            src={EGG_META[dragon.eggType || dragon.element].image}
+            alt={EGG_META[dragon.eggType || dragon.element].title}
+            referrerPolicy="no-referrer"
+            style={{
+              width: '132px',
+              height: '132px',
+              objectFit: 'contain',
+              filter: `drop-shadow(0 10px 18px rgba(0,0,0,0.85)) drop-shadow(0 0 18px ${EGG_META[dragon.eggType || dragon.element].glow})`,
+              animation: 'dragonIdleFloat 2.6s ease-in-out infinite',
+            }}
+          />
+        ) : (
+          <div
+            style={{
+              transform: `scale(${growthStage.harborScale})`,
+              transformOrigin: 'center bottom',
+              transition: 'transform 0.45s ease',
+            }}
+          >
+            <RealisticLivingDragon
+              element={dragon.element}
+              facing={facing}
+              pose="idle"
+              alt={dragon.name}
+              style={{ width: '200px', height: '200px' }}
+            />
+          </div>
+        )}
       </button>
 
       {/* Crisp Name + Level/Defense Tag */}
@@ -332,6 +392,8 @@ export const DragonHarborCompanion: React.FC<DragonHarborCompanionProps> = ({
       >
         {readOnlyEnemy
           ? `🛡️ ${dragon.name} · دفاع ${formatDragonCompact(pvpCaps.defPower)}`
+          : dragon.hatched === false
+          ? `🥚 ${EGG_META[dragon.eggType || dragon.element].title} · م.${dragon.level}`
           : `🐉 ${dragon.name} · م.${dragon.level}`}
       </button>
     </div>

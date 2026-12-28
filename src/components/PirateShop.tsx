@@ -3820,6 +3820,24 @@ export default function PirateShop({
                       <span>هدية مجانية</span>
                       <span style={{ fontSize: '19px' }}>🎁</span>
                     </div>
+                    {pkg.givesDragonSSGear ? (
+                      <div
+                        style={{
+                          marginTop: '6px',
+                          padding: '3px 10px',
+                          borderRadius: '999px',
+                          background: 'linear-gradient(135deg, rgba(120, 74, 8, 0.95), rgba(66, 38, 4, 0.95))',
+                          border: '1.5px solid #f5c451',
+                          color: '#fef08a',
+                          fontSize: '14px',
+                          fontWeight: '900',
+                          whiteSpace: 'nowrap',
+                          boxShadow: '0 0 12px rgba(245, 196, 81, 0.35)',
+                        }}
+                      >
+                        ⚔️ +{pkg.givesDragonSSGear} سلاح تنين SS حصري
+                      </div>
+                    ) : null}
                   </div>
 
                   {/* Filigree Divider */}

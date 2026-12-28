@@ -15,6 +15,9 @@ import {
   DRAGON_EXTRA_BATTLE_GEM_COST,
   DRAGON_GEAR_BOX_GOLD_COST,
   DRAGON_GEAR_BOX_GEM_COST,
+  STAR_SHARDS_PER_ARENA_CHEST,
+  EGG_META,
+  starShardCoinImg,
   dragonSanctuaryBgImg,
   computeDragonStats,
   formatDragonCompact,
@@ -24,12 +27,13 @@ import {
   generateArenaOpponent,
   getDragonTrainCostGold,
   getDragonStarUpgradeCost,
+  getDragonGrowthStage,
   applyDragonXp,
   getDragonPvpCapabilities,
 } from '../utils/dragonSystem';
 import { RealisticLivingDragon } from './RealisticLivingDragon';
 
-export type DragonViewTab = 'home' | 'gear' | 'presets' | 'arena' | 'workshop' | 'train' | 'element';
+export type DragonViewTab = 'home' | 'gear' | 'presets' | 'arena' | 'workshop' | 'train' | 'element' | 'egg';
 
 interface DragonSystemModalProps {
   dragon: DragonState;
@@ -81,14 +85,22 @@ export const DragonSystemModal: React.FC<DragonSystemModalProps> = ({
     gems: number;
     xp: number;
     leveledUp: number;
+    starShards?: number;
     chestItem?: DragonGearItem;
   } | null>(null);
+  const [hatchingEggElem, setHatchingEggElem] = useState<DragonElement | null>(null);
+  const [selectedEggPreview, setSelectedEggPreview] = useState<DragonElement>(dragon.eggType || dragon.element);
   const battleBusyRef = useRef(false);
 
   const stats = useMemo(() => computeDragonStats(dragon), [dragon]);
   const pvpCaps = useMemo(() => getDragonPvpCapabilities(dragon), [dragon]);
+  const growthStage = useMemo(
+    () => getDragonGrowthStage(dragon.level, dragon.hatched !== false),
+    [dragon.level, dragon.hatched]
+  );
   const elem = ELEMENT_META[dragon.element];
   const invMap = useMemo(() => new Map(dragon.inventory.map((g) => [g.id, g])), [dragon.inventory]);
+  const starShardsBalance = Math.max(0, Math.round(dragon.starShards || 0));
 
   useEffect(() => {
     setView(initialView);
@@ -230,7 +242,8 @@ export const DragonSystemModal: React.FC<DragonSystemModalProps> = ({
       setGems((j) => Math.max(0, j - DRAGON_GEAR_BOX_GEM_COST));
     }
     const roll = Math.random();
-    const rarity = currency === 'gems' ? (roll < 0.35 ? 'SS' : roll < 0.85 ? 'S' : 'A') : (roll < 0.14 ? 'SS' : roll < 0.42 ? 'S' : roll < 0.80 ? 'A' : 'B');
+    // SS rarity is strictly exclusive to recharge packages and never drops from chests.
+    const rarity = currency === 'gems' ? (roll < 0.52 ? 'S' : 'A') : (roll < 0.28 ? 'S' : roll < 0.72 ? 'A' : 'B');
     const levelBand = Math.min(60, Math.max(10, Math.ceil(dragon.level / 10) * 10));
     const reward = generateGearItem(undefined, rarity, levelBand);
     setDragon((prev) => ({
@@ -242,6 +255,11 @@ export const DragonSystemModal: React.FC<DragonSystemModalProps> = ({
   };
 
   const handleTrainDragon = (pack: 'small' | 'large') => {
+    if (dragon.hatched === false || dragon.level <= 0) {
+      showToast?.('🥚 فقّس البيضة أولاً لتبدأ تدريب تنينك!', 'warning');
+      setView('egg');
+      return;
+    }
     if (dragon.level >= DRAGON_MAX_LEVEL) {
       showToast?.('وصل التنين إلى الحد الأقصى للمستوى!', 'info');
       return;
@@ -273,20 +291,53 @@ export const DragonSystemModal: React.FC<DragonSystemModalProps> = ({
       return;
     }
     const cost = getDragonStarUpgradeCost(dragon.stars);
-    if (gold < cost.gold || gems < cost.gems) {
+    if (starShardsBalance < cost.shards) {
       showToast?.(
-        `⚠️ تحتاج ${cost.gold.toLocaleString('en-US')} ذهب و ${cost.gems} جوهرة`,
+        `⚠️ تحتاج إلى ${cost.shards} عملة النجوم — اكسبها من الفعاليات وصندوق الحلبة والمهام اليومية ووحش القبيلة!`,
         'warning'
       );
       return;
     }
-    setGold((g) => Math.max(0, g - cost.gold));
-    setGems((j) => Math.max(0, j - cost.gems));
     setDragon((prev) => ({
       ...prev,
+      starShards: Math.max(0, Math.round((prev.starShards || 0) - cost.shards)),
       stars: Math.min(DRAGON_MAX_STARS, prev.stars + 1),
     }));
     showToast?.(`⭐ ارتفعت نجوم التنين إلى ${dragon.stars + 1}!`, 'success');
+  };
+
+  const handleHatchEgg = (eggElem: DragonElement) => {
+    if (hatchingEggElem) return;
+    const names: Record<DragonElement, string> = {
+      fire: 'التنين الناري',
+      ice: 'التنين الجليدي',
+      storm: 'التنين العاصف',
+    };
+    setSelectedEggPreview(eggElem);
+    setHatchingEggElem(eggElem);
+    setTimeout(() => {
+      setDragon((prev) => ({
+        ...prev,
+        eggType: eggElem,
+        element: eggElem,
+        name: names[eggElem],
+        level: Math.max(1, prev.level || 0),
+        hatched: true,
+      }));
+      setHatchingEggElem(null);
+      showToast?.(`🥚✨ فقست ${EGG_META[eggElem].title} وخرج ${names[eggElem]} (مستوى 1)!`, 'success');
+      setView('home');
+    }, 950);
+  };
+
+  const handlePlaceEggForIncubation = (eggElem: DragonElement) => {
+    setSelectedEggPreview(eggElem);
+    setDragon((prev) => ({
+      ...prev,
+      eggType: eggElem,
+      hatched: false,
+    }));
+    showToast?.(`🥚 تم وضع ${EGG_META[eggElem].title} في الحاضنة — اضغط تفقيس لإخراج التنين!`, 'info');
   };
 
   const handleSwitchElement = (newElem: DragonElement) => {
@@ -298,12 +349,20 @@ export const DragonSystemModal: React.FC<DragonSystemModalProps> = ({
     setDragon((prev) => ({
       ...prev,
       element: newElem,
+      eggType: newElem,
       name: names[newElem],
+      level: Math.max(1, prev.level || 0),
+      hatched: true,
     }));
     showToast?.(`✨ تحول التنين إلى ${names[newElem]}!`, 'success');
   };
 
   const handleStartArenaMatch = (paidWithGems = false) => {
+    if (dragon.hatched === false || dragon.level <= 0) {
+      showToast?.('🥚 فقّس بيضة التنين أولاً قبل دخول الحلبة!', 'warning');
+      setView('egg');
+      return;
+    }
     if (dragon.freeBattlesLeft <= 0 && !paidWithGems) {
       showToast?.(`انتهت المعارك المجانية اليوم — استخدم ${DRAGON_EXTRA_BATTLE_GEM_COST} جوهرة لمعركة إضافية`, 'warning');
       return;
@@ -362,6 +421,7 @@ export const DragonSystemModal: React.FC<DragonSystemModalProps> = ({
 
         let chestItem: DragonGearItem | undefined;
         let leveledUp = 0;
+        let earnedShards = 0;
 
         setGold((g) => g + opponent.rewardGold);
         setGems((j) => j + opponent.rewardGems);
@@ -372,20 +432,25 @@ export const DragonSystemModal: React.FC<DragonSystemModalProps> = ({
           const nextProg = prev.chestProgress + 1;
           let nextInv = xpRes.state.inventory;
           let finalProg = nextProg;
+          let nextShards = Math.max(0, Math.round(prev.starShards || 0));
           if (nextProg >= DRAGON_CHEST_WINS_REQUIRED) {
             finalProg = 0;
             const roll = Math.random();
+            // Arena chests never drop SS gear (SS is exclusive to recharge)
             chestItem = generateGearItem(
               undefined,
-              roll < 0.25 ? 'SS' : roll < 0.72 ? 'S' : 'A',
+              roll < 0.55 ? 'S' : 'A',
               Math.min(60, Math.max(10, Math.ceil(xpRes.state.level / 10) * 10))
             );
             nextInv = [chestItem, ...nextInv];
+            earnedShards = STAR_SHARDS_PER_ARENA_CHEST;
+            nextShards += earnedShards;
           }
           return {
             ...xpRes.state,
             arenaWinsTotal: prev.arenaWinsTotal + 1,
             chestProgress: finalProg,
+            starShards: nextShards,
             inventory: nextInv,
           };
         });
@@ -395,6 +460,7 @@ export const DragonSystemModal: React.FC<DragonSystemModalProps> = ({
           gems: opponent.rewardGems,
           xp: opponent.rewardXp,
           leveledUp,
+          starShards: earnedShards,
           chestItem,
         });
         battleBusyRef.current = false;
@@ -550,6 +616,18 @@ export const DragonSystemModal: React.FC<DragonSystemModalProps> = ({
           25% { opacity: 1; transform: translate(-50%, -12px) scale(1.2); }
           100% { opacity: 0; transform: translate(-50%, -56px) scale(0.95); }
         }
+        @keyframes dragonEggHatchShake {
+          0%, 100% { transform: rotate(0deg) scale(1); filter: brightness(1); }
+          15% { transform: rotate(-10deg) scale(1.06); filter: brightness(1.3); }
+          30% { transform: rotate(10deg) scale(1.08); filter: brightness(1.45); }
+          50% { transform: rotate(-14deg) scale(1.12); filter: brightness(1.7); }
+          70% { transform: rotate(14deg) scale(1.15); filter: brightness(2.0); }
+          90% { transform: scale(1.28); filter: brightness(2.4); }
+        }
+        @keyframes dragonEggBreath {
+          0%, 100% { transform: translateY(0px) rotate(-1.5deg) scale(1); }
+          50% { transform: translateY(-7px) rotate(1.5deg) scale(1.03); }
+        }
       `}</style>
 
       {/* Header */}
@@ -578,17 +656,26 @@ export const DragonSystemModal: React.FC<DragonSystemModalProps> = ({
                   ? 'ورشة التطوير'
                   : view === 'train'
                   ? 'التدريب والترقية'
+                  : view === 'egg'
+                  ? 'بيوض التنين والتفقيس'
                   : 'العناصر والرتبة'}
               </h1>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <div className="px-3 py-1.5 rounded-xl border border-[#f5c451]/45 bg-[#14203b]/90 text-sm sm:text-base font-black text-[#ffe599] tabular-nums whitespace-nowrap">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 flex-wrap justify-end">
+            <div className="px-2.5 sm:px-3 py-1.5 rounded-xl border border-[#f5c451]/45 bg-[#14203b]/90 text-xs sm:text-sm font-black text-[#ffe599] tabular-nums whitespace-nowrap">
               🪙 {formatDragonCompact(gold)}
             </div>
-            <div className="px-3 py-1.5 rounded-xl border border-[#7dd3fc]/45 bg-[#14203b]/90 text-sm sm:text-base font-black text-[#7dd3fc] tabular-nums whitespace-nowrap">
+            <div className="px-2.5 sm:px-3 py-1.5 rounded-xl border border-[#7dd3fc]/45 bg-[#14203b]/90 text-xs sm:text-sm font-black text-[#7dd3fc] tabular-nums whitespace-nowrap">
               💎 {gems.toLocaleString('en-US')}
+            </div>
+            <div
+              title="عملة النجوم — تُكسب من الفعاليات والمهام وصندوق الحلبة ووحش القبيلة"
+              className="px-2.5 sm:px-3 py-1.5 rounded-xl border border-[#fde047]/65 bg-[#261d09]/95 text-xs sm:text-sm font-black text-[#fde047] tabular-nums whitespace-nowrap flex items-center gap-1.5"
+            >
+              <img src={starShardCoinImg} alt="عملة النجوم" referrerPolicy="no-referrer" className="w-5 h-5 object-contain shrink-0" />
+              <span>{starShardsBalance.toLocaleString('en-US')}</span>
             </div>
           </div>
         </div>
@@ -608,6 +695,13 @@ export const DragonSystemModal: React.FC<DragonSystemModalProps> = ({
                   className="h-10 px-4 rounded-xl border border-[#f5c451]/60 bg-[#14203b]/90 hover:bg-[#1f345d] text-[#ffe599] font-black text-sm cursor-pointer"
                 >
                   📋 تشكيلات
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setView('egg')}
+                  className="h-10 px-3.5 rounded-xl border border-[#fde047]/65 bg-[#261d09]/92 hover:bg-[#3a2c0e] text-[#fde047] font-black text-sm cursor-pointer flex items-center gap-1.5"
+                >
+                  <span>🥚 البيوض والتفقيس</span>
                 </button>
                 <button
                   type="button"
@@ -658,23 +752,61 @@ export const DragonSystemModal: React.FC<DragonSystemModalProps> = ({
                   }}
                 />
 
-                <RealisticLivingDragon
-                  element={dragon.element}
-                  facing="right"
-                  pose="idle"
-                  alt={dragon.name}
-                  className="relative z-10 w-64 h-64 sm:w-80 sm:h-80"
-                />
+                {dragon.hatched === false ? (
+                  <div className="relative z-10 flex flex-col items-center justify-center w-64 h-64 sm:w-80 sm:h-80">
+                    <img
+                      src={EGG_META[dragon.eggType || dragon.element].image}
+                      alt={EGG_META[dragon.eggType || dragon.element].title}
+                      referrerPolicy="no-referrer"
+                      className="w-52 h-52 sm:w-64 sm:h-64 object-contain drop-shadow-[0_14px_30px_rgba(0,0,0,0.9)]"
+                      style={{
+                        animation: hatchingEggElem
+                          ? 'dragonEggHatchShake 0.9s ease-in-out forwards'
+                          : 'dragonEggBreath 2.8s ease-in-out infinite',
+                      }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleHatchEgg(dragon.eggType || dragon.element)}
+                      className="mt-2 h-11 px-6 rounded-xl bg-gradient-to-l from-[#f5c451] to-[#d97706] text-[#1c1002] font-black text-base cursor-pointer shadow-[0_0_24px_rgba(245,196,81,0.55)]"
+                    >
+                      {hatchingEggElem ? 'جارٍ التفقيس...' : '🥚 فقّس البيضة الآن!'}
+                    </button>
+                  </div>
+                ) : (
+                  <div
+                    className="relative z-10 transition-transform duration-500 flex items-center justify-center"
+                    style={{ transform: `scale(${growthStage.scale})` }}
+                  >
+                    <RealisticLivingDragon
+                      element={dragon.element}
+                      facing="right"
+                      pose="idle"
+                      alt={dragon.name}
+                      className="w-64 h-64 sm:w-80 sm:h-80"
+                    />
+                  </div>
+                )}
 
                 {/* Identity & Total Power Banner */}
                 <div className="relative z-10 -mt-2 flex flex-col items-center gap-1 rounded-2xl border-2 border-[#f5c451]/75 bg-[#0b1326]/92 backdrop-blur-md px-6 py-2.5 shadow-[0_12px_28px_rgba(0,0,0,0.85)]">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap justify-center">
                     <span className="text-xl sm:text-2xl font-black text-[#fff9eb]">{dragon.name}</span>
                     <span
                       className="px-2.5 py-0.5 rounded-full text-xs font-black text-white"
                       style={{ background: elem.badgeBg }}
                     >
                       {elem.label}
+                    </span>
+                    <span
+                      className="px-2.5 py-0.5 rounded-full text-xs font-black border"
+                      style={{
+                        color: growthStage.color,
+                        borderColor: growthStage.color,
+                        background: 'rgba(15, 23, 42, 0.9)',
+                      }}
+                    >
+                      المرحلة: {growthStage.label}
                     </span>
                   </div>
                   <div className="text-lg sm:text-2xl font-black text-[#ffe599] tabular-nums">
@@ -708,10 +840,18 @@ export const DragonSystemModal: React.FC<DragonSystemModalProps> = ({
                 <button
                   type="button"
                   onClick={handleUpgradeStar}
-                  className="h-10 px-4 rounded-xl bg-gradient-to-l from-[#f5c451] to-[#d97706] hover:from-[#ffd770] hover:to-[#e68a00] text-[#1c1002] font-black text-sm cursor-pointer shadow-md whitespace-nowrap"
+                  className="h-10 px-4 rounded-xl bg-gradient-to-l from-[#f5c451] to-[#d97706] hover:from-[#ffd770] hover:to-[#e68a00] text-[#1c1002] font-black text-sm cursor-pointer shadow-md whitespace-nowrap flex items-center gap-1.5"
                 >
-                  ⭐ ارفع النجمة ({dragon.stars}/{DRAGON_MAX_STARS})
+                  <img src={starShardCoinImg} alt="" referrerPolicy="no-referrer" className="w-5 h-5 object-contain shrink-0" />
+                  <span>
+                    {dragon.stars >= DRAGON_MAX_STARS
+                      ? `مكتمل (${dragon.stars}/${DRAGON_MAX_STARS})`
+                      : `ارفع النجمة (${getDragonStarUpgradeCost(dragon.stars).shards} عملة نجوم)`}
+                  </span>
                 </button>
+              </div>
+              <div className="text-xs font-bold text-[#fde68a]">
+                عملة النجوم خاصة برفع نجمات التنين وتُكسب من الفعاليات: صندوق الحلبة (+{STAR_SHARDS_PER_ARENA_CHEST})، المهام اليومية، ووحش القبيلة.
               </div>
 
               <div className="flex items-center gap-3">
@@ -825,9 +965,16 @@ export const DragonSystemModal: React.FC<DragonSystemModalProps> = ({
                       </div>
                       <div className="min-w-0">
                         <div className="text-lg sm:text-xl font-black text-[#fff9eb] truncate">{activeGearItem.name}</div>
-                        <div className="text-sm font-bold text-[#dbe6f5]">
-                          {SLOT_META[activeGearItem.slot].label} · الفئة{' '}
-                          <span style={{ color: rMeta.text }}>{activeGearItem.rarity}</span>
+                        <div className="text-sm font-bold text-[#dbe6f5] flex items-center gap-2 flex-wrap">
+                          <span>
+                            {SLOT_META[activeGearItem.slot].label} · الفئة{' '}
+                            <span style={{ color: rMeta.text }}>{activeGearItem.rarity}</span>
+                          </span>
+                          {activeGearItem.rarity === 'SS' && (
+                            <span className="px-2 py-0.5 rounded-full bg-[#3f2c05] border border-[#f5c451] text-[#fde047] text-[11px] font-black">
+                              حصري من الشحن 💎
+                            </span>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -1281,6 +1428,12 @@ export const DragonSystemModal: React.FC<DragonSystemModalProps> = ({
                         <span className="text-[#ffe599]">+{arenaRewardSummary.gold.toLocaleString('en-US')} ذهب</span>
                         <span className="text-[#7dd3fc]">+{arenaRewardSummary.gems} جوهرة</span>
                         <span className="text-[#86efac]">+{arenaRewardSummary.xp} خبرة</span>
+                        {!!arenaRewardSummary.starShards && arenaRewardSummary.starShards > 0 && (
+                          <span className="text-[#fde047] inline-flex items-center gap-1">
+                            <img src={starShardCoinImg} alt="" referrerPolicy="no-referrer" className="w-5 h-5 object-contain" />
+                            +{arenaRewardSummary.starShards} عملة نجوم
+                          </span>
+                        )}
                         {arenaRewardSummary.leveledUp > 0 && (
                           <span className="text-[#fde047]">🎉 ارتقى +{arenaRewardSummary.leveledUp} مستوى!</span>
                         )}
@@ -1326,8 +1479,10 @@ export const DragonSystemModal: React.FC<DragonSystemModalProps> = ({
             {/* Mystery Gear Chest Banner */}
             <div className="rounded-2xl border-2 border-[#f5c451]/65 bg-[#1b1408]/90 p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
               <div>
-                <div className="text-xl font-black text-[#ffe599]">🎁 صندوق عتاد التنين الأسطوري</div>
-                <div className="text-sm font-bold text-[#dbe6f5]">احصل على عتاد عشوائي قوي من الفئات A / S / SS</div>
+                <div className="text-xl font-black text-[#ffe599]">🎁 صندوق عتاد التنين</div>
+                <div className="text-sm font-bold text-[#dbe6f5]">
+                  احصل على عتاد من الفئات B / A / S · <span className="text-[#fde047]">أسلحة SS حصرية من الشحن فقط 💎</span>
+                </div>
               </div>
               <div className="flex gap-2 shrink-0">
                 <button
@@ -1440,15 +1595,20 @@ export const DragonSystemModal: React.FC<DragonSystemModalProps> = ({
         {view === 'train' && (
           <div className="flex flex-col gap-4 max-w-[680px] mx-auto">
             <div className="rounded-2xl border-2 border-[#f5c451]/60 bg-[#0b1326]/92 p-5 text-center flex flex-col items-center gap-3">
-              <RealisticLivingDragon
-                element={dragon.element}
-                facing="right"
-                pose="idle"
-                alt={dragon.name}
-                className="w-52 h-52"
-              />
+              <div className="transition-transform duration-500" style={{ transform: `scale(${growthStage.scale})` }}>
+                <RealisticLivingDragon
+                  element={dragon.element}
+                  facing="right"
+                  pose="idle"
+                  alt={dragon.name}
+                  className="w-52 h-52"
+                />
+              </div>
               <div className="text-2xl font-black text-[#fff9eb]">
-                {dragon.name} — المستوى {dragon.level}
+                {dragon.name} — المستوى {dragon.level} ({growthStage.label})
+              </div>
+              <div className="text-xs font-bold text-[#86efac]">
+                يكسب تنينك خبرة تلقائياً ويكبر حجمه مع كل هجوم بالصواريخ والقنابل على الموانئ!
               </div>
               <div className="w-full h-5 rounded-full bg-[#070c1a] border border-[#f5c451]/45 overflow-hidden relative">
                 <div
@@ -1488,18 +1648,29 @@ export const DragonSystemModal: React.FC<DragonSystemModalProps> = ({
 
             <div className="rounded-2xl border-2 border-[#f5c451]/65 bg-[#0b1326]/92 p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
               <div>
-                <div className="text-lg font-black text-[#ffe599]">⭐ ترقية النجمة ({dragon.stars} / {DRAGON_MAX_STARS})</div>
+                <div className="text-lg font-black text-[#ffe599] flex items-center gap-2">
+                  <img src={starShardCoinImg} alt="" referrerPolicy="no-referrer" className="w-6 h-6 object-contain" />
+                  <span>ترقية النجمة ({dragon.stars} / {DRAGON_MAX_STARS})</span>
+                </div>
                 <div className="text-sm font-bold text-[#dbe6f5]">كل نجمة تمنح زيادة دائمة +16% للهجوم والدفاع والصحة</div>
+                <div className="text-xs font-bold text-[#fde68a] mt-0.5">
+                  رصيدك: {starShardsBalance} عملة نجوم · تُكسب حصرياً من الفعاليات والمهام ووحش القبيلة وصندوق الحلبة
+                </div>
               </div>
               <button
                 type="button"
                 onClick={handleUpgradeStar}
                 disabled={dragon.stars >= DRAGON_MAX_STARS}
-                className="h-12 px-5 rounded-xl bg-gradient-to-l from-[#f5c451] to-[#d97706] disabled:opacity-50 text-[#1c1002] font-black text-sm cursor-pointer whitespace-nowrap"
+                className="h-12 px-5 rounded-xl bg-gradient-to-l from-[#f5c451] to-[#d97706] disabled:opacity-50 text-[#1c1002] font-black text-sm cursor-pointer whitespace-nowrap flex items-center gap-1.5"
               >
-                {dragon.stars >= DRAGON_MAX_STARS
-                  ? 'مكتمل'
-                  : `🪙 ${formatDragonCompact(getDragonStarUpgradeCost(dragon.stars).gold)} + 💎 ${getDragonStarUpgradeCost(dragon.stars).gems}`}
+                {dragon.stars >= DRAGON_MAX_STARS ? (
+                  'مكتمل'
+                ) : (
+                  <>
+                    <img src={starShardCoinImg} alt="" referrerPolicy="no-referrer" className="w-5 h-5 object-contain" />
+                    <span>{getDragonStarUpgradeCost(dragon.stars).shards} عملة نجوم</span>
+                  </>
+                )}
               </button>
             </div>
           </div>
@@ -1549,6 +1720,122 @@ export const DragonSystemModal: React.FC<DragonSystemModalProps> = ({
                 </button>
               );
             })}
+          </div>
+        )}
+
+        {/* ================= VIEW 8: DRAGON EGGS & HATCHING (البيوض والتفقيس) ================= */}
+        {view === 'egg' && (
+          <div className="flex flex-col gap-4 max-w-[780px] mx-auto">
+            <div className="rounded-2xl border-2 border-[#f5c451]/65 bg-[#0b1326]/92 p-4 text-center">
+              <div className="text-xl font-black text-[#ffe599]">🥚 حاضنة بيوض التنين الأسطورية</div>
+              <div className="text-sm font-bold text-[#dbe6f5] mt-1">
+                اختر أحد أشكال البيض الثلاثة وفقّسه ليخرج تنينك، ثم ينمو ويكبر تلقائياً مع كل هجوم بالصواريخ والقنابل!
+              </div>
+            </div>
+
+            {/* Growth Stages Timeline */}
+            <div className="rounded-2xl border border-[#e0ae4d]/40 bg-[#0b1326]/86 p-3.5">
+              <div className="text-sm font-black text-[#ffe599] mb-2">مراحل نمو التنين حسب المستوى والخبرة:</div>
+              <div className="grid grid-cols-5 gap-1.5 text-center">
+                {[
+                  { id: 'egg', label: 'بيضة', range: 'قبل الفقس' },
+                  { id: 'hatchling', label: 'صغير', range: 'م. 1–9' },
+                  { id: 'young', label: 'يافع', range: 'م. 10–24' },
+                  { id: 'adult', label: 'بالغ', range: 'م. 25–49' },
+                  { id: 'elder', label: 'أسطوري', range: 'م. 50+' },
+                ].map((st) => {
+                  const isCurrent = growthStage.id === st.id;
+                  return (
+                    <div
+                      key={st.id}
+                      className={`rounded-xl py-2 px-1 border text-xs font-black ${
+                        isCurrent
+                          ? 'border-[#fde047] bg-[#2c2108] text-[#fde047]'
+                          : 'border-[#334155] bg-[#0f172a]/80 text-[#cbd5e1]'
+                      }`}
+                    >
+                      <div>{st.label}</div>
+                      <div className="text-[10px] opacity-80 mt-0.5">{st.range}</div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 3 Egg Form Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              {(['fire', 'ice', 'storm'] as DragonElement[]).map((eggEl) => {
+                const meta = EGG_META[eggEl];
+                const isSelected = selectedEggPreview === eggEl;
+                const isActiveDragon = dragon.element === eggEl && dragon.hatched !== false;
+                const isHatchingNow = hatchingEggElem === eggEl;
+                return (
+                  <div
+                    key={eggEl}
+                    onClick={() => setSelectedEggPreview(eggEl)}
+                    className={`rounded-2xl p-4 flex flex-col items-center gap-3 text-center cursor-pointer transition-all ${
+                      isSelected ? 'border-2 bg-[#16213e]/95 shadow-xl' : 'border border-[#e0ae4d]/35 bg-[#0b1326]/88 hover:border-[#f5c451]'
+                    }`}
+                    style={{ borderColor: isSelected ? meta.border : undefined }}
+                  >
+                    <div
+                      className="w-36 h-36 rounded-2xl flex items-center justify-center relative"
+                      style={{
+                        background: `radial-gradient(circle, ${meta.glow} 0%, transparent 72%)`,
+                      }}
+                    >
+                      <img
+                        src={meta.image}
+                        alt={meta.title}
+                        referrerPolicy="no-referrer"
+                        className="w-32 h-32 object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.85)]"
+                        style={{
+                          animation: isHatchingNow
+                            ? 'dragonEggHatchShake 0.9s ease-in-out forwards'
+                            : 'dragonEggBreath 3s ease-in-out infinite',
+                        }}
+                      />
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <div className="text-lg font-black" style={{ color: meta.color }}>
+                        {meta.title}
+                      </div>
+                      <div className="text-xs font-bold text-[#dbe6f5] leading-relaxed">
+                        {meta.desc}
+                      </div>
+                    </div>
+                    <div className="flex flex-col gap-1.5 w-full mt-auto">
+                      <button
+                        type="button"
+                        disabled={!!hatchingEggElem}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleHatchEgg(eggEl);
+                        }}
+                        className="h-11 w-full rounded-xl bg-gradient-to-l from-[#f5c451] to-[#d97706] disabled:opacity-50 text-[#1c1002] font-black text-sm cursor-pointer"
+                      >
+                        {isHatchingNow
+                          ? 'جارٍ التفقيس...'
+                          : isActiveDragon
+                          ? 'إعادة تفقيس البيضة ✨'
+                          : `تفقيس (${meta.label}) 🥚`}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={!!hatchingEggElem}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handlePlaceEggForIncubation(eggEl);
+                        }}
+                        className="h-9 w-full rounded-xl border border-[#e0ae4d]/45 bg-[#14203b] text-[#ffe599] font-bold text-xs cursor-pointer"
+                      >
+                        عرض البيضة بالميناء
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         )}
       </main>

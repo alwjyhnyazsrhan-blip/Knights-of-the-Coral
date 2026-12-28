@@ -505,8 +505,12 @@ export function flushUserDocKeepalive(_uid: string, _docData: Record<string, any
 
 export async function deleteUserDoc(uid: string): Promise<void> {
   if (!uid) return;
-  const { error } = await supabase.from('users').delete().eq('id', uid);
-  if (error) {
+  try {
+    await withNetworkRetry(async () => {
+      const { error } = await supabase.from('users').delete().eq('id', uid);
+      if (error) throw error;
+    });
+  } catch (error) {
     handleSupabaseError(error, OperationType.DELETE, 'users');
     throw error;
   }

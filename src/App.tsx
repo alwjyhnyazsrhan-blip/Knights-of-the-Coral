@@ -156,6 +156,11 @@ import {
   computeDragonPvpCombat,
   getDragonPvpCapabilities,
   normalizeDragonState,
+  applyDragonXp,
+  getDragonGrowthStage,
+  DRAGON_PVP_ATTACK_XP,
+  STAR_SHARDS_PER_QUEST_CLAIM,
+  STAR_SHARDS_PER_TRIBE_MONSTER_WIN,
 } from './utils/dragonSystem';
 import {
   ClanNavIcon,
@@ -1300,6 +1305,30 @@ export default function App() {
     dragonStateRef.current = dragonState;
     saveDragonState(dragonState, currentUser?.uid);
   }, [dragonState, currentUser?.uid]);
+
+  const grantDragonAttackXp = useCallback((weaponType: keyof typeof DRAGON_PVP_ATTACK_XP) => {
+    const gained = DRAGON_PVP_ATTACK_XP[weaponType] || 0;
+    if (gained <= 0) return;
+    setDragonState((prev) => {
+      if (prev.hatched === false) return prev;
+      const beforeStage = getDragonGrowthStage(prev.level, true).id;
+      const res = applyDragonXp(prev, gained);
+      const afterStage = getDragonGrowthStage(res.state.level, true);
+      dragonStateRef.current = res.state;
+      if (res.leveledUp > 0) {
+        const evolved = afterStage.id !== beforeStage;
+        window.setTimeout(() => {
+          showToast(
+            evolved
+              ? `🐉🎉 كسب تنينك +${gained} خبرة، ارتقى إلى المستوى ${res.state.level}، وكبر إلى مرحلة "${afterStage.label}"!`
+              : `🐉🎉 كسب تنينك +${gained} خبرة وارتقى إلى المستوى ${res.state.level}!`,
+            'success'
+          );
+        }, 120);
+      }
+      return res.state;
+    });
+  }, []);
 
   // --- Crew Services ---
   const [crewServices, setCrewServices] = useState<Record<string, any>>(DEFAULT_CREW_SERVICES);
@@ -3546,14 +3575,23 @@ export default function App() {
     const isCoop = Boolean(info?.isCoopKill) || otherParticipants.length > 0;
     const actorName = getEffectiveUsername() || username || 'قبطان';
 
+    setDragonState((prev) => {
+      const nextState = {
+        ...prev,
+        starShards: Math.max(0, Math.round(prev.starShards || 0)) + STAR_SHARDS_PER_TRIBE_MONSTER_WIN,
+      };
+      dragonStateRef.current = nextState;
+      return nextState;
+    });
+
     if (isCoop) {
       showToast(
-        `🤝 تم القضاء على وحش القبيلة بمشاركة الأعضاء! أُضيفت +${TRIBE_MONSTER_DEFEAT_TRIBE_BONUS.toLocaleString('en-US')} نقطة لقوة القبيلة، ويمكنك استلام هداياك من بطاقة «هدايا بعد مهاجمة الوحش».`,
+        `🤝 تم القضاء على وحش القبيلة بمشاركة الأعضاء! أُضيفت +${TRIBE_MONSTER_DEFEAT_TRIBE_BONUS.toLocaleString('en-US')} نقطة لقوة القبيلة و +${STAR_SHARDS_PER_TRIBE_MONSTER_WIN} عملة النجوم، ويمكنك استلام هداياك من بطاقة «هدايا بعد مهاجمة الوحش».`,
         'success'
       );
     } else {
       showToast(
-        `🏆 انتصرت على وحش القبيلة منفرداً! أُضيفت +${TRIBE_MONSTER_DEFEAT_TRIBE_BONUS.toLocaleString('en-US')} نقطة لقوة القبيلة وحصلت على +${TRIBE_MONSTER_SOLO_PLAYER_POINTS.toLocaleString('en-US')} نقطة، ويمكنك استلام هداياك من بطاقة «هدايا بعد مهاجمة الوحش»!`,
+        `🏆 انتصرت على وحش القبيلة منفرداً! أُضيفت +${TRIBE_MONSTER_DEFEAT_TRIBE_BONUS.toLocaleString('en-US')} نقطة لقوة القبيلة وحصلت على +${TRIBE_MONSTER_SOLO_PLAYER_POINTS.toLocaleString('en-US')} نقطة و +${STAR_SHARDS_PER_TRIBE_MONSTER_WIN} عملة النجوم!`,
         'success'
       );
     }
@@ -3671,6 +3709,7 @@ export default function App() {
       weaponType: 'ROCKET_SMALL',
       impactDelayMs: 750,
     });
+    grantDragonAttackXp('ROCKET_SMALL');
 
     const targetIdxForState = targetShip?.id ? baseShips.findIndex((s: any) => s.id === targetShip.id) : 0;
     const resolvedIdxForState = targetIdxForState >= 0 ? targetIdxForState : 0;
@@ -3918,6 +3957,7 @@ export default function App() {
       weaponType: 'ROCKET_MEDIUM',
       impactDelayMs: 900,
     });
+    grantDragonAttackXp('ROCKET_MEDIUM');
 
     const medTargetIdx = targetShip?.id ? baseShips.findIndex((s: any) => s.id === targetShip.id) : 0;
     const medResolvedIdx = medTargetIdx >= 0 ? medTargetIdx : 0;
@@ -4165,6 +4205,7 @@ export default function App() {
       weaponType: 'ROCKET_LARGE',
       impactDelayMs: 1200,
     });
+    grantDragonAttackXp('ROCKET_LARGE');
 
     const largeTargetIdx = targetShip?.id ? baseShips.findIndex((s: any) => s.id === targetShip.id) : 0;
     const largeResolvedIdx = largeTargetIdx >= 0 ? largeTargetIdx : 0;
@@ -4496,6 +4537,7 @@ export default function App() {
       weaponType: 'AD_BOMB',
       impactDelayMs: 850,
     });
+    grantDragonAttackXp('AD_BOMB');
 
     if (targetDocId) {
       recentAttackShipDamageRef.current[targetDocId] = {
@@ -4835,6 +4877,7 @@ export default function App() {
       weaponType: 'ATOMIC_BOMB',
       impactDelayMs: 1350,
     });
+    grantDragonAttackXp('ATOMIC_BOMB');
 
     if (targetDocId) {
       recentAttackShipDamageRef.current[targetDocId] = {
@@ -10818,9 +10861,10 @@ export default function App() {
       const uid = user ? user.uid : '';
       const cleanEmail = (user?.email || storedEmail || '').toLowerCase().trim();
 
-      // 1. Send API request to server to execute/log permanent deletion
+      // 1. Execute permanent deletion via authenticated server endpoint first
+      let deletedFromServer = false;
       try {
-        await fetch('/api/auth/delete-account', {
+        const delResp = await fetch('/api/auth/delete-account', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -10832,8 +10876,16 @@ export default function App() {
             token
           })
         });
+        if (delResp.ok) {
+          const delJson = await delResp.json().catch(() => null);
+          deletedFromServer = Boolean(delJson?.deletedFromServer);
+        }
       } catch (apiDelErr) {
-        console.error("Delete account server API error:", apiDelErr);
+        if (isTransientNetworkError(apiDelErr)) {
+          console.warn("Delete account server API network warning:", apiDelErr);
+        } else {
+          console.error("Delete account server API error:", apiDelErr);
+        }
       }
 
       // 2. Clean up user from tribe if member or leader
@@ -10846,24 +10898,38 @@ export default function App() {
             String(tData.leaderId || '').trim() === uid &&
             (!Array.isArray(tData.members) || tData.members.length === 0)
           ) {
-            await deleteTribeDoc(tribeId, uid).catch((err) => console.error('[Supabase Delete Tribe Error]:', err));
+            await deleteTribeDoc(tribeId, uid).catch((err) => {
+              if (isTransientNetworkError(err)) {
+                console.warn('[Supabase Delete Tribe Network Warning]:', err);
+              } else {
+                console.error('[Supabase Delete Tribe Error]:', err);
+              }
+            });
           }
         } catch (tErr) {
-          console.error("Error removing user from tribe on deletion:", tErr);
+          if (isTransientNetworkError(tErr)) {
+            console.warn("Network warning removing user from tribe on deletion:", tErr);
+          } else {
+            console.error("Error removing user from tribe on deletion:", tErr);
+          }
         }
       }
 
-      // 3. Delete user row from Supabase (keyed by UID)
-      if (uid) {
+      // 3. Fallback client-side delete if server did not already confirm deletion
+      if (uid && !deletedFromServer) {
         try {
           await deleteUserDoc(uid);
         } catch (delErr) {
-          console.error('[Supabase Delete User Error]:', delErr);
+          if (isTransientNetworkError(delErr)) {
+            console.warn('[Supabase Delete User Network Warning]:', delErr);
+          } else {
+            console.error('[Supabase Delete User Error]:', delErr);
+          }
         }
       }
 
-      // 4. Delete any residual rows belonging to this same player email
-      if (cleanEmail) {
+      // 4. Fallback cleanup for any residual rows belonging to this same player email
+      if (cleanEmail && !deletedFromServer) {
         try {
           const residualDocs = await findUsersByEmail(cleanEmail, 10);
           for (const d of residualDocs) {
@@ -10872,11 +10938,23 @@ export default function App() {
             const docUserId = d.userId || dId;
 
             if (docUserId === uid || dId === uid || (cleanEmail && dEmail && dEmail === cleanEmail)) {
-              if (dId) await deleteUserDoc(dId).catch((err) => console.error('[Supabase Delete Residual User Error]:', err));
+              if (dId) {
+                await deleteUserDoc(dId).catch((err) => {
+                  if (isTransientNetworkError(err)) {
+                    console.warn('[Supabase Delete Residual User Network Warning]:', err);
+                  } else {
+                    console.error('[Supabase Delete Residual User Error]:', err);
+                  }
+                });
+              }
             }
           }
         } catch (scanErr: any) {
-          console.error('[Supabase Cleanup Residual User Rows Error]:', scanErr);
+          if (isTransientNetworkError(scanErr)) {
+            console.warn('[Supabase Cleanup Residual User Rows Network Warning]:', scanErr);
+          } else {
+            console.error('[Supabase Cleanup Residual User Rows Error]:', scanErr);
+          }
         }
       }
 
@@ -14677,7 +14755,15 @@ export default function App() {
     gemsRef.current = nextGems;
     setGold(nextGold);
     setGems(nextGems);
-    showToast(`🎉 تهانينا! حصلت على ${rGold.toLocaleString()} 🪙 ذهب و ${rGems.toLocaleString()} 💎 جواهر.`, 'success');
+    setDragonState((prev) => {
+      const nextState = {
+        ...prev,
+        starShards: Math.max(0, Math.round(prev.starShards || 0)) + STAR_SHARDS_PER_QUEST_CLAIM,
+      };
+      dragonStateRef.current = nextState;
+      return nextState;
+    });
+    showToast(`🎉 تهانينا! حصلت على ${rGold.toLocaleString()} 🪙 ذهب و ${rGems.toLocaleString()} 💎 جواهر و +${STAR_SHARDS_PER_QUEST_CLAIM} عملة النجوم ⭐.`, 'success');
   };
 
   // --- Send Chat Message ---
@@ -16678,6 +16764,22 @@ export default function App() {
                   alignItems: 'flex-end',
                   justifyContent: 'center'
                 }} className="hover:scale-105 active:scale-95">
+                  {/* Grounded contact shadow so Ship House sits firmly on the waterfront instead of floating */}
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      position: 'absolute',
+                      bottom: '6px',
+                      left: '50%',
+                      transform: 'translateX(-50%)',
+                      width: '88%',
+                      height: '28px',
+                      borderRadius: '50%',
+                      background: 'radial-gradient(ellipse at center, rgba(2, 10, 18, 0.72) 0%, rgba(2, 18, 30, 0.42) 48%, transparent 78%)',
+                      pointerEvents: 'none',
+                      zIndex: 0,
+                    }}
+                  />
                   <CutoutBuildingImage
                     key={`beach-ship-tower-img-${shipTowerLevel}`}
                     src={getHarborImageUrl(shipTowerLevel)}
@@ -16689,6 +16791,9 @@ export default function App() {
                       width: '100%',
                       height: '100%',
                       objectFit: 'contain',
+                      objectPosition: 'center bottom',
+                      position: 'relative',
+                      zIndex: 1,
                       pointerEvents: 'none',
                       filter: getShipHouseTierFilter(shipTowerLevel),
                     }}
@@ -16940,15 +17045,15 @@ export default function App() {
 
                         </div>
 
-                        {/* Fishing Net positioned directly below the front bow of the ship */}
+                        {/* Fishing Net anchored inside the bow footprint so it renders in full without clipping off-screen */}
                         {!isShipDestroyed && ship.status === 'fishing' && (
                           <div
                             className="fishing-net-animation"
                             style={{
                               position: 'absolute',
-                              top: '58%',
-                              left: '70%',
-                              width: 'calc(var(--ship-render-width) * 0.42)',
+                              top: '63%',
+                              left: '54%',
+                              width: 'calc(var(--ship-render-width) * 0.36)',
                               zIndex: 3,
                               pointerEvents: 'none',
                             }}
@@ -20959,6 +21064,21 @@ export default function App() {
                 alignItems: 'flex-end',
                 justifyContent: 'center'
               }}>
+                <div
+                  aria-hidden="true"
+                  style={{
+                    position: 'absolute',
+                    bottom: '4px',
+                    left: '50%',
+                    transform: 'translateX(-50%)',
+                    width: '88%',
+                    height: '24px',
+                    borderRadius: '50%',
+                    background: 'radial-gradient(ellipse at center, rgba(2, 10, 18, 0.72) 0%, rgba(2, 18, 30, 0.42) 48%, transparent 78%)',
+                    pointerEvents: 'none',
+                    zIndex: 0,
+                  }}
+                />
                 <CutoutBuildingImage
                   src={getHarborImageUrl(inspectedPlayer.shipTowerLevel || 1)}
                   fallbackSrc={CLIENT_NEW_SHIP_HOUSE_IMG}
@@ -20969,6 +21089,9 @@ export default function App() {
                     width: '100%',
                     height: '100%',
                     objectFit: 'contain',
+                    objectPosition: 'center bottom',
+                    position: 'relative',
+                    zIndex: 1,
                     pointerEvents: 'none',
                     filter: getShipHouseTierFilter(inspectedPlayer.shipTowerLevel || 1),
                   }}
@@ -24347,73 +24470,6 @@ export default function App() {
                 );
               })}
             </div>
-          )}
-        </div>
-      )}
-
-      {/* ----------------- QUESTS MENU DRAWER ----------------- */}
-      {activeTab === 'harbor' && (
-        <div style={{
-          position: 'fixed',
-          top: '70px',
-          left: '2.5%',
-          width: questsExpanded ? '210px' : '40px',
-          height: questsExpanded ? 'auto' : '40px',
-          background: 'rgba(15, 12, 9, 0.95)',
-          border: '2px solid #ca8a04',
-          borderRadius: '8px',
-          padding: questsExpanded ? '8px' : '0',
-          zIndex: 10,
-          color: '#fff',
-          fontSize: '11px',
-          maxHeight: questsExpanded ? '240px' : '40px',
-          overflowY: questsExpanded ? 'auto' : 'hidden',
-          transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: questsExpanded ? 'stretch' : 'center',
-          justifyContent: questsExpanded ? 'flex-start' : 'center',
-          cursor: questsExpanded ? 'default' : 'pointer',
-          boxShadow: '0 8px 16px rgba(0,0,0,0.6)',
-        }} 
-        onClick={() => { if (!questsExpanded) setQuestsExpanded(true); }}
-        dir="rtl"
-        title={questsExpanded ? "" : "فتح المهمات اليومية"}
-        >
-          {questsExpanded ? (
-            <>
-              <div style={{ fontWeight: 'bold', color: '#facc15', borderBottom: '1px solid #ca8a04', paddingBottom: '3px', marginBottom: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span>🎯 المهمات اليومية</span>
-                <button 
-                  onClick={(e) => { e.stopPropagation(); setQuestsExpanded(false); }} 
-                  style={{ background: 'transparent', border: 'none', color: '#ca8a04', cursor: 'pointer', fontSize: '14px', fontWeight: 'bold', padding: '0 4px' }}
-                  title="تصغير"
-                >
-                  ✕
-                </button>
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                {quests.map(q => (
-                  <div key={q.id} style={{ background: '#292524', padding: '5px', borderRadius: '4px', border: '1px solid #57534e' }}>
-                    <div style={{ fontWeight: 'bold', color: '#fef08a' }}>{q.title}</div>
-                    <div style={{ color: '#ffffff', fontSize: '9.5px', fontWeight: 'bold' }}>{q.target}</div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '3px' }}>
-                      <span>{q.progress}/{q.max}</span>
-                      {q.completed && !q.claimed && (
-                        <button 
-                          onClick={() => claimQuestReward(q.id, q.rewardGold, q.rewardGems)}
-                          style={{ background: '#16a34a', color: '#fff', border: 'none', borderRadius: '3px', padding: '1px 4px', fontSize: '9px', cursor: 'pointer', fontWeight: 'bold' }}>
-                          اجمع
-                        </button>
-                      )}
-                      {q.claimed && <span style={{ color: '#16a34a', fontWeight: 'bold' }}>تم ✓</span>}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </>
-          ) : (
-            <span style={{ fontSize: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', width: '100%' }}>🎯</span>
           )}
         </div>
       )}

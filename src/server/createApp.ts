@@ -1712,8 +1712,32 @@ export function createApiApp(): express.Express {
 
         console.log(`[AUTH] Permanent account deletion requested by authenticated user: userId=${uid}`);
 
+        let deletedFromServer = false;
+        const serverSupabaseResult = getServerSupabaseClient();
+        if (serverSupabaseResult.ok) {
+          const serverSupabase = serverSupabaseResult.client;
+          const { error: deleteErr } = await serverSupabase.from("users").delete().eq("id", uid);
+          if (deleteErr) {
+            console.warn("[AUTH] Server Supabase delete by UID warning:", deleteErr);
+          } else {
+            deletedFromServer = true;
+          }
+
+          const verifiedEmail = String(req.user?.email || "").toLowerCase().trim();
+          if (verifiedEmail) {
+            const { error: emailDeleteErr } = await serverSupabase
+              .from("users")
+              .delete()
+              .eq("email", verifiedEmail);
+            if (emailDeleteErr) {
+              console.warn("[AUTH] Server Supabase residual email delete warning:", emailDeleteErr);
+            }
+          }
+        }
+
         return res.json({
           success: true,
+          deletedFromServer,
           message: "تم استلام وتأكيد طلب حذف الحساب نهائياً من قاعدة بيانات السيرفر والقوائم العالمية.",
         });
       } catch (err: any) {
