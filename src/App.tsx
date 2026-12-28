@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
+import { Anchor, Compass, Coins, Fish, Hammer, Pause, Play, Ship, Users, X } from 'lucide-react';
 import { supabase, OperationType, handleSupabaseError, isTransientNetworkError } from './supabase';
 import {
   generateUuid,
@@ -310,7 +311,10 @@ const resolveCargoShipSpec = (s: any, fallbackIndex = 0) => {
 const isCargoShipRecord = (s: any): boolean => {
   if (!s) return false;
   if (Boolean(s.isCargoShip)) return true;
-  if (typeof s.customImage === 'string' && s.customImage.includes('/assets/aistudio/ship-')) {
+  if (
+    typeof s.customImage === 'string' &&
+    (s.customImage.includes('/assets/aistudio/ship-') || s.customImage.includes('/assets/aistudio/cargo_ship_'))
+  ) {
     return true;
   }
   return false;
@@ -5368,7 +5372,15 @@ export default function App() {
         return normalizeShipEnergyToCargo({
           ...s,
           ...syncedFishingTimers,
-          ...(isCargo ? { isCargoShip: true, customImage: s.customImage || cargoSpec?.image, expectedFish: getCargoShipFishSpec(s).name } : {}),
+          ...(isCargo
+            ? {
+                isCargoShip: true,
+                customImage: s.customImage
+                  ? mapLegacyCargoShipImageUrl(normalizeLocalImageUrl(s.customImage)) || normalizeLocalImageUrl(s.customImage)
+                  : cargoSpec?.image,
+                expectedFish: getCargoShipFishSpec(s).name,
+              }
+            : {}),
           name: isCargo ? cargoName : ((shipLevel >= 1 && shipLevel <= 30) ? spec.name : (s.name || spec.name)),
           level: normalizedLevel,
           hook: s.hook || spec.hook,
@@ -16166,10 +16178,10 @@ export default function App() {
             }
         }
 
-        #ship-menu { position: absolute; display: none; background: rgba(20, 12, 6, 0.98); border: 4px solid #ca8a04; border-radius: 20px; padding: 18px; z-index: 25; flex-direction: row; gap: 18px; width: auto; box-shadow: 0 6px 25px rgba(0,0,0,0.9); }
-        .menu-btn { display: flex; flex-direction: column; align-items: center; color: #fff; font-size: 28px; font-weight: bold; cursor: pointer; min-width: 120px; transition: transform 0.1s; }
-        .menu-btn:hover { transform: scale(1.08); }
-        .menu-icon { width: 88px; height: 88px; background: #854d0e; border-radius: 18px; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; font-size: 45px; border: 3.5px solid #fef08a; }
+        @keyframes shipPanelPopIn {
+          from { opacity: 0; transform: scale(0.95) translateY(8px); }
+          to { opacity: 1; transform: scale(1) translateY(0); }
+        }
 
         .modal { display: none; position: absolute; z-index: 100; left: 50%; top: 50%; transform: translate(-50%, -50%); background: #1c1917; border: 4px solid #ca8a04; padding: 28px; border-radius: 20px; color: #fff; text-align: center; width: 430px; box-shadow: 0 8px 28px rgba(0,0,0,0.85); font-size: 27px; }
         
@@ -25190,9 +25202,29 @@ export default function App() {
       {menu.visible && (() => {
         const activeShip = ships.find(s => s.id === (currentShipId || menu.shipId));
         const shipStatus = activeShip?.status || menu.status;
+        const shipLevel = typeof activeShip?.level === 'number' ? activeShip.level : 1;
+        const isCargo = isCargoShipRecord(activeShip);
+        const shipTitle = activeShip?.name === 'المرجان' ? 'العاصفة' : (activeShip?.name || 'سفينة الأسطول');
+        const maxH = getShipMaxHeart(activeShip);
+        const curH = typeof activeShip?.heart === 'number' ? Math.max(0, Math.min(activeShip.heart, maxH)) : maxH;
+        const hullPct = maxH > 0 ? Math.round((curH / maxH) * 100) : 100;
+        const isDamaged = curH < maxH;
+        const isDestroyed = curH <= 0;
+
+        const hasGH = Boolean(activeShip?.assignedCrew?.some(c => c === 'golden_hunter' || c === 'gold_fisher'));
+        const hasGuide = Boolean(activeShip?.assignedCrew?.includes('guide'));
+        const hasLuck = Boolean(activeShip?.assignedCrew?.includes('luck'));
+        const crewCount = activeShip?.assignedCrew?.length || 0;
+        const energyStats = activeShip ? getShipEnergyCatchStats(activeShip, hasLuck) : null;
+
         const timerState = activeShip ? getShipFishingTimerState(activeShip, timerNow) : null;
         const isFishingActive = shipStatus !== 'docked' && timerState && timerState.remainingMs > 0;
         const isReadyToCollect = shipStatus !== 'docked' && Boolean(timerState?.isReady);
+        const stealingNow = activeShip ? isShipStealing(activeShip, timerNow) : false;
+
+        const targetFishName = isCargo
+          ? getCargoShipFishSpec(activeShip).name
+          : (activeShip?.expectedFish || activeShip?.fishTypes?.[activeShip.fishTypes.length - 1] || 'السردين');
 
         const handleFishingAction = () => {
           if (shipStatus === 'docked') {
@@ -25202,12 +25234,14 @@ export default function App() {
           }
         };
 
+        const closeMenu = () => setMenu(prev => (prev.visible ? { ...prev, visible: false } : prev));
+
         return (
           <div
-            className="fixed inset-0 z-[135] flex items-center justify-center bg-black/55] p-4"
+            className="fixed inset-0 z-[135] flex items-center justify-center bg-slate-950/75 backdrop-blur-[3px] p-3 sm:p-5"
             onClick={(e) => {
               e.stopPropagation();
-              setMenu(prev => (prev.visible ? { ...prev, visible: false } : prev));
+              closeMenu();
             }}
           >
             <div
@@ -25215,111 +25249,261 @@ export default function App() {
               ref={shipMenuRef}
               dir="rtl"
               onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-[500px] max-h-[92vh] overflow-y-auto rounded-2xl border-2 border-[#466f78]/85 text-slate-100 shadow-[0_28px_72px_rgba(0,0,0,0.92),inset_0_1px_0_rgba(148,210,224,0.22)] select-none"
               style={{
-                position: 'relative',
-                display: 'block',
-                background: 'transparent',
-                border: 'none',
-                padding: 0,
-                width: '100%',
-                maxWidth: '420px',
-                aspectRatio: '1080 / 970',
-                borderRadius: '18px',
-                overflow: 'hidden',
-                boxShadow: '0 24px 60px rgba(0,0,0,0.92), 0 0 32px rgba(34, 211, 238, 0.25)',
-                userSelect: 'none',
+                animation: 'shipPanelPopIn 180ms cubic-bezier(0.16, 1, 0.3, 1)',
+                background:
+                  'radial-gradient(ellipse at 50% 0%, rgba(34, 211, 238, 0.17) 0%, rgba(14, 48, 58, 0.72) 42%, #051117 100%)',
               }}
             >
-              <img
-                src="/assets/ship_menu_card.webp"
-                alt="خيارات السفينة"
-                className="w-full h-full object-fill block pointer-events-none"
-              />
+              {/* Subtle Corner Iron Rivets */}
+              <span aria-hidden="true" className="pointer-events-none absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-[#6d929b]/70 border border-black/60 shadow-inner" />
+              <span aria-hidden="true" className="pointer-events-none absolute top-2.5 left-2.5 w-2 h-2 rounded-full bg-[#6d929b]/70 border border-black/60 shadow-inner" />
+              <span aria-hidden="true" className="pointer-events-none absolute bottom-2.5 right-2.5 w-2 h-2 rounded-full bg-[#6d929b]/70 border border-black/60 shadow-inner" />
+              <span aria-hidden="true" className="pointer-events-none absolute bottom-2.5 left-2.5 w-2 h-2 rounded-full bg-[#6d929b]/70 border border-black/60 shadow-inner" />
 
-              {/* 1. الذهاب للصيد / إرجاع الصيد */}
-              <button
-                type="button"
-                aria-label={shipStatus !== 'docked' ? 'إرجاع الصيد' : 'الذهاب للصيد'}
-                onClick={handleFishingAction}
-                className="absolute cursor-pointer bg-transparent hover:bg-cyan-300/10 active:bg-cyan-300/20 active:scale-[0.985] transition-all rounded-xl"
-                style={{ top: '15.5%', height: '17.5%', left: '18%', width: '64%' }}
-              >
-                {shipStatus !== 'docked' && (
-                  <span
-                    style={{
-                      position: 'absolute',
-                      top: '19%',
-                      bottom: '19%',
-                      left: '26.5%',
-                      right: '25.5%',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      background: 'linear-gradient(180deg, #1b3f4b 0%, #14323d 52%, #0e252e 100%)',
-                      boxShadow: '0 0 8px 4px #14323d',
-                      borderRadius: '6px',
-                      color: isReadyToCollect ? '#fef08a' : '#eaf4f7',
-                      fontSize: 'clamp(19px, 5.8vw, 25px)',
-                      fontWeight: '900',
-                      fontFamily: 'Cairo, sans-serif',
-                      textShadow: '0 2px 5px rgba(0,0,0,0.95), 0 0 10px rgba(56,189,248,0.35)',
-                      whiteSpace: 'nowrap',
-                      pointerEvents: 'none',
-                    }}
+              {/* Top Nautical Title & Ship Preview Header */}
+              <div className="relative px-5 pt-4 pb-3.5">
+                <div className="flex items-center justify-between gap-3.5">
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <div className="w-[74px] h-[60px] rounded-xl bg-[#041016]/90 border border-[#4c7983]/50 shadow-[inset_0_2px_8px_rgba(0,0,0,0.75)] flex items-center justify-center shrink-0 overflow-hidden p-1">
+                      <ShipImage level={shipLevel} width={66} plain customImage={activeShip?.customImage} />
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="text-xl font-black text-[#e6f7fa] drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)] truncate leading-snug">
+                        {shipTitle}
+                      </h3>
+                      <div className="flex items-center gap-1.5 text-xs sm:text-sm text-[#9ec4cc] font-semibold tabular-nums truncate">
+                        <span>
+                          {isCargo
+                            ? 'سفينة شحن'
+                            : shipLevel >= 32
+                            ? getSubmarineDisplayTier(shipLevel)
+                            : `مستوى ${shipLevel}`}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>سعة {(energyStats?.effectiveMaxCatch || activeShip?.cargo || 500).toLocaleString('en-US')}</span>
+                        <span aria-hidden="true">·</span>
+                        <span
+                          className={
+                            isDestroyed
+                              ? 'text-rose-300 font-bold'
+                              : stealingNow
+                              ? 'text-amber-300 font-bold'
+                              : shipStatus === 'fishing'
+                              ? 'text-cyan-300 font-bold'
+                              : 'text-emerald-300 font-bold'
+                          }
+                        >
+                          {isDestroyed
+                            ? 'مدمرة'
+                            : stealingNow
+                            ? 'في غارة سرقة'
+                            : isReadyToCollect
+                            ? 'جاهزة للجمع'
+                            : shipStatus === 'fishing'
+                            ? 'تصطاد الآن'
+                            : 'في المرساة'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    aria-label="إغلاق القائمة"
+                    onClick={closeMenu}
+                    className="w-10 h-10 rounded-xl bg-[#0e262e]/90 hover:bg-[#163a45] border border-[#4c7983]/50 flex items-center justify-center text-[#b7dbe2] hover:text-white cursor-pointer transition-colors shrink-0"
                   >
-                    إرجاع الصيد
-                  </span>
-                )}
-                {shipStatus === 'docked' && isFishStorageFull && (
-                  <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-rose-700 border border-rose-300 text-white text-[11px] font-black shadow-md whitespace-nowrap z-10">
-                    🛑 مخزن السمك ممتلئ
-                  </span>
-                )}
-                {isReadyToCollect && (
-                  <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-emerald-600 border border-emerald-300 text-white text-[11px] font-black shadow-md whitespace-nowrap z-10">
-                    🪣 جاهز للجمع ✅
-                  </span>
-                )}
-                {isFishingActive && timerState && (
-                  <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-sky-900/95 border border-sky-300 text-sky-100 text-[11px] font-black shadow-md whitespace-nowrap z-10">
-                    ⏳ {formatFishingCountdown(timerState.remainingMs)} • 🐟 {timerState.progressPct}%
-                  </span>
-                )}
-              </button>
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
 
-              {/* 2. إصلاح */}
-              <button
-                type="button"
-                aria-label="إصلاح"
-                onClick={() => act('repair')}
-                className="absolute cursor-pointer bg-transparent hover:bg-amber-300/10 active:bg-amber-300/20 active:scale-[0.985] transition-all rounded-xl"
-                style={{ top: '35.5%', height: '17.5%', left: '18%', width: '64%' }}
-              />
+                {/* Glowing Cyan Divider (matching the classic ship card header line) */}
+                <div className="mt-3.5 h-px w-full bg-gradient-to-r from-transparent via-cyan-300/60 to-transparent" />
 
-              {/* 3. تفاصيل السفينة */}
-              <button
-                type="button"
-                aria-label="تفاصيل السفينة"
-                onClick={() => {
-                  const targetId = activeShip?.id || currentShipId || menu.shipId;
-                  setMenu(prev => (prev.visible ? { ...prev, visible: false } : prev));
-                  if (targetId) {
-                    setCurrentShipId(targetId);
-                    setShipDetailsModalShipId(targetId);
-                  }
-                }}
-                className="absolute cursor-pointer bg-transparent hover:bg-emerald-300/10 active:bg-emerald-300/20 active:scale-[0.985] transition-all rounded-xl"
-                style={{ top: '54.5%', height: '17.5%', left: '18%', width: '64%' }}
-              />
+                {/* Hull & Active Catch Progress */}
+                <div className="mt-3 space-y-2">
+                  <div className="flex items-center justify-between text-xs font-bold tabular-nums">
+                    <span className="text-[#9fc5cd]">صلابة الهيكل</span>
+                    <span className={isDestroyed ? 'text-rose-300' : isDamaged ? 'text-amber-300' : 'text-emerald-300'}>
+                      {curH.toLocaleString('en-US')} / {maxH.toLocaleString('en-US')} ({hullPct}%)
+                    </span>
+                  </div>
+                  <div className="h-2.5 rounded-full bg-[#030b0f] overflow-hidden border border-[#3d646d]/60 p-[1px]">
+                    <div
+                      className={`h-full rounded-full transition-all duration-300 ${
+                        isDestroyed
+                          ? 'bg-rose-500'
+                          : hullPct < 50
+                          ? 'bg-amber-400'
+                          : 'bg-gradient-to-r from-emerald-500 to-teal-300'
+                      }`}
+                      style={{ width: `${Math.max(0, Math.min(100, hullPct))}%` }}
+                    />
+                  </div>
 
-              {/* 4. إلغاء */}
-              <button
-                type="button"
-                aria-label="إلغاء"
-                onClick={() => setMenu(prev => (prev.visible ? { ...prev, visible: false } : prev))}
-                className="absolute cursor-pointer bg-transparent hover:bg-rose-400/10 active:bg-rose-400/20 active:scale-[0.985] transition-all rounded-xl"
-                style={{ top: '74.0%', height: '17.5%', left: '18%', width: '64%' }}
-              />
+                  {(isFishingActive || isReadyToCollect) && timerState && (
+                    <div className="flex items-center justify-between text-xs font-bold pt-0.5 tabular-nums">
+                      <span className="text-[#a8ced6] truncate max-w-[58%]">
+                        الصيد: {getClientFishDisplayName(targetFishName)}
+                      </span>
+                      <span className={isReadyToCollect ? 'text-emerald-300 font-extrabold' : 'text-cyan-300 font-extrabold'}>
+                        {isReadyToCollect
+                          ? 'اكتملت الرحلة 100%'
+                          : `${formatFishingCountdown(timerState.remainingMs)} · ${timerState.progressPct}%`}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Stacked Abyssal Riveted Plaques (matching ship_menu_card layout) */}
+              <div className="px-5 pb-5 pt-1 space-y-3">
+                {/* 1. Primary Fishing / Collect Plaque */}
+                <button
+                  type="button"
+                  onClick={handleFishingAction}
+                  className={`relative w-full min-h-[66px] px-5 py-3 rounded-xl border-2 font-black text-lg flex items-center justify-between gap-3 cursor-pointer transition-all active:scale-[0.99] shadow-[inset_0_1px_0_rgba(186,230,253,0.22),0_6px_16px_rgba(0,0,0,0.55)] whitespace-nowrap ${
+                    isReadyToCollect
+                      ? 'bg-gradient-to-b from-[#17594f] via-[#0f3f38] to-[#092924] border-emerald-400/70 hover:brightness-110 text-emerald-50'
+                      : shipStatus !== 'docked'
+                      ? 'bg-gradient-to-b from-[#164b5c] via-[#0e3542] to-[#08222b] border-cyan-400/65 hover:brightness-110 text-cyan-50'
+                      : isDestroyed || isFishStorageFull
+                      ? 'bg-gradient-to-b from-[#3b2d1b] via-[#281e12] to-[#1a130b] border-amber-400/55 hover:brightness-110 text-amber-100'
+                      : 'bg-gradient-to-b from-[#1a4952] via-[#103138] to-[#091f24] border-[#61949e]/80 hover:border-cyan-300/80 hover:brightness-110 text-[#e7f8fb]'
+                  }`}
+                >
+                  <Fish className="w-6 h-6 shrink-0 text-cyan-300 drop-shadow" />
+                  <div className="flex flex-col items-center leading-tight">
+                    <span>
+                      {shipStatus !== 'docked'
+                        ? isReadyToCollect
+                          ? 'جمع الصيد الآن'
+                          : 'إرجاع الصيد للميناء'
+                        : 'الذهاب للصيد'}
+                    </span>
+                    <span className="text-xs font-bold text-[#a9d5de] tabular-nums mt-0.5">
+                      {shipStatus === 'docked'
+                        ? isDestroyed
+                          ? 'السفينة بحاجة للإصلاح'
+                          : isFishStorageFull
+                          ? 'مخزن الأسماك ممتلئ'
+                          : activeShip
+                          ? `مدة الرحلة ${formatFishingCountdown(getShipFishingDurationMs(activeShip))}`
+                          : ''
+                        : isReadyToCollect
+                        ? 'جاهز للجمع 100%'
+                        : timerState
+                        ? `المتبقي ${formatFishingCountdown(timerState.remainingMs)}`
+                        : ''}
+                    </span>
+                  </div>
+                  <Anchor className="w-6 h-6 shrink-0 text-amber-300/90 drop-shadow" />
+                </button>
+
+                {/* 2. Repair Plaque */}
+                <button
+                  type="button"
+                  onClick={() => act('repair')}
+                  className={`w-full min-h-[60px] px-5 py-2.5 rounded-xl border-2 text-lg font-extrabold flex items-center justify-between gap-3 cursor-pointer transition-all active:scale-[0.99] shadow-[inset_0_1px_0_rgba(186,230,253,0.16),0_5px_14px_rgba(0,0,0,0.48)] whitespace-nowrap ${
+                    isDamaged
+                      ? 'bg-gradient-to-b from-[#174b41] via-[#0f332c] to-[#081f1b] border-emerald-400/65 hover:brightness-110 text-emerald-50'
+                      : 'bg-gradient-to-b from-[#173a42] via-[#10292f] to-[#091a1e] border-[#527e87]/75 hover:border-[#78abb5] hover:brightness-110 text-[#e1f4f7]'
+                  }`}
+                >
+                  <Hammer className="w-5 h-5 shrink-0 text-amber-300/90" />
+                  <span>{isDamaged ? `إصلاح (${hullPct}%)` : 'إصلاح'}</span>
+                  <span className="text-xs font-bold text-[#9bc5ce] tabular-nums w-10 text-left">
+                    {hullPct}%
+                  </span>
+                </button>
+
+                {/* 3. Ship Details Plaque */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    const targetId = activeShip?.id || currentShipId || menu.shipId;
+                    closeMenu();
+                    if (targetId) {
+                      setCurrentShipId(targetId);
+                      setShipDetailsModalShipId(targetId);
+                    }
+                  }}
+                  className="w-full min-h-[60px] px-5 py-2.5 rounded-xl border-2 border-[#527e87]/75 hover:border-[#78abb5] bg-gradient-to-b from-[#173a42] via-[#10292f] to-[#091a1e] hover:brightness-110 text-[#e1f4f7] text-lg font-extrabold flex items-center justify-between gap-3 cursor-pointer transition-all active:scale-[0.99] shadow-[inset_0_1px_0_rgba(186,230,253,0.16),0_5px_14px_rgba(0,0,0,0.48)] whitespace-nowrap"
+                >
+                  <Ship className="w-5 h-5 shrink-0 text-cyan-300/90" />
+                  <span>تفاصيل السفينة</span>
+                  <Anchor className="w-5 h-5 shrink-0 text-[#8eb8c2]" />
+                </button>
+
+                {/* 4. Crew & Special Crew Controls + Sell Ship Row */}
+                {(hasGuide || (hasGH && activeShip)) && (
+                  <div className={`grid gap-2.5 ${hasGuide && hasGH && activeShip ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                    {hasGuide && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const targetId = activeShip?.id || currentShipId || menu.shipId;
+                          closeMenu();
+                          if (targetId) {
+                            setExpectedFishModalShipId(targetId);
+                          }
+                        }}
+                        className="min-h-[50px] px-4 py-2 rounded-xl border-2 border-[#5b7799]/75 hover:border-sky-300/75 bg-gradient-to-b from-[#19324b] via-[#112336] to-[#091521] hover:brightness-110 text-sky-100 text-base font-extrabold flex items-center justify-center gap-2 cursor-pointer transition-all whitespace-nowrap"
+                      >
+                        <Compass className="w-5 h-5 shrink-0 text-sky-300" />
+                        <span>تحديد السمك</span>
+                      </button>
+                    )}
+                    {hasGH && activeShip && (
+                      <button
+                        type="button"
+                        onClick={() => toggleAutoFishing(activeShip.id)}
+                        className="min-h-[50px] px-4 py-2 rounded-xl border-2 border-[#7e6a3d]/75 hover:border-amber-300/75 bg-gradient-to-b from-[#332c19] via-[#231e11] to-[#17130a] hover:brightness-110 text-amber-100 text-base font-extrabold flex items-center justify-center gap-2 cursor-pointer transition-all whitespace-nowrap"
+                      >
+                        {activeShip.autoFishingPaused ? (
+                          <Play className="w-5 h-5 shrink-0 text-emerald-300" />
+                        ) : (
+                          <Pause className="w-5 h-5 shrink-0 text-amber-300" />
+                        )}
+                        <span>{activeShip.autoFishingPaused ? 'تشغيل التلقائي' : 'إيقاف التلقائي'}</span>
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => act('crew')}
+                    className="min-h-[54px] px-4 py-2.5 rounded-xl border-2 border-[#527e87]/75 hover:border-[#78abb5] bg-gradient-to-b from-[#173a42] via-[#10292f] to-[#091a1e] hover:brightness-110 text-[#e1f4f7] text-base font-extrabold flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-[0.99] whitespace-nowrap"
+                  >
+                    <Users className="w-5 h-5 shrink-0 text-amber-300" />
+                    <span>الطاقم ({crewCount})</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => act('sell')}
+                    className="min-h-[54px] px-4 py-2.5 rounded-xl border-2 border-[#7b4e48]/75 hover:border-rose-300/70 bg-gradient-to-b from-[#3d2320] via-[#2c1917] to-[#1c0f0e] hover:brightness-110 text-rose-100 text-base font-extrabold flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-[0.99] whitespace-nowrap"
+                  >
+                    <Coins className="w-5 h-5 shrink-0 text-amber-300" />
+                    <span>بيع السفينة</span>
+                  </button>
+                </div>
+
+                {/* 5. Bottom Cancel Plaque (matching the oxidized bronze/crimson bottom bar of ship_menu_card) */}
+                <button
+                  type="button"
+                  onClick={closeMenu}
+                  className="w-full min-h-[58px] px-5 py-2.5 rounded-xl border-2 border-[#8c5d50]/75 hover:border-[#b57a6a] bg-gradient-to-b from-[#492520] via-[#341916] to-[#210f0d] hover:brightness-110 text-[#f5d8d3] text-lg font-extrabold flex items-center justify-between gap-3 cursor-pointer transition-all active:scale-[0.99] shadow-[inset_0_1px_0_rgba(254,202,202,0.14),0_5px_14px_rgba(0,0,0,0.48)]"
+                >
+                  <X className="w-6 h-6 shrink-0 text-[#d8988e]" />
+                  <span>إلغاء</span>
+                  <span className="w-6 shrink-0" aria-hidden="true" />
+                </button>
+              </div>
             </div>
           </div>
         );

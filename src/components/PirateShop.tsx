@@ -217,7 +217,7 @@ const INDIVIDUAL_CARGO_SHIP_PACKAGES: RechargePackage[] = CARGO_SHIP_PACKAGES.ma
   const accent = ship?.accentColor || '#38bdf8';
   return {
     ...pkg,
-    image: ship?.image || '/assets/aistudio/ship-coral-1-right.webp',
+    image: ship?.image || '/assets/aistudio/cargo_ship_ice.webp',
     theme: {
       btnGrad:
         ship?.slotIndex === 0
@@ -2974,7 +2974,7 @@ export default function PirateShop({
                 boxShadow: '0 4px 18px rgba(16, 185, 129, 0.35)',
               }}
             >
-              🖼️ خلفيات الميناء – بدّل بين الخلفيات المملوكة مجاناً أو اشترِ الخلفيات الجديدة بـ 1,000 جوهرة
+              🖼️ خلفيات الميناء – بدّل بين الخلفيات المملوكة مجاناً أو اشترِ الخلفيات الجديدة بـ 1,000 جوهرة (تعاقب تلقائي بين النهار والليل)
             </div>
 
             <div

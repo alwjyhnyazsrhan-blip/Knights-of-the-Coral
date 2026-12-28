@@ -684,7 +684,11 @@ export default function ShipWarehouse({
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             {activeShips.map((ship) => {
-              const isCargo = Boolean(ship.isCargoShip) || (typeof ship.customImage === 'string' && ship.customImage.includes('/assets/aistudio/ship-'));
+              const isCargo =
+                Boolean(ship.isCargoShip) ||
+                (typeof ship.customImage === 'string' &&
+                  (ship.customImage.includes('/assets/aistudio/ship-') ||
+                    ship.customImage.includes('/assets/aistudio/cargo_ship_')));
               const speedL = ship.speedLevel || 1;
               const capL = ship.capacityLevel || 1;
               const defL = ship.defenseLevel || 1;

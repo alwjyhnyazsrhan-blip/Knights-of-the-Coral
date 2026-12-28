@@ -88,7 +88,7 @@ export interface DragonComputedStats {
   xpNeeded: number;
 }
 
-export const DRAGON_MAX_LEVEL = 100;
+export const DRAGON_MAX_LEVEL = 150;
 export const DRAGON_MAX_STARS = 10;
 export const DRAGON_MAX_ENHANCE = 15;
 export const DRAGON_DAILY_FREE_BATTLES = 12;

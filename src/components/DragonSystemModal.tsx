@@ -911,7 +911,7 @@ export const DragonSystemModal: React.FC<DragonSystemModalProps> = ({
 
               <div className="flex items-center gap-3">
                 <div className="px-3 py-1 rounded-xl bg-[#14203b] border border-[#f5c451]/45 text-sm sm:text-base font-black text-[#ffe599] whitespace-nowrap">
-                  المستوى {dragon.level}
+                  المستوى {dragon.level} / {DRAGON_MAX_LEVEL}
                 </div>
                 <div className="flex-1 h-5 rounded-full bg-[#070c1a] border border-[#e0ae4d]/35 overflow-hidden relative">
                   <div
@@ -1705,7 +1705,7 @@ export const DragonSystemModal: React.FC<DragonSystemModalProps> = ({
                 />
               </div>
               <div className="text-2xl font-black text-[#fff9eb]">
-                {dragon.name} — المستوى {dragon.level} ({growthStage.label})
+                {dragon.name} — المستوى {dragon.level} / {DRAGON_MAX_LEVEL} ({growthStage.label})
               </div>
               <div className="text-xs font-bold text-[#86efac]">
                 يكسب تنينك خبرة تلقائياً ويكبر حجمه مع كل هجوم بالصواريخ والقنابل على الموانئ!

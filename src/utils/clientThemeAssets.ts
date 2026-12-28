@@ -193,9 +193,9 @@ export const mapLegacyCargoShipImageUrl = (rawUrl?: string): string | undefined 
   if (!rawUrl || typeof rawUrl !== 'string') return undefined;
   const trimmed = rawUrl.trim();
   if (!trimmed) return undefined;
-  if (trimmed.includes('ship-1-right')) return '/assets/aistudio/ship-coral-1-right.webp';
-  if (trimmed.includes('ship-2-right')) return '/assets/aistudio/ship-coral-2-right.webp';
-  if (trimmed.includes('ship-3-right')) return '/assets/aistudio/ship-coral-3-right.webp';
+  if (trimmed.includes('ship-1-right') || trimmed.includes('ship-coral-1')) return '/assets/aistudio/cargo_ship_ice.webp';
+  if (trimmed.includes('ship-2-right') || trimmed.includes('ship-coral-2')) return '/assets/aistudio/cargo_ship_volcanic.webp';
+  if (trimmed.includes('ship-3-right') || trimmed.includes('ship-coral-3')) return '/assets/aistudio/cargo_ship_royal.webp';
   return trimmed;
 };
 

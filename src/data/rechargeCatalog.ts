@@ -76,7 +76,7 @@ export const CARGO_SHIP_SPECS: CargoShipBundleSpec[] = [
     slotIndex: 0,
     name: 'سفينة الشحن الجليدية',
     subtitle: 'سفينة الشحن 1',
-    image: '/assets/aistudio/ship-coral-1-right.webp',
+    image: '/assets/aistudio/cargo_ship_ice.webp',
     cargo: 30000,
     durationStr: '1س',
     fishTypes: [CARGO_SHIP_FISH_BY_SLOT[0].name],
@@ -90,7 +90,7 @@ export const CARGO_SHIP_SPECS: CargoShipBundleSpec[] = [
     slotIndex: 1,
     name: 'سفينة الشحن البركانية',
     subtitle: 'سفينة الشحن 2',
-    image: '/assets/aistudio/ship-coral-2-right.webp',
+    image: '/assets/aistudio/cargo_ship_volcanic.webp',
     cargo: 30000,
     durationStr: '1س',
     fishTypes: [CARGO_SHIP_FISH_BY_SLOT[1].name],
@@ -104,7 +104,7 @@ export const CARGO_SHIP_SPECS: CargoShipBundleSpec[] = [
     slotIndex: 2,
     name: 'سفينة الشحن الملكية',
     subtitle: 'سفينة الشحن 3',
-    image: '/assets/aistudio/ship-coral-3-right.webp',
+    image: '/assets/aistudio/cargo_ship_royal.webp',
     cargo: 30000,
     durationStr: '1س',
     fishTypes: [CARGO_SHIP_FISH_BY_SLOT[2].name],
@@ -214,9 +214,9 @@ export function resolveCargoShipSpecFromRecord(ship: any, fallbackIndex = 0): Ca
   if (customImg) {
     const byImg = CARGO_SHIP_SPECS.find((sp) => customImg.includes(sp.image) || sp.image === customImg);
     if (byImg) return byImg;
-    if (customImg.includes('ship-coral-1') || customImg.includes('ship-1-right')) return CARGO_SHIP_SPECS[0];
-    if (customImg.includes('ship-coral-2') || customImg.includes('ship-2-right')) return CARGO_SHIP_SPECS[1];
-    if (customImg.includes('ship-coral-3') || customImg.includes('ship-3-right')) return CARGO_SHIP_SPECS[2];
+    if (customImg.includes('cargo_ship_ice') || customImg.includes('ship-coral-1') || customImg.includes('ship-1-right')) return CARGO_SHIP_SPECS[0];
+    if (customImg.includes('cargo_ship_volcanic') || customImg.includes('ship-coral-2') || customImg.includes('ship-2-right')) return CARGO_SHIP_SPECS[1];
+    if (customImg.includes('cargo_ship_royal') || customImg.includes('ship-coral-3') || customImg.includes('ship-3-right')) return CARGO_SHIP_SPECS[2];
   }
   const shipName = typeof ship?.name === 'string' ? ship.name : '';
   if (shipName.includes('الجليدية')) return CARGO_SHIP_SPECS[0];

@@ -135,76 +135,37 @@ export interface HarborBackgroundOption {
   rarity: string;
 }
 
-export const DEFAULT_BG_THEME = 'london_day';
+export const DEFAULT_BG_THEME = 'tokyo_bay';
 
 export const HARBOR_BACKGROUNDS: HarborBackgroundOption[] = [
-  {
-    id: 'london_day',
-    title: 'لندن التاريخية — النهار ☀️',
-    subtitle: 'إطلالة ساحرة على ساعة بيغ بن وجسر البرج تحت سماء النهار',
-    image: '/assets/aistudio/IMG-20261221-WA0037_3ff34379.webp',
-    priceGold: 0,
-    priceGems: 0,
-    isFree: true,
-    rarity: 'نهارية • رئيسية',
-  },
-  {
-    id: 'london_night',
-    title: 'لندن التاريخية — الليل 🌙',
-    subtitle: 'أضواء بيغ بن وجسر البرج المنعكسة على المياه تحت ضوء القمر',
-    image: '/assets/aistudio/IMG-20261221-WA0038_7f332416.webp',
-    priceGold: 0,
-    priceGems: 1000,
-    isFree: false,
-    rarity: 'ليلية • نادرة',
-  },
-  {
-    id: 'green_coast_day',
-    title: 'الساحل الجبلي الأخضر — النهار ☀️',
-    subtitle: 'مدرجات جبلية خضراء وشاطئ فيروزي صافٍ بضوء النهار',
-    image: '/assets/aistudio/IMG-20261221-WA0035_eaa8a107.webp',
-    priceGold: 0,
-    priceGems: 1000,
-    isFree: false,
-    rarity: 'نهارية • نادرة',
-  },
-  {
-    id: 'green_coast_night',
-    title: 'الساحل الجبلي الأخضر — الليل 🌙',
-    subtitle: 'أضواء القرى الجبلية وضباب المساء الساحر فوق الخليج الهادئ',
-    image: '/assets/aistudio/IMG-20261221-WA0034_65f55afc.webp',
-    priceGold: 0,
-    priceGems: 1000,
-    isFree: false,
-    rarity: 'ليلية • نادرة',
-  },
-  {
-    id: 'moonlit_bay',
-    title: 'الخليج الجبلي القمري — الليل 🌙',
-    subtitle: 'خليج ساحلي هادئ مضاء بنور القمر وأنوار الطرق الجبلية والرصيف الخشبي',
-    image: '/assets/aistudio/IMG-20261222-WA0002_4e6daa0c.webp',
-    priceGold: 0,
-    priceGems: 1000,
-    isFree: false,
-    rarity: 'ليلية • نادرة',
-  },
-  {
-    id: 'statue_of_liberty_day',
-    title: 'تمثال الحرية الثلجي 🗽',
-    subtitle: 'تعاقب تلقائي: خلفية النهار (6:00 ص – 6:00 م) وخلفية الليل (6:00 م – 6:00 ص)',
-    image: '/assets/aistudio/IMG-20261222-WA0007_845c704d.webp?v=2',
-    nightImage: '/assets/aistudio/IMG-20261222-WA0006_8e7b653d.webp?v=2',
-    priceGold: 0,
-    priceGems: 1000,
-    isFree: false,
-    rarity: 'نهار / ليل • نادرة',
-  },
   {
     id: 'tokyo_bay',
     title: 'خليج طوكيو الساحلي 🗼',
     subtitle: 'تعاقب تلقائي: خلفية النهار (6:00 ص – 6:00 م) وخلفية الليل (6:00 م – 6:00 ص)',
     image: '/assets/aistudio/IMG-20261226-WA0015_07ec94e8.jpg',
     nightImage: '/assets/aistudio/IMG-20261226-WA0008_b96f3464.jpg',
+    priceGold: 0,
+    priceGems: 0,
+    isFree: true,
+    rarity: 'نهار / ليل • رئيسية',
+  },
+  {
+    id: 'royal_waterfall_harbor',
+    title: 'قصر الشلالات الملكي 🏰',
+    subtitle: 'تعاقب تلقائي: خلفية النهار (6:00 ص – 6:00 م) وخلفية الليل (6:00 م – 6:00 ص)',
+    image: '/assets/aistudio/IMG-20261228-WA0012_418f146c.jpg',
+    nightImage: '/assets/aistudio/royal_waterfall_harbor_night.webp',
+    priceGold: 0,
+    priceGems: 1000,
+    isFree: false,
+    rarity: 'نهار / ليل • نادرة',
+  },
+  {
+    id: 'pirate_fortress_bay',
+    title: 'جزيرة القراصنة والمنارة 🏴‍☠️',
+    subtitle: 'تعاقب تلقائي: خلفية النهار (6:00 ص – 6:00 م) وخلفية الليل (6:00 م – 6:00 ص)',
+    image: '/assets/aistudio/IMG-20261228-WA0011_2a32cd69.jpg',
+    nightImage: '/assets/aistudio/pirate_fortress_night.webp',
     priceGold: 0,
     priceGems: 1000,
     isFree: false,
@@ -213,19 +174,13 @@ export const HARBOR_BACKGROUNDS: HarborBackgroundOption[] = [
 ];
 
 export const VALID_BG_THEMES = [
-  'london_day',
-  'london_night',
-  'green_coast_day',
-  'green_coast_night',
-  'moonlit_bay',
-  'statue_of_liberty_day',
-  'statue_of_liberty_night',
   'tokyo_bay',
+  'royal_waterfall_harbor',
+  'pirate_fortress_bay',
   'destroyed',
 ];
 
 export const resolveCanonicalHarborBgId = (bgTheme?: string): string => {
-  if (bgTheme === 'statue_of_liberty_night') return 'statue_of_liberty_day';
   return bgTheme && HARBOR_BACKGROUNDS.some((bg) => bg.id === bgTheme)
     ? bgTheme
     : DEFAULT_BG_THEME;
@@ -239,9 +194,6 @@ export const isHarborBackgroundOwned = (
   const priceGold = Math.max(0, Number(bg.priceGold) || 0);
   if (bg.isFree || (priceGems === 0 && priceGold === 0)) return true;
   if (ownedBackgrounds.includes(bg.id)) return true;
-  if (bg.id === 'statue_of_liberty_day' && ownedBackgrounds.includes('statue_of_liberty_night')) {
-    return true;
-  }
   return false;
 };
 
@@ -250,12 +202,8 @@ export const getHarborBackgroundUrl = (
   nightOverride?: boolean
 ): string => {
   const isNight = typeof nightOverride === 'boolean' ? nightOverride : isHarborNightTime();
-  const canonicalId = bgTheme === 'statue_of_liberty_night' ? 'statue_of_liberty_day' : bgTheme;
-  const found = HARBOR_BACKGROUNDS.find((bg) => bg.id === canonicalId);
-  if (found) {
-    return isNight && found.nightImage ? found.nightImage : found.image;
-  }
-  return HARBOR_BACKGROUNDS[0].image;
+  const found = HARBOR_BACKGROUNDS.find((bg) => bg.id === bgTheme) || HARBOR_BACKGROUNDS[0];
+  return isNight && found.nightImage ? found.nightImage : found.image;
 };
 
 export interface HarborSpotCoord {
@@ -377,26 +325,62 @@ const TOKYO_BAY_HARBOR_LAYOUT: HarborThemeLayout = {
   },
 };
 
+const ROYAL_WATERFALL_HARBOR_LAYOUT: HarborThemeLayout = {
+  fishHouse: { left: '7%', top: '42%' },
+  shipTowerOwn: { left: '62%', top: '24%' },
+  shipTowerVisited: { left: '64%', top: '22%' },
+  woodenSign: { left: '24%', top: '48%' },
+  docks: {
+    s1: { l: '36%', t: '46%' },
+    s2: { l: '28%', t: '56%' },
+    s3: { l: '30%', t: '66%' },
+    s4: { l: '38%', t: '76%' },
+    s5: { l: '46%', t: '84%' },
+  },
+  fishSpots: {
+    s1: { l: '62%', t: '48%' },
+    s2: { l: '61%', t: '57%' },
+    s3: { l: '61%', t: '66%' },
+    s4: { l: '64%', t: '75%' },
+    s5: { l: '68%', t: '83%' },
+  },
+};
+
+const PIRATE_FORTRESS_LAYOUT: HarborThemeLayout = {
+  fishHouse: { left: '7%', top: '40%' },
+  shipTowerOwn: { left: '66%', top: '26%' },
+  shipTowerVisited: { left: '68%', top: '24%' },
+  woodenSign: { left: '26%', top: '47%' },
+  docks: {
+    s1: { l: '38%', t: '44%' },
+    s2: { l: '32%', t: '54%' },
+    s3: { l: '34%', t: '64%' },
+    s4: { l: '42%', t: '74%' },
+    s5: { l: '50%', t: '82%' },
+  },
+  fishSpots: {
+    s1: { l: '63%', t: '45%' },
+    s2: { l: '62%', t: '55%' },
+    s3: { l: '62%', t: '65%' },
+    s4: { l: '66%', t: '74%' },
+    s5: { l: '72%', t: '82%' },
+  },
+};
+
 export const getHarborThemeLayout = (
   bgTheme?: string,
   _portDestroyed?: boolean
 ): HarborThemeLayout => {
-  if (bgTheme === 'london_day' || bgTheme === 'london_night') {
-    return LONDON_HARBOR_LAYOUT;
+  if (bgTheme === 'pirate_fortress_bay') {
+    return PIRATE_FORTRESS_LAYOUT;
   }
-  if (bgTheme === 'green_coast_day' || bgTheme === 'green_coast_night') {
-    return GREEN_COAST_HARBOR_LAYOUT;
-  }
-  if (bgTheme === 'moonlit_bay') {
-    return MOONLIT_BAY_HARBOR_LAYOUT;
-  }
-  if (bgTheme === 'statue_of_liberty_day' || bgTheme === 'statue_of_liberty_night') {
-    return STATUE_OF_LIBERTY_HARBOR_LAYOUT;
+  if (bgTheme === 'royal_waterfall_harbor') {
+    return ROYAL_WATERFALL_HARBOR_LAYOUT;
   }
   if (bgTheme === 'tokyo_bay') {
     return TOKYO_BAY_HARBOR_LAYOUT;
   }
-  return LONDON_HARBOR_LAYOUT;
+  return TOKYO_BAY_HARBOR_LAYOUT;
 };
 
 export const FISH_HOUSE_CAPACITY_BY_LEVEL: Record<number, number> = {
