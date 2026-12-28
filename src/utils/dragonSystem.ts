@@ -53,7 +53,7 @@ export interface DragonState {
   level: number;
   xp: number;
   stars: number; // 1..10
-  starShards: number; // Special event currency used ONLY for raising dragon stars
+  starShards: number; // «نجم التنين» — عملة نادرة تُكسب من الفعاليات وتُستخدم مع الذهب والجواهر لترقية نجوم التنين
   eggType?: DragonElement; // Selected egg form ('fire' | 'ice' | 'storm')
   hatched?: boolean; // Whether the dragon has hatched from its egg
   energy: number;
@@ -420,7 +420,15 @@ export function getGearEffectiveStats(item: DragonGearItem) {
 }
 
 export function getGearEnhanceCost(item: DragonGearItem): number {
-  return Math.round((35000 + item.level * 1400) * Math.pow(1.36, item.enhance) * RARITY_META[item.rarity].mult * 0.65);
+  return Math.round(
+    (20 + item.level * 0.6) *
+      Math.pow(1.38, item.enhance) *
+      (0.85 + RARITY_META[item.rarity].mult * 0.35)
+  );
+}
+
+export function getGearEnhanceSuccessRate(item: DragonGearItem): number {
+  return Math.max(25, Math.round(95 - item.enhance * 5));
 }
 
 export function createInitialDragonState(): DragonState {
@@ -593,9 +601,12 @@ export function getDragonTrainCostGold(level: number, pack: 'small' | 'large'): 
   return pack === 'small' ? Math.round(25000 + level * 4200) : Math.round(110000 + level * 18000);
 }
 
-export function getDragonStarUpgradeCost(stars: number): { shards: number } {
+export function getDragonStarUpgradeCost(stars: number): { shards: number; gold: number; gems: number } {
+  const step = Math.max(0, stars - 1);
   return {
-    shards: Math.round(10 * Math.pow(1.42, Math.max(0, stars - 1))),
+    shards: Math.round(10 * Math.pow(1.42, step)),
+    gold: Math.round(180000 * Math.pow(1.65, step)),
+    gems: Math.round(80 * Math.pow(1.5, step)),
   };
 }
 

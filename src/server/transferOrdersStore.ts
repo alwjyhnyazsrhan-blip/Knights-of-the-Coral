@@ -1167,7 +1167,10 @@ async function creditPackageRewardsToPlayerInSupabase(
           Array.isArray(cargoSpec.fishTypes) && cargoSpec.fishTypes.length > 0
             ? cargoSpec.fishTypes
             : [CARGO_SHIP_FISH.name],
-        expectedFish: CARGO_SHIP_FISH.name,
+        expectedFish:
+          Array.isArray(cargoSpec.fishTypes) && cargoSpec.fishTypes.length > 0
+            ? cargoSpec.fishTypes[0]
+            : CARGO_SHIP_FISH.name,
         fishingStartTime: undefined,
         fishingEndTime: undefined,
         fishingDurationMs: undefined,

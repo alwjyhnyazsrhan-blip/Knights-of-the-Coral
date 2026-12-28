@@ -51,7 +51,7 @@ import {
   computeFishFreshnessMetrics,
 } from './utils/fishFreshness';
 import { SHOP_SHIPS, FISH_REWARD_DATA, getHarborImageUrl, FISH_HOUSE_LEVELS, getFishHouseImageUrl, getFishHouseCapacity, getFishHouseUpgradeCost, getFishHouseUpgradeDurationMs, formatFishHouseUpgradeDuration, getFishHouseSkipGemCost, getShipCapacity, getShipBaseCapacity, getShipEnergyCatchStats, getSubmarineDisplayTier, getSubmarineTag, getSubmarineUpgradeRule, getSubmarineFishInfo, rollSubmarineFishCatch, getFishImageUrl, getFishRewardForShip, getFishUnitPrice, getShipMaxHeart, normalizeShipEnergyToCargo, calculateWeaponShipDamage, GOLD_COIN_ICON, GEM_ICON, WAREHOUSE_BG, SHIP_BACKGROUND_IMAGE, PIRATE_SHOP_BG, WEAPON_SMALL_MISSILE_ICON, WEAPON_SMALL_MISSILE_BG, WEAPON_MEDIUM_MISSILE_ICON, WEAPON_MEDIUM_MISSILE_BG, WEAPON_LARGE_MISSILE_ICON, WEAPON_LARGE_MISSILE_BG, WEAPON_MEDIA_BOMB_ICON, WEAPON_MEDIA_BOMB_BG, WEAPON_ATOMIC_BOMB_ICON, WEAPON_ATOMIC_BOMB_BG, SHIP_GUARDIAN_ICON, SHIP_GUARDIAN_BG, FIXER_SMALL_ICON, FIXER_SMALL_BG, FIXER_MEDIUM_ICON, FIXER_MEDIUM_BG, FIXER_LARGE_ICON, FIXER_LARGE_BG, FIXER_LEGENDARY_ICON, FIXER_LEGENDARY_BG, SAILOR_ICON, SAILOR_BG, GOLDEN_HUNTER_ICON, GOLDEN_HUNTER_BG, MARKET_EXPERT_ICON, MARKET_EXPERT_BG, LUCK_PIRATE_ICON, LUCK_PIRATE_BG, SHIP_PILOT_ICON, SHIP_PILOT_BG, SHIP_THIEF_ICON, SHIP_THIEF_BG, CREW_SHOP_ITEMS, WEAPONS_DATA, HARBOR_BACKGROUNDS, DEFAULT_BG_THEME, VALID_BG_THEMES, isHarborNightTime, getHarborBackgroundUrl, getHarborThemeLayout, resolveCanonicalHarborBgId, isHarborBackgroundOwned, FLEET_POKEDEX_CATALOG, resolvePokedexFishId, FISH_FREEZE_CARD_ID, FISH_FREEZE_CARD_DURATION_MS } from './data';
-import { CARGO_SHIPS_BUNDLE, CARGO_SHIP_FISH } from './data/rechargeCatalog';
+import { CARGO_SHIPS_BUNDLE, getCargoShipFishSpec } from './data/rechargeCatalog';
 import { validateAllThreeShipsFishing } from './utils/attackValidation';
 import { isAttackChatMessage, isTribeChatMessage, shouldHideFromGeneralChat, buildPrivateChannel, parsePrivateChannel } from './utils/chatFilter';
 import FishHouseComponent from './components/FishHouseComponent';
@@ -328,6 +328,7 @@ const syncShipMetadata = (s: any) => {
         ? s.name.trim()
         : (cargoSpec?.name || 'سفينة الشحن');
     const cargoCap = typeof s.cargo === 'number' && s.cargo >= 30000 ? s.cargo : (cargoSpec?.cargo || 30000);
+    const cargoFishSpec = getCargoShipFishSpec(s);
     return normalizeShipEnergyToCargo({
       ...s,
       isCargoShip: true,
@@ -338,8 +339,8 @@ const syncShipMetadata = (s: any) => {
       durationStr: cargoSpec?.durationStr || '1س',
       power: Math.max(Number(s.power) || 0, cargoSpec?.power || 1200),
       armor: Math.max(Number(s.armor) || 0, cargoSpec?.armor || 1200),
-      fishTypes: [CARGO_SHIP_FISH.name],
-      expectedFish: CARGO_SHIP_FISH.name,
+      fishTypes: [cargoFishSpec.name],
+      expectedFish: cargoFishSpec.name,
       imgEmoji: s.imgEmoji || '🚢',
       exists: s.exists !== false,
     });
@@ -1582,10 +1583,10 @@ export default function App() {
     }
     const spec = SHOP_SHIPS.find((sp: any) => sp.level === fallbackLevel) || SHOP_SHIPS[0];
     const shipFishList = ship.isCargoShip
-      ? [CARGO_SHIP_FISH.name]
+      ? [getCargoShipFishSpec(ship).name]
       : (ship.fishTypes && ship.fishTypes.length > 0 ? ship.fishTypes : (spec?.fishTypes || ['السردين']));
     const rawFish = ship.isCargoShip
-      ? CARGO_SHIP_FISH.name
+      ? getCargoShipFishSpec(ship).name
       : (ship.expectedFish || shipFishList[shipFishList.length - 1] || 'السردين');
     const info = getFishRewardForShip(rawFish, ship.isCargoShip ? undefined : fallbackLevel);
     return {
@@ -2498,12 +2499,12 @@ export default function App() {
     const targetSpec = SHOP_SHIPS.find((sp: any) => sp.level === targetShipLevel) || SHOP_SHIPS[0];
     const targetIsCargo = Boolean(primaryTargetShip?.isCargoShip);
     const targetFishList = targetIsCargo
-      ? [CARGO_SHIP_FISH.name]
+      ? [getCargoShipFishSpec(primaryTargetShip).name]
       : (Array.isArray(primaryTargetShip?.fishTypes) && primaryTargetShip.fishTypes.length > 0
           ? primaryTargetShip.fishTypes
           : (targetSpec?.fishTypes || ['السردين']));
     const chosenRawName = targetIsCargo
-      ? CARGO_SHIP_FISH.name
+      ? getCargoShipFishSpec(primaryTargetShip).name
       : (primaryTargetShip?.expectedFish ||
           targetFishList[targetFishList.length - 1] ||
           'السردين');
@@ -3586,12 +3587,12 @@ export default function App() {
 
     if (isCoop) {
       showToast(
-        `🤝 تم القضاء على وحش القبيلة بمشاركة الأعضاء! أُضيفت +${TRIBE_MONSTER_DEFEAT_TRIBE_BONUS.toLocaleString('en-US')} نقطة لقوة القبيلة و +${STAR_SHARDS_PER_TRIBE_MONSTER_WIN} عملة النجوم، ويمكنك استلام هداياك من بطاقة «هدايا بعد مهاجمة الوحش».`,
+        `🤝 تم القضاء على وحش القبيلة بمشاركة الأعضاء! أُضيفت +${TRIBE_MONSTER_DEFEAT_TRIBE_BONUS.toLocaleString('en-US')} نقطة لقوة القبيلة و +${STAR_SHARDS_PER_TRIBE_MONSTER_WIN} نجم التنين، ويمكنك استلام هداياك من بطاقة «هدايا بعد مهاجمة الوحش».`,
         'success'
       );
     } else {
       showToast(
-        `🏆 انتصرت على وحش القبيلة منفرداً! أُضيفت +${TRIBE_MONSTER_DEFEAT_TRIBE_BONUS.toLocaleString('en-US')} نقطة لقوة القبيلة وحصلت على +${TRIBE_MONSTER_SOLO_PLAYER_POINTS.toLocaleString('en-US')} نقطة و +${STAR_SHARDS_PER_TRIBE_MONSTER_WIN} عملة النجوم!`,
+        `🏆 انتصرت على وحش القبيلة منفرداً! أُضيفت +${TRIBE_MONSTER_DEFEAT_TRIBE_BONUS.toLocaleString('en-US')} نقطة لقوة القبيلة وحصلت على +${TRIBE_MONSTER_SOLO_PLAYER_POINTS.toLocaleString('en-US')} نقطة و +${STAR_SHARDS_PER_TRIBE_MONSTER_WIN} نجم التنين!`,
         'success'
       );
     }
@@ -5367,7 +5368,7 @@ export default function App() {
         return normalizeShipEnergyToCargo({
           ...s,
           ...syncedFishingTimers,
-          ...(isCargo ? { isCargoShip: true, customImage: s.customImage || cargoSpec?.image, expectedFish: CARGO_SHIP_FISH.name } : {}),
+          ...(isCargo ? { isCargoShip: true, customImage: s.customImage || cargoSpec?.image, expectedFish: getCargoShipFishSpec(s).name } : {}),
           name: isCargo ? cargoName : ((shipLevel >= 1 && shipLevel <= 30) ? spec.name : (s.name || spec.name)),
           level: normalizedLevel,
           hook: s.hook || spec.hook,
@@ -5376,7 +5377,7 @@ export default function App() {
           durationStr: isCargo ? (cargoSpec?.durationStr || '1س') : (((shipLevel >= 1 && shipLevel <= 30) || (shipLevel >= 32 && shipLevel <= 37)) ? spec.durationStr : (s.durationStr || spec.durationStr)),
           power: isCargo ? Math.max(Number(s.power) || 0, cargoSpec?.power || 1200) : (s.power || spec.power),
           armor: isCargo ? Math.max(Number(s.armor) || 0, cargoSpec?.armor || 1200) : (s.armor || spec.armor),
-          fishTypes: isCargo ? [CARGO_SHIP_FISH.name] : (((shipLevel >= 1 && shipLevel <= 30) || (shipLevel >= 32 && shipLevel <= 37)) ? spec.fishTypes : (s.fishTypes || spec.fishTypes)),
+          fishTypes: isCargo ? [getCargoShipFishSpec(s).name] : (((shipLevel >= 1 && shipLevel <= 30) || (shipLevel >= 32 && shipLevel <= 37)) ? spec.fishTypes : (s.fishTypes || spec.fishTypes)),
           imgEmoji: s.imgEmoji || (isCargo ? '🚢' : spec.emoji),
           exists: s.exists !== false
         }, false);
@@ -11062,7 +11063,7 @@ export default function App() {
     const fullCapacity = energyStats.effectiveMaxCatch;
     const isCargo = isCargoShipRecord(selectedShip);
     const shipFishTypes = isCargo
-      ? [CARGO_SHIP_FISH.name]
+      ? [getCargoShipFishSpec(selectedShip).name]
       : (selectedShip.fishTypes && selectedShip.fishTypes.length > 0
           ? selectedShip.fishTypes
           : ['السردين']);
@@ -11073,7 +11074,7 @@ export default function App() {
       ? selectedShip.expectedFish
       : defaultFish;
     const randomFishName = isCargo
-      ? CARGO_SHIP_FISH.name
+      ? getCargoShipFishSpec(selectedShip).name
       : (isGuidedActive
           ? targetedFish
           : shipFishTypes[Math.floor(Math.random() * shipFishTypes.length)]);
@@ -11495,7 +11496,7 @@ export default function App() {
       const energyStats = getShipEnergyCatchStats(ship, isLuckActive);
       const isCargo = isCargoShipRecord(ship);
       const shipFishTypes = isCargo
-        ? [CARGO_SHIP_FISH.name]
+        ? [getCargoShipFishSpec(ship).name]
         : (ship.fishTypes && ship.fishTypes.length > 0
             ? ship.fishTypes
             : ['السردين']);
@@ -11505,7 +11506,7 @@ export default function App() {
         ? ship.expectedFish
         : defaultFish;
       const randomFishName = isCargo
-        ? CARGO_SHIP_FISH.name
+        ? getCargoShipFishSpec(ship).name
         : (isGuidedActive
             ? targetedFish
             : shipFishTypes[0]);
@@ -14763,7 +14764,7 @@ export default function App() {
       dragonStateRef.current = nextState;
       return nextState;
     });
-    showToast(`🎉 تهانينا! حصلت على ${rGold.toLocaleString()} 🪙 ذهب و ${rGems.toLocaleString()} 💎 جواهر و +${STAR_SHARDS_PER_QUEST_CLAIM} عملة النجوم ⭐.`, 'success');
+    showToast(`🎉 تهانينا! حصلت على ${rGold.toLocaleString()} 🪙 ذهب و ${rGems.toLocaleString()} 💎 جواهر و +${STAR_SHARDS_PER_QUEST_CLAIM} نجم التنين ⭐.`, 'success');
   };
 
   // --- Send Chat Message ---
@@ -16676,26 +16677,6 @@ export default function App() {
                   />
                 ) : null;
               })()}
-
-              {/* Fire Dragon Companion on Own Harbor */}
-              <DragonHarborCompanion
-                dragon={dragonState}
-                left="15%"
-                top="61%"
-                facing="right"
-                onOpenSanctuary={() => {
-                  setDragonModalView('home');
-                  setShowDragonModal(true);
-                }}
-                onOpenGear={() => {
-                  setDragonModalView('gear');
-                  setShowDragonModal(true);
-                }}
-                onOpenArena={() => {
-                  setDragonModalView('arena');
-                  setShowDragonModal(true);
-                }}
-              />
 
               <div 
                 className="building-hotspot" 
@@ -25355,7 +25336,7 @@ export default function App() {
         const curH = typeof detailShip.heart === 'number' ? Math.max(0, Math.min(detailShip.heart, maxH)) : maxH;
         const subFishInfo = detailIsCargo ? null : getSubmarineFishInfo(shipLvl);
         const fishList = detailIsCargo
-          ? [CARGO_SHIP_FISH.name]
+          ? [getCargoShipFishSpec(detailShip).name]
           : (detailShip.fishTypes && detailShip.fishTypes.length > 0 ? detailShip.fishTypes : (shipSpec?.fishTypes || ['سردين']));
         const hasGH = Boolean(detailShip.assignedCrew?.some(c => c === 'golden_hunter' || c === 'gold_fisher'));
         const hasGuide = Boolean(detailShip.assignedCrew?.includes('guide'));
@@ -25787,6 +25768,34 @@ export default function App() {
         onOpenLeaderboard={() => setActiveTab('leaderboard')}
         onOpenChat={() => setActiveTab('chat')}
       />
+
+      {/* Floating Bottom-Left Dragon / Dragon Egg Companion Directly Opposite Tribe Monster Icon */}
+      {activeTab === 'harbor' &&
+        !inspectedPlayerShipVisit &&
+        !isAtomicBombActive &&
+        !showAtomicExplosion &&
+        !isTribeMonsterSoloOpen && (
+          <DragonHarborCompanion
+            dragon={dragonState}
+            positionMode="fixed"
+            left="22px"
+            bottom="calc(var(--bottom-nav-height) + 22px)"
+            popoverAlign="left"
+            facing="right"
+            onOpenSanctuary={() => {
+              setDragonModalView('home');
+              setShowDragonModal(true);
+            }}
+            onOpenGear={() => {
+              setDragonModalView('gear');
+              setShowDragonModal(true);
+            }}
+            onOpenArena={() => {
+              setDragonModalView('arena');
+              setShowDragonModal(true);
+            }}
+          />
+        )}
 
       {/* Floating Bottom-Right Tribe Monster ("وحش القبيلة") Shortcut Icon on Own Harbor */}
       {activeTab === 'harbor' &&

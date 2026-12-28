@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { GOLD_COIN_ICON, GEM_ICON, PIRATE_SHOP_BG, WEAPON_SMALL_MISSILE_ICON, WEAPON_MEDIUM_MISSILE_ICON, WEAPON_LARGE_MISSILE_ICON, WEAPON_MEDIA_BOMB_ICON, WEAPON_ATOMIC_BOMB_ICON, SHIP_GUARDIAN_ICON, SHIP_GUARDIAN_BG, FIXER_SMALL_ICON, FIXER_SMALL_BG, FIXER_MEDIUM_ICON, FIXER_MEDIUM_BG, FIXER_LARGE_ICON, FIXER_LARGE_BG, FIXER_LEGENDARY_ICON, FIXER_LEGENDARY_BG, SAILOR_ICON, SAILOR_BG, GOLDEN_HUNTER_ICON, GOLDEN_HUNTER_BG, MARKET_EXPERT_ICON, MARKET_EXPERT_BG, LUCK_PIRATE_ICON, LUCK_PIRATE_BG, SHIP_PILOT_ICON, SHIP_PILOT_BG, SHIP_THIEF_ICON, SHIP_THIEF_BG, CREW_SHOP_ITEMS, WEAPONS_DATA, HARBOR_BACKGROUNDS, HarborBackgroundOption, DEFAULT_BG_THEME, isHarborNightTime, resolveCanonicalHarborBgId, isHarborBackgroundOwned, FISH_FREEZE_CARD_ID, FISH_FREEZE_CARD_ICON, FISH_FREEZE_CARD_GOLD_PRICE, FISH_FREEZE_CARD_GEMS_PRICE } from '../data';
 import { CLIENT_BG_SHOP_MARKET } from '../utils/clientThemeAssets';
-import { RECHARGE_CATALOG, CARGO_SHIPS_BUNDLE, CARGO_SHIP_FISH, RechargePackageSpec } from '../data/rechargeCatalog';
+import { RECHARGE_CATALOG, CARGO_SHIP_PACKAGES, RechargePackageSpec } from '../data/rechargeCatalog';
 import { supabase } from '../supabase';
 import { getLocalSessionId, getOrCreateDeviceId } from '../services/sessionManager';
 import { dispatchUserAccountDeleted } from '../services/supabaseDb';
@@ -212,20 +212,29 @@ const RECHARGE_PACKAGES: RechargePackage[] = RECHARGE_CATALOG.map((pkg) => ({
   ...RECHARGE_VISUALS[pkg.id],
 }));
 
-const CARGO_SHIPS_PACKAGE: RechargePackage = {
-  ...CARGO_SHIPS_BUNDLE,
-  image: '/assets/aistudio/ship-coral-1-right.webp',
-  theme: {
-    btnGrad: 'linear-gradient(180deg, #f59e0b 0%, #b45309 100%)',
-    btnBorder: '#fde68a',
-    btnShadow: '0 0 22px rgba(245, 158, 11, 0.72), inset 0 1px 0 rgba(255,255,255,0.45)',
-    tagBg: 'rgba(168, 85, 247, 0.25)',
-    tagBorder: '#c084fc',
-    tagText: '#f3e8ff',
-    cardBorder: '#eab308',
-    innerGlow: 'rgba(234, 179, 8, 0.35)',
-  },
-};
+const INDIVIDUAL_CARGO_SHIP_PACKAGES: RechargePackage[] = CARGO_SHIP_PACKAGES.map((pkg) => {
+  const ship = pkg.givesCargoShips?.[0];
+  const accent = ship?.accentColor || '#38bdf8';
+  return {
+    ...pkg,
+    image: ship?.image || '/assets/aistudio/ship-coral-1-right.webp',
+    theme: {
+      btnGrad:
+        ship?.slotIndex === 0
+          ? 'linear-gradient(180deg, #0ea5e9 0%, #0369a1 100%)'
+          : ship?.slotIndex === 1
+          ? 'linear-gradient(180deg, #f97316 0%, #b45309 100%)'
+          : 'linear-gradient(180deg, #a855f7 0%, #6b21a8 100%)',
+      btnBorder: accent,
+      btnShadow: `0 0 20px ${accent}99, inset 0 1px 0 rgba(255,255,255,0.45)`,
+      tagBg: `${accent}2b`,
+      tagBorder: accent,
+      tagText: '#f8fafc',
+      cardBorder: accent,
+      innerGlow: `${accent}44`,
+    },
+  };
+});
 
 
 
@@ -1373,521 +1382,282 @@ export default function PirateShop({
                 </div>
               </div>
             </div>
-        {/* ==================== 1. TAB: سفن الشحن (Cargo Ships Bundle - 70 SAR) ==================== */}
+        {/* ==================== 1. TAB: سفن الشحن (3 باقات منفصلة — لكل سفينة صيدها الخاص) ==================== */}
         {shopSubTab === 'defense' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
-            {/* Top Banner & Price Header */}
+            {/* Header */}
             <div
               style={{
-                background: 'linear-gradient(135deg, rgba(24, 14, 52, 0.94) 0%, rgba(44, 16, 68, 0.94) 55%, rgba(62, 28, 12, 0.94) 100%)',
+                background: 'linear-gradient(135deg, rgba(16, 20, 44, 0.96) 0%, rgba(28, 16, 52, 0.96) 100%)',
                 border: '2.5px solid #eab308',
                 borderRadius: '22px',
-                padding: '22px 24px',
-                boxShadow: '0 10px 30px rgba(0, 0, 0, 0.78), 0 0 28px rgba(234, 179, 8, 0.28)',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
+                padding: '20px 24px',
+                boxShadow: '0 10px 30px rgba(0, 0, 0, 0.78), 0 0 24px rgba(234, 179, 8, 0.22)',
                 textAlign: 'center',
-                gap: '12px',
-              }}
-            >
-              <div
-                style={{
-                  fontSize: '34px',
-                  fontWeight: '900',
-                  color: '#fef08a',
-                  textShadow: '0 3px 10px rgba(0,0,0,0.9)',
-                  lineHeight: 1.25,
-                }}
-              >
-                🚢 أسطول سفن الشحن الأسطوري (3 سفن + هدايا)
-              </div>
-              <div
-                style={{
-                  fontSize: '23px',
-                  fontWeight: '800',
-                  color: '#e9d5ff',
-                  lineHeight: 1.45,
-                }}
-              >
-                امتلك السفن الثلاث دفعة واحدة مع 2,000 مجوهرة وطاقم كامل لرفع الصيد والأرباح إلى أقصى حد
-              </div>
-              <button
-                type="button"
-                onClick={() => handlePay(CARGO_SHIPS_PACKAGE)}
-                style={{
-                  marginTop: '6px',
-                  width: '100%',
-                  maxWidth: '580px',
-                  background: 'linear-gradient(180deg, #f59e0b 0%, #b45309 100%)',
-                  color: '#ffffff',
-                  border: '2.5px solid #fde68a',
-                  borderRadius: '16px',
-                  padding: '16px 26px',
-                  fontSize: '27px',
-                  fontWeight: '900',
-                  fontFamily: 'Cairo, sans-serif',
-                  cursor: 'pointer',
-                  boxShadow: '0 8px 24px rgba(245, 158, 11, 0.55), inset 0 2px 0 rgba(255,255,255,0.45)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '10px',
-                  flexWrap: 'wrap',
-                  transition: 'transform 0.15s ease',
-                  textShadow: '0 2px 6px rgba(0,0,0,0.45)',
-                }}
-              >
-                <span>🏦 طلب الباقة عبر التحويل المباشر</span>
-                <span>—</span>
-                <span style={{ color: '#fef08a' }}>{CARGO_SHIPS_PACKAGE.price} ر.س</span>
-              </button>
-              <div style={{ fontSize: '17px', color: '#fde68a', fontWeight: '700' }}>
-                تُضاف السفن الثلاث والجواهر والهدايا لحسابك فور التحقق من التحويل واعتماد الطلب من الإدارة.
-              </div>
-            </div>
-
-            {/* 3 Cargo Ships Showcase */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '18px' }}>
-              {(CARGO_SHIPS_BUNDLE.givesCargoShips || []).map((shipSpec, idx) => (
-                <div
-                  key={shipSpec.image}
-                  style={{
-                    background: 'linear-gradient(180deg, rgba(16, 12, 34, 0.94) 0%, rgba(8, 6, 20, 0.98) 100%)',
-                    border: `2.5px solid ${shipSpec.accentColor}`,
-                    borderRadius: '22px',
-                    padding: '18px 14px 20px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    textAlign: 'center',
-                    boxShadow: `0 10px 26px rgba(0, 0, 0, 0.78), 0 0 20px ${shipSpec.accentColor}40`,
-                    position: 'relative',
-                  }}
-                >
-                  <div
-                    style={{
-                      fontSize: '20px',
-                      fontWeight: '900',
-                      color: shipSpec.accentColor,
-                      marginBottom: '8px',
-                    }}
-                  >
-                    سفينة الشحن {idx + 1}
-                  </div>
-
-                  <div
-                    style={{
-                      width: '100%',
-                      height: '230px',
-                      borderRadius: '16px',
-                      background: `radial-gradient(circle at 50% 55%, ${shipSpec.accentColor}30 0%, rgba(7, 10, 22, 0.72) 72%)`,
-                      border: `1.5px solid ${shipSpec.accentColor}55`,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      padding: '10px',
-                      marginBottom: '14px',
-                      overflow: 'hidden',
-                    }}
-                  >
-                    <img
-                      src={shipSpec.image}
-                      alt={shipSpec.name}
-                      loading="eager"
-                      decoding="async"
-                      referrerPolicy="no-referrer"
-                      style={{
-                        width: '100%',
-                        height: '100%',
-                        objectFit: 'contain',
-                        filter: `drop-shadow(0 8px 18px ${shipSpec.accentColor}75)`,
-                      }}
-                    />
-                  </div>
-
-                  <div
-                    style={{
-                      fontSize: '25px',
-                      fontWeight: '900',
-                      color: '#ffffff',
-                      marginBottom: '8px',
-                      textShadow: '0 2px 6px rgba(0,0,0,0.9)',
-                    }}
-                  >
-                    {shipSpec.name}
-                  </div>
-
-                  <div
-                    style={{
-                      width: '100%',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '6px',
-                      fontSize: '20px',
-                      fontWeight: '900',
-                    }}
-                  >
-                    <div
-                      style={{
-                        background: 'rgba(15, 23, 42, 0.85)',
-                        border: '1.5px solid rgba(56, 189, 248, 0.45)',
-                        borderRadius: '10px',
-                        padding: '7px 10px',
-                        color: '#bae6fd',
-                      }}
-                    >
-                      السعة: 30,000 سمكة
-                    </div>
-                    <div
-                      style={{
-                        background: 'rgba(6, 78, 59, 0.55)',
-                        border: '1.5px solid rgba(52, 211, 153, 0.5)',
-                        borderRadius: '10px',
-                        padding: '7px 10px',
-                        color: '#a7f3d0',
-                      }}
-                    >
-                      مع الحظ: 60,000 سمكة
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Included Gifts Section */}
-            <div
-              style={{
-                background: 'linear-gradient(180deg, rgba(19, 13, 40, 0.94) 0%, rgba(10, 7, 24, 0.97) 100%)',
-                border: '2.5px solid rgba(234, 179, 8, 0.78)',
-                borderRadius: '22px',
-                padding: '22px 24px',
-                boxShadow: '0 8px 24px rgba(0,0,0,0.72)',
               }}
             >
               <div
                 style={{
                   fontSize: '30px',
                   fontWeight: '900',
-                  color: '#fde047',
-                  textAlign: 'center',
-                  marginBottom: '18px',
-                  textShadow: '0 2px 8px rgba(0,0,0,0.85)',
+                  color: '#fef08a',
+                  textShadow: '0 3px 10px rgba(0,0,0,0.9)',
+                  lineHeight: 1.3,
                 }}
               >
-                🎁 محتويات وهدايا الباقة الكاملة
+                🚢 باقات سفن الشحن الأسطورية (كل سفينة باقة مستقلة)
               </div>
+              <div
+                style={{
+                  fontSize: '19px',
+                  fontWeight: '800',
+                  color: '#e2e8f0',
+                  marginTop: '8px',
+                  lineHeight: 1.5,
+                }}
+              >
+                اختر السفينة التي تناسبك — كل سفينة تُباع منفردة وتصطاد نوع سمك حصري خاص بها مع مجوهرات وطواقم هدية
+              </div>
+            </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '14px' }}>
-                {[
-                  { icon: '🚢', title: 'ثلاث سفن شحن أسطورية', count: '×3 سفن', color: '#38bdf8' },
-                  { icon: '💎', title: 'مجوهرات للرصيد بعد الاعتماد', count: '+ 2,000 مجوهرة', color: '#22d3ee' },
-                  { icon: '🔱', title: 'صياد ذهبي', count: '+ 6 صياد ذهبي', image: GOLDEN_HUNTER_ICON, color: '#facc15' },
-                  { icon: '⚓', title: 'بحار', count: '+ 5 بحار', image: SAILOR_ICON, color: '#60a5fa' },
-                  { icon: '🧭', title: 'مرشد', count: '+ 5 مرشد', image: SHIP_PILOT_ICON, color: '#c084fc' },
-                  { icon: '🍀', title: 'حظ سعيد (مضاعفة الصيد)', count: '+ 6 حظ', image: LUCK_PIRATE_ICON, color: '#4ade80' },
-                  { icon: '👑', title: 'مصلح يصلح كل السفن', count: '+ 5 مصلح', image: FIXER_LEGENDARY_ICON, color: '#fb923c', fullSpan: true },
-                ].map((gift) => (
+            {/* 3 Independent Cargo Ship Packages */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+              {INDIVIDUAL_CARGO_SHIP_PACKAGES.map((shipPkg) => {
+                const shipSpec = shipPkg.givesCargoShips?.[0];
+                if (!shipSpec) return null;
+                const accent = shipSpec.accentColor;
+                const fishName = shipSpec.fishTypes[0];
+                const fishPrice = shipSpec.fishUnitPrice;
+                const dailyFishBase = shipSpec.cargo * 24;
+                const dailyGoldBase = dailyFishBase * fishPrice;
+                const dailyFishLuck = dailyFishBase * 2;
+                const dailyGoldLuck = dailyFishLuck * fishPrice;
+                const crew = shipPkg.givesCrew || {};
+
+                return (
                   <div
-                    key={gift.title}
+                    key={shipPkg.id}
                     style={{
-                      gridColumn: gift.fullSpan ? '1 / -1' : undefined,
-                      background: 'rgba(15, 23, 42, 0.85)',
-                      border: `2px solid ${gift.color}70`,
-                      borderRadius: '16px',
-                      padding: '14px 18px',
+                      background: 'linear-gradient(180deg, rgba(14, 14, 30, 0.96) 0%, rgba(7, 8, 19, 0.99) 100%)',
+                      border: `2.5px solid ${accent}`,
+                      borderRadius: '24px',
+                      padding: '22px',
+                      boxShadow: `0 12px 30px rgba(0, 0, 0, 0.8), 0 0 24px ${accent}38`,
                       display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: '14px',
+                      flexDirection: 'column',
+                      gap: '18px',
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '14px', minWidth: 0 }}>
+                    {/* Top Row: Ship Showcase + Exclusive Fish Showcase */}
+                    <div
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+                        gap: '18px',
+                        alignItems: 'stretch',
+                      }}
+                    >
+                      {/* Ship Info & Art */}
                       <div
                         style={{
-                          width: '62px',
-                          height: '62px',
-                          borderRadius: '14px',
-                          background: `radial-gradient(circle, ${gift.color}35 0%, rgba(15, 23, 42, 0.95) 100%)`,
-                          border: `2px solid ${gift.color}`,
+                          background: `radial-gradient(circle at 50% 48%, ${accent}2b 0%, rgba(7, 10, 22, 0.88) 76%)`,
+                          border: `2px solid ${accent}80`,
+                          borderRadius: '18px',
+                          padding: '16px',
                           display: 'flex',
+                          flexDirection: 'column',
                           alignItems: 'center',
-                          justifyContent: 'center',
-                          flexShrink: 0,
-                          overflow: 'hidden',
+                          textAlign: 'center',
+                          gap: '10px',
                         }}
                       >
-                        {gift.image ? (
+                        <div
+                          style={{
+                            fontSize: '15px',
+                            fontWeight: '900',
+                            color: '#0b1020',
+                            background: accent,
+                            borderRadius: '999px',
+                            padding: '3px 14px',
+                          }}
+                        >
+                          باقة مستقلة · {shipSpec.subtitle}
+                        </div>
+                        <div style={{ fontSize: '26px', fontWeight: '900', color: '#ffffff' }}>
+                          {shipSpec.name}
+                        </div>
+                        <div
+                          style={{
+                            width: '100%',
+                            height: '190px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            padding: '6px',
+                          }}
+                        >
                           <img
-                            src={gift.image}
-                            alt={gift.title}
+                            src={shipSpec.image}
+                            alt={shipSpec.name}
+                            loading="eager"
+                            decoding="async"
                             referrerPolicy="no-referrer"
-                            style={{ width: '54px', height: '54px', objectFit: 'contain' }}
+                            style={{
+                              width: '100%',
+                              height: '100%',
+                              objectFit: 'contain',
+                              filter: `drop-shadow(0 8px 18px ${accent}80)`,
+                            }}
                           />
-                        ) : (
-                          <span style={{ fontSize: '34px' }}>{gift.icon}</span>
-                        )}
+                        </div>
+                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center', fontSize: '15px', fontWeight: '900' }}>
+                          <span style={{ background: 'rgba(15, 23, 42, 0.88)', border: `1.5px solid ${accent}66`, borderRadius: '10px', padding: '5px 10px', color: '#e2e8f0' }}>
+                            السعة: {shipSpec.cargo.toLocaleString('en-US')}
+                          </span>
+                          <span style={{ background: 'rgba(6, 78, 59, 0.6)', border: '1.5px solid rgba(52, 211, 153, 0.55)', borderRadius: '10px', padding: '5px 10px', color: '#a7f3d0' }}>
+                            مع الحظ: {(shipSpec.cargo * 2).toLocaleString('en-US')}
+                          </span>
+                        </div>
                       </div>
-                      <span style={{ fontSize: '24px', fontWeight: '900', color: '#ffffff' }}>
-                        {gift.title}
+
+                      {/* Exclusive Fish Showcase */}
+                      <div
+                        style={{
+                          background: 'rgba(15, 23, 42, 0.78)',
+                          border: `2px solid ${accent}70`,
+                          borderRadius: '18px',
+                          padding: '16px',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          justifyContent: 'space-between',
+                          gap: '12px',
+                        }}
+                      >
+                        <div style={{ textAlign: 'center' }}>
+                          <div style={{ fontSize: '16px', fontWeight: '900', color: accent }}>
+                            🐟 الصيد الحصري الخاص بهذه السفينة
+                          </div>
+                          <div style={{ fontSize: '25px', fontWeight: '900', color: '#fef08a', marginTop: '4px' }}>
+                            {fishName}
+                          </div>
+                        </div>
+
+                        <div
+                          style={{
+                            width: '100%',
+                            height: '155px',
+                            borderRadius: '14px',
+                            background: `radial-gradient(circle, ${accent}26 0%, rgba(7, 10, 22, 0.86) 76%)`,
+                            border: `1.5px solid ${accent}45`,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            padding: '8px',
+                          }}
+                        >
+                          <img
+                            src={shipSpec.fishImage}
+                            alt={fishName}
+                            loading="eager"
+                            decoding="async"
+                            referrerPolicy="no-referrer"
+                            style={{
+                              width: '100%',
+                              height: '100%',
+                              objectFit: 'contain',
+                              filter: `drop-shadow(0 6px 14px ${accent}66)`,
+                            }}
+                          />
+                        </div>
+
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '7px', fontSize: '16px', fontWeight: '900' }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', color: '#fde047', background: 'rgba(234, 179, 8, 0.14)', border: '1.5px solid rgba(250, 204, 21, 0.45)', borderRadius: '10px', padding: '6px 12px' }}>
+                            <span>سعر السمكة الواحدة:</span>
+                            <span>{fishPrice} ريال</span>
+                          </div>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', color: '#bae6fd', background: 'rgba(14, 165, 233, 0.12)', border: '1.5px solid rgba(56, 189, 248, 0.35)', borderRadius: '10px', padding: '6px 12px' }}>
+                            <span>إنتاج 24 ساعة (عادي):</span>
+                            <span>{dailyGoldBase.toLocaleString('en-US')}</span>
+                          </div>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', color: '#86efac', background: 'rgba(34, 197, 94, 0.14)', border: '1.5px solid rgba(74, 222, 128, 0.4)', borderRadius: '10px', padding: '6px 12px' }}>
+                            <span>إنتاج 24 ساعة (مع الحظ):</span>
+                            <span>{dailyGoldLuck.toLocaleString('en-US')}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Included Gifts for this Standalone Package */}
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        gap: '10px',
+                        justifyContent: 'center',
+                        background: 'rgba(15, 23, 42, 0.72)',
+                        border: '1.5px solid rgba(234, 179, 8, 0.4)',
+                        borderRadius: '14px',
+                        padding: '12px 14px',
+                        fontSize: '15px',
+                        fontWeight: '900',
+                      }}
+                    >
+                      <span style={{ color: '#22d3ee' }}>💎 +{shipPkg.givesGems.toLocaleString('en-US')} جوهرة</span>
+                      <span style={{ color: '#64748b' }}>•</span>
+                      <span style={{ color: '#facc15', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                        <img src={GOLDEN_HUNTER_ICON} alt="" referrerPolicy="no-referrer" style={{ width: '22px', height: '22px', objectFit: 'contain' }} />
+                        +{crew.golden_hunter || 0} صياد ذهبي
+                      </span>
+                      <span style={{ color: '#60a5fa', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                        <img src={SAILOR_ICON} alt="" referrerPolicy="no-referrer" style={{ width: '22px', height: '22px', objectFit: 'contain' }} />
+                        +{crew.sailor || 0} بحار
+                      </span>
+                      <span style={{ color: '#c084fc', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                        <img src={SHIP_PILOT_ICON} alt="" referrerPolicy="no-referrer" style={{ width: '22px', height: '22px', objectFit: 'contain' }} />
+                        +{crew.guide || 0} مرشد
+                      </span>
+                      <span style={{ color: '#4ade80', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                        <img src={LUCK_PIRATE_ICON} alt="" referrerPolicy="no-referrer" style={{ width: '22px', height: '22px', objectFit: 'contain' }} />
+                        +{crew.luck || 0} حظ
+                      </span>
+                      <span style={{ color: '#fb923c', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                        <img src={FIXER_LEGENDARY_ICON} alt="" referrerPolicy="no-referrer" style={{ width: '22px', height: '22px', objectFit: 'contain' }} />
+                        +{crew.fixer_epic || 0} مصلح
                       </span>
                     </div>
 
-                    <span
+                    {/* Dedicated Purchase CTA */}
+                    <button
+                      type="button"
+                      onClick={() => handlePay(shipPkg)}
                       style={{
-                        fontSize: '25px',
+                        width: '100%',
+                        background: shipPkg.theme.btnGrad,
+                        color: '#ffffff',
+                        border: `2.5px solid ${accent}`,
+                        borderRadius: '16px',
+                        padding: '15px 24px',
+                        fontSize: '23px',
                         fontWeight: '900',
-                        color: gift.color,
-                        whiteSpace: 'nowrap',
+                        fontFamily: 'Cairo, sans-serif',
+                        cursor: 'pointer',
+                        boxShadow: shipPkg.theme.btnShadow,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '10px',
+                        flexWrap: 'wrap',
+                        textShadow: '0 2px 6px rgba(0,0,0,0.45)',
                       }}
                     >
-                      {gift.count}
-                    </span>
+                      <span>🏦 اطلب {shipSpec.name} عبر التحويل المباشر</span>
+                      <span>—</span>
+                      <span style={{ color: '#fef08a' }}>{shipPkg.price} ر.س</span>
+                    </button>
                   </div>
-                ))}
-              </div>
+                );
+              })}
             </div>
-
-            {/* Cargo Ship Fish Showcase: سمكة الوحش العملاق */}
-            <div
-              style={{
-                background: 'linear-gradient(135deg, rgba(18, 16, 28, 0.96) 0%, rgba(28, 22, 40, 0.96) 55%, rgba(15, 14, 24, 0.98) 100%)',
-                border: '2.5px solid #facc15',
-                borderRadius: '22px',
-                padding: '22px 24px',
-                boxShadow: '0 10px 28px rgba(0, 0, 0, 0.78), 0 0 24px rgba(250, 204, 21, 0.24)',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '24px',
-                flexWrap: 'wrap',
-              }}
-            >
-              <div
-                style={{
-                  width: '210px',
-                  height: '175px',
-                  borderRadius: '20px',
-                  background: 'radial-gradient(circle at 50% 50%, rgba(250, 204, 21, 0.22) 0%, rgba(15, 23, 42, 0.85) 75%)',
-                  border: '2.5px solid rgba(250, 204, 21, 0.85)',
-                  boxShadow: '0 8px 22px rgba(0, 0, 0, 0.65), 0 0 18px rgba(250, 204, 21, 0.25)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  padding: '10px',
-                  flexShrink: 0,
-                  overflow: 'hidden',
-                }}
-              >
-                <img
-                  src={CARGO_SHIP_FISH.image}
-                  alt={CARGO_SHIP_FISH.name}
-                  loading="eager"
-                  decoding="async"
-                  referrerPolicy="no-referrer"
-                  style={{
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'contain',
-                    filter: 'drop-shadow(0 6px 14px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 10px rgba(250, 204, 21, 0.35))',
-                  }}
-                />
-              </div>
-
-              <div style={{ flex: 1, minWidth: '280px', display: 'flex', flexDirection: 'column', gap: '10px', textAlign: 'right' }}>
-                <div style={{ fontSize: '21px', fontWeight: '900', color: '#c4b5fd' }}>
-                  🐟 نوع السمك الحصري الذي تصطاده سفن الشحن
-                </div>
-                <div
-                  style={{
-                    fontSize: '34px',
-                    fontWeight: '900',
-                    color: '#fef08a',
-                    textShadow: '0 2px 10px rgba(0,0,0,0.85)',
-                    lineHeight: 1.2,
-                  }}
-                >
-                  {CARGO_SHIP_FISH.name}
-                </div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginTop: '4px' }}>
-                  <div
-                    style={{
-                      background: 'rgba(234, 179, 8, 0.18)',
-                      border: '2px solid rgba(250, 204, 21, 0.7)',
-                      borderRadius: '12px',
-                      padding: '8px 16px',
-                      fontSize: '23px',
-                      fontWeight: '900',
-                      color: '#fde047',
-                    }}
-                  >
-                    سعر السمكة: {CARGO_SHIP_FISH.unitPrice} ريال
-                  </div>
-                  <div
-                    style={{
-                      background: 'rgba(56, 189, 248, 0.16)',
-                      border: '2px solid rgba(56, 189, 248, 0.6)',
-                      borderRadius: '12px',
-                      padding: '8px 16px',
-                      fontSize: '23px',
-                      fontWeight: '900',
-                      color: '#bae6fd',
-                    }}
-                  >
-                    السعة: 30,000 • مع الحظ: 60,000
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* 24-Hour Capacity & Profit Breakdown */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '18px' }}>
-              {/* Card 1: بدون الحظ */}
-              <div
-                style={{
-                  background: 'linear-gradient(180deg, rgba(12, 24, 48, 0.95) 0%, rgba(7, 14, 30, 0.98) 100%)',
-                  border: '2.5px solid #38bdf8',
-                  borderRadius: '22px',
-                  padding: '22px 22px',
-                  boxShadow: '0 8px 24px rgba(0, 0, 0, 0.72), 0 0 18px rgba(56, 189, 248, 0.25)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '14px',
-                }}
-              >
-                <div
-                  style={{
-                    fontSize: '28px',
-                    fontWeight: '900',
-                    color: '#7dd3fc',
-                    textAlign: 'center',
-                    borderBottom: '2px solid rgba(56, 189, 248, 0.35)',
-                    paddingBottom: '12px',
-                  }}
-                >
-                  🐟 سعة سفن الشحن (بدون الحظ)
-                </div>
-
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '23px', fontWeight: '900' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: '#e2e8f0' }}>
-                    <span>السعة الأساسية:</span>
-                    <span style={{ color: '#38bdf8', fontSize: '26px' }}>30,000 ألف سمكة</span>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: '#e2e8f0' }}>
-                    <span>في 24 ساعة تجمع لك:</span>
-                    <span style={{ color: '#bae6fd', fontSize: '26px' }}>720,000 سمكة</span>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: '#e2e8f0' }}>
-                    <span>سعر السمكة الواحدة:</span>
-                    <span style={{ color: '#fde047', fontSize: '26px' }}>14 ريال</span>
-                  </div>
-                  <div
-                    style={{
-                      marginTop: '4px',
-                      background: 'rgba(14, 165, 233, 0.18)',
-                      border: '2px solid rgba(56, 189, 248, 0.65)',
-                      borderRadius: '14px',
-                      padding: '14px 16px',
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                    }}
-                  >
-                    <span style={{ color: '#ffffff', fontSize: '24px' }}>مبلغ البيع:</span>
-                    <span style={{ color: '#fde047', fontSize: '29px', fontWeight: '900' }}>
-                      10,080,000 مليون
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Card 2: مع الحظ */}
-              <div
-                style={{
-                  background: 'linear-gradient(180deg, rgba(8, 38, 28, 0.95) 0%, rgba(4, 22, 16, 0.98) 100%)',
-                  border: '2.5px solid #22c55e',
-                  borderRadius: '22px',
-                  padding: '22px 22px',
-                  boxShadow: '0 8px 24px rgba(0, 0, 0, 0.72), 0 0 20px rgba(34, 197, 94, 0.3)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '14px',
-                }}
-              >
-                <div
-                  style={{
-                    fontSize: '28px',
-                    fontWeight: '900',
-                    color: '#86efac',
-                    textAlign: 'center',
-                    borderBottom: '2px solid rgba(34, 197, 94, 0.4)',
-                    paddingBottom: '12px',
-                  }}
-                >
-                  🍀 السعة مع الحظ (2x)
-                </div>
-
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '23px', fontWeight: '900' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: '#e2e8f0' }}>
-                    <span>السعة مع الحظ:</span>
-                    <span style={{ color: '#4ade80', fontSize: '26px' }}>60,000 ألف سمكة</span>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: '#e2e8f0' }}>
-                    <span>تصيد لك في 24 ساعة:</span>
-                    <span style={{ color: '#bbf7d0', fontSize: '26px' }}>1,440,000 سمكة</span>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: '#e2e8f0' }}>
-                    <span>سعر السمكة الواحدة:</span>
-                    <span style={{ color: '#fde047', fontSize: '26px' }}>14 ريال</span>
-                  </div>
-                  <div
-                    style={{
-                      marginTop: '4px',
-                      background: 'rgba(34, 197, 94, 0.2)',
-                      border: '2px solid rgba(74, 222, 128, 0.72)',
-                      borderRadius: '14px',
-                      padding: '14px 16px',
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                    }}
-                  >
-                    <span style={{ color: '#ffffff', fontSize: '24px' }}>مبلغ البيع:</span>
-                    <span style={{ color: '#fde047', fontSize: '29px', fontWeight: '900' }}>
-                      20,160,000
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Bottom Full-Width Direct Transfer CTA */}
-            <button
-              type="button"
-              onClick={() => handlePay(CARGO_SHIPS_PACKAGE)}
-              style={{
-                width: '100%',
-                background: 'linear-gradient(180deg, #f59e0b 0%, #b45309 100%)',
-                color: '#ffffff',
-                border: '3px solid #fde68a',
-                borderRadius: '18px',
-                padding: '20px 28px',
-                fontSize: '29px',
-                fontWeight: '900',
-                fontFamily: 'Cairo, sans-serif',
-                cursor: 'pointer',
-                boxShadow: '0 10px 28px rgba(245, 158, 11, 0.52), inset 0 2px 0 rgba(255,255,255,0.45)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '12px',
-                flexWrap: 'wrap',
-                textShadow: '0 2px 6px rgba(0,0,0,0.45)',
-              }}
-            >
-              <span>🏦 اطلب سفن الشحن الثلاث عبر التحويل المباشر</span>
-              <span>•</span>
-              <span style={{ color: '#fef08a' }}>{CARGO_SHIPS_PACKAGE.price} ر.س</span>
-            </button>
           </div>
         )}
 
@@ -4059,8 +3829,10 @@ export default function PirateShop({
                 {payingItem.title}
               </div>
               <div style={{ fontSize: '23px', fontWeight: '800', color: '#f0f9ff', marginTop: '10px', lineHeight: 1.6 }}>
-                {payingItem.id === CARGO_SHIPS_BUNDLE.id
-                  ? `تشمل 3 سفن شحن + ${payingItem.givesGems.toLocaleString()} جوهرة 💎 وكامل الطواقم — تُضاف بعد التحقق واعتماد الطلب`
+                {payingItem.givesCargoShips && payingItem.givesCargoShips.length === 1
+                  ? `تشمل ${payingItem.givesCargoShips[0].name} (تصطاد ${payingItem.givesCargoShips[0].fishTypes[0]}) + ${payingItem.givesGems.toLocaleString()} جوهرة 💎 وطواقم هدية — تُضاف بعد التحقق واعتماد الطلب`
+                  : payingItem.givesCargoShips && payingItem.givesCargoShips.length > 1
+                  ? `تشمل ${payingItem.givesCargoShips.length} سفن شحن + ${payingItem.givesGems.toLocaleString()} جوهرة 💎 وكامل الطواقم — تُضاف بعد التحقق واعتماد الطلب`
                   : `ستحصل على ${payingItem.givesGems.toLocaleString()} جوهرة 💎 بعد التحقق من التحويل واعتماد الطلب`}
               </div>
               <strong style={{ color: '#4ade80', display: 'block', marginTop: '12px', fontSize: '29px', fontWeight: '900' }}>

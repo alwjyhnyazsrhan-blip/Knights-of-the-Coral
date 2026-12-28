@@ -457,6 +457,15 @@ export const getFishPriceBounds = (fishName: string, shipLevel?: number): FishPr
     return { id: 'hamour_1', name: 'هامور', minPrice: 1, maxPrice: 2, shipLevelHint: 1, isDynamicMarket: true };
   }
 
+  if (raw.includes('الوحش الجليدي')) {
+    return { id: 'ice_monster_fish', name: 'سمكة الوحش الجليدي', minPrice: 14, maxPrice: 14, isDynamicMarket: false };
+  }
+  if (raw.includes('الوحش البركاني')) {
+    return { id: 'volcanic_monster_fish', name: 'سمكة الوحش البركاني', minPrice: 15, maxPrice: 15, isDynamicMarket: false };
+  }
+  if (raw.includes('الوحش الملكي')) {
+    return { id: 'royal_monster_fish', name: 'سمكة الوحش الملكي', minPrice: 16, maxPrice: 16, isDynamicMarket: false };
+  }
   if (raw.includes('الوحش العملاق')) {
     return { id: 'giant_monster_fish', name: 'سمكة الوحش العملاق', minPrice: 14, maxPrice: 14, isDynamicMarket: false };
   }

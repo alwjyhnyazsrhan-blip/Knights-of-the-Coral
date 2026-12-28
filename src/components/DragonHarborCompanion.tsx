@@ -34,6 +34,9 @@ interface DragonHarborCompanionProps {
   onOpenArena?: () => void;
   left?: string;
   top?: string;
+  bottom?: string;
+  positionMode?: 'absolute' | 'fixed';
+  popoverAlign?: 'center' | 'left';
   facing?: 'right' | 'left';
   readOnlyEnemy?: boolean;
   scale?: number;
@@ -45,7 +48,10 @@ export const DragonHarborCompanion: React.FC<DragonHarborCompanionProps> = ({
   onOpenGear,
   onOpenArena,
   left = '34%',
-  top = '66%',
+  top,
+  bottom,
+  positionMode = 'absolute',
+  popoverAlign = 'center',
   facing = 'right',
   readOnlyEnemy = false,
   scale = 1,
@@ -59,16 +65,16 @@ export const DragonHarborCompanion: React.FC<DragonHarborCompanionProps> = ({
   return (
     <div
       style={{
-        position: 'absolute',
+        position: positionMode,
         left,
-        top,
-        zIndex: 18,
+        ...(bottom !== undefined ? { bottom } : { top: top ?? '66%' }),
+        zIndex: positionMode === 'fixed' ? 15 : 18,
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         pointerEvents: 'auto',
         transform: scale !== 1 ? `scale(${scale})` : undefined,
-        transformOrigin: 'center center',
+        transformOrigin: bottom !== undefined ? 'center bottom' : 'center center',
       }}
     >
       {/* Inline keyframes for subtle breathing idle motion */}
@@ -90,9 +96,10 @@ export const DragonHarborCompanion: React.FC<DragonHarborCompanionProps> = ({
           onClick={(e) => e.stopPropagation()}
           style={{
             position: 'absolute',
-            bottom: '176px',
-            left: '50%',
-            transform: 'translateX(-50%)',
+            bottom: dragon.hatched === false ? '196px' : '214px',
+            ...(popoverAlign === 'left'
+              ? { left: '0px', transform: 'none' }
+              : { left: '50%', transform: 'translateX(-50%)' }),
             width: '320px',
             borderRadius: '18px',
             border: readOnlyEnemy ? '2px solid #7dd3fc' : '2px solid #f5c451',

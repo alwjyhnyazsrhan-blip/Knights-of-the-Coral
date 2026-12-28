@@ -1388,7 +1388,13 @@ export const FISH_REWARD_DATA: Record<string, FishRewardItem> = {
   'سييطي عميق': { fullName: 'سبيطي عميق 🐠', valPerFish: 13, emoji: '🐠', image: '/fish/deep_subaity.webp' },
   'أبو الشص': { fullName: 'أبو الشص 🏮', valPerFish: 14, emoji: '🏮', image: '/fish/angler_abushas.webp' },
 
-  // سمكة سفن الشحن الحصرية
+  // أسماك سفن الشحن الحصرية (لكل سفينة نوع خاص بها)
+  'سمكة الوحش الجليدي': { fullName: 'سمكة الوحش الجليدي', valPerFish: 14, emoji: '❄️', image: '/assets/aistudio/ice_monster_fish.webp' },
+  'الوحش الجليدي': { fullName: 'سمكة الوحش الجليدي', valPerFish: 14, emoji: '❄️', image: '/assets/aistudio/ice_monster_fish.webp' },
+  'سمكة الوحش البركاني': { fullName: 'سمكة الوحش البركاني', valPerFish: 15, emoji: '🌋', image: '/assets/aistudio/volcanic_monster_fish.webp' },
+  'الوحش البركاني': { fullName: 'سمكة الوحش البركاني', valPerFish: 15, emoji: '🌋', image: '/assets/aistudio/volcanic_monster_fish.webp' },
+  'سمكة الوحش الملكي': { fullName: 'سمكة الوحش الملكي', valPerFish: 16, emoji: '👑', image: '/assets/aistudio/royal_monster_fish.webp' },
+  'الوحش الملكي': { fullName: 'سمكة الوحش الملكي', valPerFish: 16, emoji: '👑', image: '/assets/aistudio/royal_monster_fish.webp' },
   'سمكة الوحش العملاق': { fullName: 'سمكة الوحش العملاق', valPerFish: 14, emoji: '🐉', image: '/assets/aistudio/giant_monster_fish_v2.webp' },
   'الوحش العملاق': { fullName: 'سمكة الوحش العملاق', valPerFish: 14, emoji: '🐉', image: '/assets/aistudio/giant_monster_fish_v2.webp' },
 
@@ -1563,6 +1569,15 @@ const LOW_LEVEL_SHARED_FISH: Record<string, { valPerFish: number; fullName: stri
 export const getFishRewardForShip = (fishName: string, shipLevel?: number, nowMs: number = Date.now()): FishRewardItem => {
   const trimmed = (fishName || '').trim();
   const noAl = trimmed.replace(/^ال/, '').trim();
+  if (trimmed.includes('الوحش الجليدي')) {
+    return FISH_REWARD_DATA['سمكة الوحش الجليدي'];
+  }
+  if (trimmed.includes('الوحش البركاني')) {
+    return FISH_REWARD_DATA['سمكة الوحش البركاني'];
+  }
+  if (trimmed.includes('الوحش الملكي')) {
+    return FISH_REWARD_DATA['سمكة الوحش الملكي'];
+  }
   if (trimmed.includes('الوحش العملاق')) {
     return FISH_REWARD_DATA['سمكة الوحش العملاق'];
   }
@@ -1592,6 +1607,15 @@ export const getFishRewardForShip = (fishName: string, shipLevel?: number, nowMs
 
 export const getFishUnitPrice = (fishName: string, shipLevel?: number, nowMs: number = Date.now()): number => {
   const trimmed = (fishName || '').trim();
+  if (trimmed.includes('الوحش الجليدي')) {
+    return FISH_REWARD_DATA['سمكة الوحش الجليدي'].valPerFish;
+  }
+  if (trimmed.includes('الوحش البركاني')) {
+    return FISH_REWARD_DATA['سمكة الوحش البركاني'].valPerFish;
+  }
+  if (trimmed.includes('الوحش الملكي')) {
+    return FISH_REWARD_DATA['سمكة الوحش الملكي'].valPerFish;
+  }
   if (trimmed.includes('الوحش العملاق')) {
     return FISH_REWARD_DATA['سمكة الوحش العملاق'].valPerFish;
   }
@@ -1610,6 +1634,15 @@ export const getFishUnitPrice = (fishName: string, shipLevel?: number, nowMs: nu
 export const getFishImageUrl = (fishName?: string, shipLevel?: number): string | undefined => {
   if (!fishName) return undefined;
   const trimmed = fishName.trim();
+  if (trimmed.includes('الوحش الجليدي')) {
+    return FISH_REWARD_DATA['سمكة الوحش الجليدي'].image;
+  }
+  if (trimmed.includes('الوحش البركاني')) {
+    return FISH_REWARD_DATA['سمكة الوحش البركاني'].image;
+  }
+  if (trimmed.includes('الوحش الملكي')) {
+    return FISH_REWARD_DATA['سمكة الوحش الملكي'].image;
+  }
   if (trimmed.includes('الوحش العملاق')) {
     return FISH_REWARD_DATA['سمكة الوحش العملاق'].image;
   }
@@ -1758,28 +1791,78 @@ export const FLEET_POKEDEX_CATALOG: FleetPokedexFish[] = (() => {
     }
   }
 
-  // سمكة سفن الشحن الحصرية
-  entries.push({
-    id: 'giant_monster_fish',
-    name: 'سمكة الوحش العملاق',
-    shipName: 'سفن الشحن الأسطورية',
-    rarity: 'legendary',
-    rarityLabel: 'حصري لسفن الشحن',
-    rarityColor: '#facc15',
-    bgGradient: 'linear-gradient(135deg, #27272a, #09090b)',
-    priceGold: 14,
-    minLevel: 1,
-    habitat: 'أسطول سفن الشحن الخاصة',
-    emoji: '🐉',
-    image: '/assets/aistudio/giant_monster_fish_v2.webp',
-    description: 'سمكة الوحش العملاق الحصرية التي تصطادها سفن الشحن بسعر 14 للسمكة الواحدة وبسعة 30,000 سمكة (60,000 مع الحظ).',
-  });
+  // أسماك سفن الشحن الحصرية (نوع خاص لكل سفينة)
+  entries.push(
+    {
+      id: 'ice_monster_fish',
+      name: 'سمكة الوحش الجليدي',
+      shipName: 'سفينة الشحن الجليدية',
+      rarity: 'legendary',
+      rarityLabel: 'حصري للسفينة الجليدية',
+      rarityColor: '#38bdf8',
+      bgGradient: 'linear-gradient(135deg, #0c4a6e, #082f49)',
+      priceGold: 14,
+      minLevel: 1,
+      habitat: 'أعماق الجليد — سفينة الشحن الجليدية',
+      emoji: '❄️',
+      image: '/assets/aistudio/ice_monster_fish.webp',
+      description: 'سمكة الوحش الجليدي الحصرية التي تصطادها سفينة الشحن الجليدية فقط بسعر 14 للسمكة وسعة 30,000 سمكة (60,000 مع الحظ).',
+    },
+    {
+      id: 'volcanic_monster_fish',
+      name: 'سمكة الوحش البركاني',
+      shipName: 'سفينة الشحن البركانية',
+      rarity: 'legendary',
+      rarityLabel: 'حصري للسفينة البركانية',
+      rarityColor: '#fb923c',
+      bgGradient: 'linear-gradient(135deg, #7c2d12, #431407)',
+      priceGold: 15,
+      minLevel: 1,
+      habitat: 'فوهات الحمم — سفينة الشحن البركانية',
+      emoji: '🌋',
+      image: '/assets/aistudio/volcanic_monster_fish.webp',
+      description: 'سمكة الوحش البركاني الحصرية التي تصطادها سفينة الشحن البركانية فقط بسعر 15 للسمكة وسعة 30,000 سمكة (60,000 مع الحظ).',
+    },
+    {
+      id: 'royal_monster_fish',
+      name: 'سمكة الوحش الملكي',
+      shipName: 'سفينة الشحن الملكية',
+      rarity: 'legendary',
+      rarityLabel: 'حصري للسفينة الملكية',
+      rarityColor: '#a855f7',
+      bgGradient: 'linear-gradient(135deg, #581c87, #2e1065)',
+      priceGold: 16,
+      minLevel: 1,
+      habitat: 'العرش الملكي — سفينة الشحن الملكية',
+      emoji: '👑',
+      image: '/assets/aistudio/royal_monster_fish.webp',
+      description: 'سمكة الوحش الملكي الحصرية التي تصطادها سفينة الشحن الملكية فقط بسعر 16 للسمكة وسعة 30,000 سمكة (60,000 مع الحظ).',
+    },
+    {
+      id: 'giant_monster_fish',
+      name: 'سمكة الوحش العملاق',
+      shipName: 'سفن الشحن الأسطورية (القديمة)',
+      rarity: 'legendary',
+      rarityLabel: 'إرث سفن الشحن',
+      rarityColor: '#facc15',
+      bgGradient: 'linear-gradient(135deg, #27272a, #09090b)',
+      priceGold: 14,
+      minLevel: 1,
+      habitat: 'أسطول سفن الشحن الخاصة',
+      emoji: '🐉',
+      image: '/assets/aistudio/giant_monster_fish_v2.webp',
+      description: 'سمكة الوحش العملاق القديمة من باقة سفن الشحن السابقة بسعر 14 للسمكة الواحدة.',
+    }
+  );
 
   return entries;
 })();
 
 export const resolvePokedexFishId = (fishName?: string, shipLevel?: number): string | null => {
   if (!fishName) return null;
+  if (fishName.includes('الوحش الجليدي')) return 'ice_monster_fish';
+  if (fishName.includes('الوحش البركاني')) return 'volcanic_monster_fish';
+  if (fishName.includes('الوحش الملكي')) return 'royal_monster_fish';
   if (fishName.includes('الوحش العملاق')) {
     return 'giant_monster_fish';
   }

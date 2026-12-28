@@ -23,6 +23,7 @@ import {
   formatDragonCompact,
   getGearEffectiveStats,
   getGearEnhanceCost,
+  getGearEnhanceSuccessRate,
   generateGearItem,
   generateArenaOpponent,
   getDragonTrainCostGold,
@@ -68,6 +69,13 @@ export const DragonSystemModal: React.FC<DragonSystemModalProps> = ({
   const [editingPresetId, setEditingPresetId] = useState<string | null>(null);
   const [editingPresetName, setEditingPresetName] = useState('');
   const [lastChestReward, setLastChestReward] = useState<DragonGearItem | null>(null);
+  const [lastEnhanceResult, setLastEnhanceResult] = useState<{
+    ok: boolean;
+    itemName: string;
+    from: number;
+    to: number;
+    rate: number;
+  } | null>(null);
 
   // Arena combat state
   const [opponent, setOpponent] = useState<ArenaOpponent | null>(null);
@@ -213,37 +221,56 @@ export const DragonSystemModal: React.FC<DragonSystemModalProps> = ({
       return;
     }
     const cost = getGearEnhanceCost(item);
-    if (gold < cost) {
-      showToast?.(`⚠️ تحتاج إلى ${cost.toLocaleString('en-US')} ذهب للترقية`, 'warning');
+    if (gems < cost) {
+      showToast?.(`⚠️ تحتاج إلى ${cost.toLocaleString('en-US')} جوهرة لترقية السلاح`, 'warning');
       return;
     }
-    setGold((g) => Math.max(0, g - cost));
+    const successRate = getGearEnhanceSuccessRate(item);
+    const succeeded = Math.random() * 100 < successRate;
+    const prevEnhance = item.enhance;
+    const nextEnhance = succeeded ? prevEnhance + 1 : Math.max(0, prevEnhance - 1);
+
+    setGems((j) => Math.max(0, j - cost));
     setDragon((prev) => ({
       ...prev,
       inventory: prev.inventory.map((g) =>
-        g.id === item.id ? { ...g, enhance: g.enhance + 1 } : g
+        g.id === item.id ? { ...g, enhance: nextEnhance } : g
       ),
     }));
-    showToast?.(`🔥 تم تطوير ${item.name} إلى +${item.enhance + 1}`, 'success');
+    setLastEnhanceResult({
+      ok: succeeded,
+      itemName: item.name,
+      from: prevEnhance,
+      to: nextEnhance,
+      rate: successRate,
+    });
+
+    if (succeeded) {
+      showToast?.(`🔥 نجحت الترقية! تم تطوير ${item.name} إلى +${nextEnhance}`, 'success');
+    } else if (prevEnhance > 0) {
+      showToast?.(`💔 فشلت الترقية! انخفض مستوى ${item.name} من +${prevEnhance} إلى +${nextEnhance}`, 'error');
+    } else {
+      showToast?.(`💔 فشلت الترقية! بقي ${item.name} عند +0 وخسرت ${cost.toLocaleString('en-US')} جوهرة`, 'warning');
+    }
   };
 
   const handleOpenGearBox = (currency: 'gold' | 'gems') => {
     if (currency === 'gold') {
       if (gold < DRAGON_GEAR_BOX_GOLD_COST) {
-        showToast?.(`⚠️ تحتاج إلى ${DRAGON_GEAR_BOX_GOLD_COST.toLocaleString('en-US')} ذهب`, 'warning');
+        showToast?.(`⚠️ تحتاج إلى ${DRAGON_GEAR_BOX_GOLD_COST.toLocaleString('en-US')} ذهب لفتح الصندوق العادي`, 'warning');
         return;
       }
       setGold((g) => Math.max(0, g - DRAGON_GEAR_BOX_GOLD_COST));
     } else {
       if (gems < DRAGON_GEAR_BOX_GEM_COST) {
-        showToast?.(`⚠️ تحتاج إلى ${DRAGON_GEAR_BOX_GEM_COST} جوهرة`, 'warning');
+        showToast?.(`⚠️ تحتاج إلى ${DRAGON_GEAR_BOX_GEM_COST} جوهرة لفتح الصندوق المميز`, 'warning');
         return;
       }
       setGems((j) => Math.max(0, j - DRAGON_GEAR_BOX_GEM_COST));
     }
     const roll = Math.random();
-    // SS rarity is strictly exclusive to recharge packages and never drops from chests.
-    const rarity = currency === 'gems' ? (roll < 0.52 ? 'S' : 'A') : (roll < 0.28 ? 'S' : roll < 0.72 ? 'A' : 'B');
+    // الصندوق العادي (ذهب): أعلى رتبة A (B أو A). الصندوق المميز (جواهر): من A إلى S فقط. SS حصري للشحن.
+    const rarity = currency === 'gems' ? (roll < 0.52 ? 'S' : 'A') : (roll < 0.35 ? 'A' : 'B');
     const levelBand = Math.min(60, Math.max(10, Math.ceil(dragon.level / 10) * 10));
     const reward = generateGearItem(undefined, rarity, levelBand);
     setDragon((prev) => ({
@@ -251,7 +278,8 @@ export const DragonSystemModal: React.FC<DragonSystemModalProps> = ({
       inventory: [reward, ...prev.inventory],
     }));
     setLastChestReward(reward);
-    showToast?.(`🎁 حصلت على ${reward.name} (${reward.rarity})!`, 'success');
+    const chestLabel = currency === 'gems' ? 'الصندوق المميز' : 'الصندوق العادي';
+    showToast?.(`🎁 من ${chestLabel}: حصلت على ${reward.name} (${reward.rarity})!`, 'success');
   };
 
   const handleTrainDragon = (pack: 'small' | 'large') => {
@@ -291,13 +319,19 @@ export const DragonSystemModal: React.FC<DragonSystemModalProps> = ({
       return;
     }
     const cost = getDragonStarUpgradeCost(dragon.stars);
-    if (starShardsBalance < cost.shards) {
+    const missing: string[] = [];
+    if (starShardsBalance < cost.shards) missing.push(`${cost.shards} نجم التنين`);
+    if (gold < cost.gold) missing.push(`${cost.gold.toLocaleString('en-US')} ذهب`);
+    if (gems < cost.gems) missing.push(`${cost.gems.toLocaleString('en-US')} جوهرة`);
+    if (missing.length > 0) {
       showToast?.(
-        `⚠️ تحتاج إلى ${cost.shards} عملة النجوم — اكسبها من الفعاليات وصندوق الحلبة والمهام اليومية ووحش القبيلة!`,
+        `⚠️ تحتاج إلى: ${missing.join(' + ')} (اكسب نجوم التنين من الفعاليات وصندوق الحلبة ووحش القبيلة)`,
         'warning'
       );
       return;
     }
+    setGold((g) => Math.max(0, g - cost.gold));
+    setGems((j) => Math.max(0, j - cost.gems));
     setDragon((prev) => ({
       ...prev,
       starShards: Math.max(0, Math.round((prev.starShards || 0) - cost.shards)),
@@ -671,10 +705,10 @@ export const DragonSystemModal: React.FC<DragonSystemModalProps> = ({
               💎 {gems.toLocaleString('en-US')}
             </div>
             <div
-              title="عملة النجوم — تُكسب من الفعاليات والمهام وصندوق الحلبة ووحش القبيلة"
+              title="نجم التنين — عملة نادرة تُكسب من الفعاليات وصندوق الحلبة ووحش القبيلة لترقية نجوم التنين"
               className="px-2.5 sm:px-3 py-1.5 rounded-xl border border-[#fde047]/65 bg-[#261d09]/95 text-xs sm:text-sm font-black text-[#fde047] tabular-nums whitespace-nowrap flex items-center gap-1.5"
             >
-              <img src={starShardCoinImg} alt="عملة النجوم" referrerPolicy="no-referrer" className="w-5 h-5 object-contain shrink-0" />
+              <img src={starShardCoinImg} alt="نجم التنين" referrerPolicy="no-referrer" className="w-5 h-5 object-contain shrink-0" />
               <span>{starShardsBalance.toLocaleString('en-US')}</span>
             </div>
           </div>
@@ -824,35 +858,56 @@ export const DragonSystemModal: React.FC<DragonSystemModalProps> = ({
 
             {/* Level, XP Bar & 10-Star Row */}
             <div className="rounded-2xl border border-[#e0ae4d]/45 bg-[#0b1326]/86 backdrop-blur-md p-3.5 sm:p-4 flex flex-col gap-3">
-              <div className="flex items-center justify-between gap-3 flex-wrap">
-                <div className="flex items-center gap-1 flex-wrap" dir="ltr">
-                  {Array.from({ length: DRAGON_MAX_STARS }).map((_, idx) => (
-                    <span
-                      key={idx}
-                      className={`text-xl sm:text-2xl leading-none ${
-                        idx < dragon.stars ? 'text-[#f5c451] drop-shadow-[0_0_8px_rgba(245,196,81,0.7)]' : 'text-[#334155]'
-                      }`}
-                    >
-                      ★
-                    </span>
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  onClick={handleUpgradeStar}
-                  className="h-10 px-4 rounded-xl bg-gradient-to-l from-[#f5c451] to-[#d97706] hover:from-[#ffd770] hover:to-[#e68a00] text-[#1c1002] font-black text-sm cursor-pointer shadow-md whitespace-nowrap flex items-center gap-1.5"
-                >
-                  <img src={starShardCoinImg} alt="" referrerPolicy="no-referrer" className="w-5 h-5 object-contain shrink-0" />
-                  <span>
-                    {dragon.stars >= DRAGON_MAX_STARS
-                      ? `مكتمل (${dragon.stars}/${DRAGON_MAX_STARS})`
-                      : `ارفع النجمة (${getDragonStarUpgradeCost(dragon.stars).shards} عملة نجوم)`}
-                  </span>
-                </button>
-              </div>
-              <div className="text-xs font-bold text-[#fde68a]">
-                عملة النجوم خاصة برفع نجمات التنين وتُكسب من الفعاليات: صندوق الحلبة (+{STAR_SHARDS_PER_ARENA_CHEST})، المهام اليومية، ووحش القبيلة.
-              </div>
+              {(() => {
+                const starCost = getDragonStarUpgradeCost(dragon.stars);
+                const maxed = dragon.stars >= DRAGON_MAX_STARS;
+                return (
+                  <div className="flex flex-col gap-2">
+                    <div className="flex items-center justify-between gap-3 flex-wrap">
+                      <div className="flex items-center gap-1 flex-wrap" dir="ltr">
+                        {Array.from({ length: DRAGON_MAX_STARS }).map((_, idx) => (
+                          <span
+                            key={idx}
+                            className={`text-xl sm:text-2xl leading-none ${
+                              idx < dragon.stars ? 'text-[#f5c451] drop-shadow-[0_0_8px_rgba(245,196,81,0.7)]' : 'text-[#334155]'
+                            }`}
+                          >
+                            ★
+                          </span>
+                        ))}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleUpgradeStar}
+                        disabled={maxed}
+                        className="h-10 px-4 rounded-xl bg-gradient-to-l from-[#f5c451] to-[#d97706] hover:from-[#ffd770] hover:to-[#e68a00] disabled:opacity-55 text-[#1c1002] font-black text-sm cursor-pointer shadow-md whitespace-nowrap flex items-center gap-1.5"
+                      >
+                        <img src={starShardCoinImg} alt="" referrerPolicy="no-referrer" className="w-5 h-5 object-contain shrink-0" />
+                        <span>{maxed ? `مكتمل (${dragon.stars}/${DRAGON_MAX_STARS})` : 'ترقية النجمة'}</span>
+                      </button>
+                    </div>
+                    {!maxed && (
+                      <div className="flex items-center gap-2 flex-wrap text-xs font-black tabular-nums">
+                        <span className={starShardsBalance >= starCost.shards ? 'text-[#fde047]' : 'text-[#fca5a5]'}>
+                          <img src={starShardCoinImg} alt="" referrerPolicy="no-referrer" className="w-4 h-4 inline-block ml-1 -mt-0.5 object-contain" />
+                          {starCost.shards} نجم التنين
+                        </span>
+                        <span className="text-[#64748b]">+</span>
+                        <span className={gold >= starCost.gold ? 'text-[#ffe599]' : 'text-[#fca5a5]'}>
+                          🪙 {formatDragonCompact(starCost.gold)} ذهب
+                        </span>
+                        <span className="text-[#64748b]">+</span>
+                        <span className={gems >= starCost.gems ? 'text-[#7dd3fc]' : 'text-[#fca5a5]'}>
+                          💎 {starCost.gems.toLocaleString('en-US')} جوهرة
+                        </span>
+                      </div>
+                    )}
+                    <div className="text-xs font-bold text-[#fde68a]">
+                      «نجم التنين» عملة نادرة تُكسب من الفعاليات: صندوق الحلبة (+{STAR_SHARDS_PER_ARENA_CHEST}) ووحش القبيلة.
+                    </div>
+                  </div>
+                );
+              })()}
 
               <div className="flex items-center gap-3">
                 <div className="px-3 py-1 rounded-xl bg-[#14203b] border border-[#f5c451]/45 text-sm sm:text-base font-black text-[#ffe599] whitespace-nowrap">
@@ -1431,7 +1486,7 @@ export const DragonSystemModal: React.FC<DragonSystemModalProps> = ({
                         {!!arenaRewardSummary.starShards && arenaRewardSummary.starShards > 0 && (
                           <span className="text-[#fde047] inline-flex items-center gap-1">
                             <img src={starShardCoinImg} alt="" referrerPolicy="no-referrer" className="w-5 h-5 object-contain" />
-                            +{arenaRewardSummary.starShards} عملة نجوم
+                            +{arenaRewardSummary.starShards} نجم التنين
                           </span>
                         )}
                         {arenaRewardSummary.leveledUp > 0 && (
@@ -1476,29 +1531,43 @@ export const DragonSystemModal: React.FC<DragonSystemModalProps> = ({
         {/* ================= VIEW 5: WORKSHOP / FORGE (الورشة) ================= */}
         {view === 'workshop' && (
           <div className="flex flex-col gap-4 max-w-[780px] mx-auto">
-            {/* Mystery Gear Chest Banner */}
-            <div className="rounded-2xl border-2 border-[#f5c451]/65 bg-[#1b1408]/90 p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-              <div>
-                <div className="text-xl font-black text-[#ffe599]">🎁 صندوق عتاد التنين</div>
-                <div className="text-sm font-bold text-[#dbe6f5]">
-                  احصل على عتاد من الفئات B / A / S · <span className="text-[#fde047]">أسلحة SS حصرية من الشحن فقط 💎</span>
+            {/* Gear Chests: Normal (Gold, max A) & Premium (Gems only, A–S) */}
+            <div className="flex flex-col gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="rounded-2xl border-2 border-[#f5c451]/60 bg-[#1b1408]/90 p-4 flex flex-col justify-between gap-3">
+                  <div>
+                    <div className="text-lg font-black text-[#ffe599]">📦 الصندوق العادي</div>
+                    <div className="text-xs font-bold text-[#dbe6f5] mt-1">
+                      معدات وأسلحة متفاوتة الجودة · <strong className="text-[#fde047]">أعلى رتبة: A</strong>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenGearBox('gold')}
+                    className="h-11 px-4 rounded-xl bg-gradient-to-l from-[#f5c451] to-[#d97706] text-[#1c1002] font-black text-sm cursor-pointer whitespace-nowrap"
+                  >
+                    فتح بالذهب (🪙 {formatDragonCompact(DRAGON_GEAR_BOX_GOLD_COST)})
+                  </button>
+                </div>
+
+                <div className="rounded-2xl border-2 border-[#38bdf8]/75 bg-[#081d2c]/92 p-4 flex flex-col justify-between gap-3">
+                  <div>
+                    <div className="text-lg font-black text-[#7dd3fc]">💎 الصندوق المميز</div>
+                    <div className="text-xs font-bold text-[#dbe6f5] mt-1">
+                      بالجواهر فقط · <strong className="text-[#86efac]">أقل رتبة: A</strong> · <strong className="text-[#fde047]">أعلى رتبة: S</strong>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenGearBox('gems')}
+                    className="h-11 px-4 rounded-xl bg-gradient-to-l from-[#0ea5e9] to-[#0284c7] text-white font-black text-sm cursor-pointer whitespace-nowrap"
+                  >
+                    فتح بالجواهر (💎 {DRAGON_GEAR_BOX_GEM_COST})
+                  </button>
                 </div>
               </div>
-              <div className="flex gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => handleOpenGearBox('gold')}
-                  className="h-12 px-4 rounded-xl bg-gradient-to-l from-[#f5c451] to-[#d97706] text-[#1c1002] font-black text-sm cursor-pointer whitespace-nowrap"
-                >
-                  🪙 {formatDragonCompact(DRAGON_GEAR_BOX_GOLD_COST)}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleOpenGearBox('gems')}
-                  className="h-12 px-4 rounded-xl bg-gradient-to-l from-[#10b981] to-[#059669] text-white font-black text-sm cursor-pointer whitespace-nowrap"
-                >
-                  💎 {DRAGON_GEAR_BOX_GEM_COST}
-                </button>
+              <div className="text-center text-xs font-bold text-[#fde047]">
+                أسلحة SS الأسطورية حصرية من الشحن فقط 💎
               </div>
             </div>
 
@@ -1524,10 +1593,13 @@ export const DragonSystemModal: React.FC<DragonSystemModalProps> = ({
               </div>
             )}
 
-            {/* Enhance Selected Gear */}
+            {/* Enhance Selected Gear (Gems only + failure risk) */}
             {activeWorkshopItem && (() => {
               const cost = getGearEnhanceCost(activeWorkshopItem);
+              const successRate = getGearEnhanceSuccessRate(activeWorkshopItem);
+              const failRate = 100 - successRate;
               const rMeta = RARITY_META[activeWorkshopItem.rarity];
+              const isMax = activeWorkshopItem.enhance >= DRAGON_MAX_ENHANCE;
               return (
                 <div className="rounded-2xl border-2 border-[#e0ae4d]/50 bg-[#0b1326]/92 p-4 flex flex-col gap-3">
                   <div className="flex items-center justify-between gap-3 flex-wrap">
@@ -1541,26 +1613,54 @@ export const DragonSystemModal: React.FC<DragonSystemModalProps> = ({
                           +{activeWorkshopItem.enhance}
                         </span>
                       </div>
-                      <div>
+                      <div className="flex flex-col gap-0.5">
                         <div className="text-lg font-black text-[#fff9eb]">{activeWorkshopItem.name}</div>
                         <div className="text-sm font-bold text-[#dbe6f5]">
                           التطوير الحالي: <strong className="text-[#ffe599]">+{activeWorkshopItem.enhance} / +{DRAGON_MAX_ENHANCE}</strong>
                         </div>
                         <div className="text-xs font-bold text-[#86efac]">كل تطوير يزيد جميع إحصائيات القطعة بنسبة +14%</div>
+                        {!isMax && (
+                          <div className="flex items-center gap-2.5 flex-wrap text-xs font-black mt-0.5">
+                            <span className="text-[#4ade80]">نسبة النجاح: {successRate}%</span>
+                            <span className="text-[#fca5a5]">احتمالية الفشل: {failRate}%</span>
+                          </div>
+                        )}
                       </div>
                     </div>
 
                     <button
                       type="button"
-                      disabled={activeWorkshopItem.enhance >= DRAGON_MAX_ENHANCE}
+                      disabled={isMax}
                       onClick={() => handleEnhanceGear(activeWorkshopItem)}
-                      className="h-12 px-6 rounded-xl bg-gradient-to-l from-[#f5c451] to-[#d97706] disabled:opacity-50 text-[#1c1002] font-black text-base cursor-pointer whitespace-nowrap"
+                      className="h-12 px-6 rounded-xl bg-gradient-to-l from-[#0ea5e9] to-[#0284c7] hover:from-[#38bdf8] hover:to-[#0ea5e9] disabled:opacity-50 text-white font-black text-base cursor-pointer whitespace-nowrap"
                     >
-                      {activeWorkshopItem.enhance >= DRAGON_MAX_ENHANCE
-                        ? 'الحد الأقصى'
-                        : `تطوير +1 (🪙 ${formatDragonCompact(cost)})`}
+                      {isMax ? 'الحد الأقصى' : `تطوير +1 (💎 ${cost.toLocaleString('en-US')})`}
                     </button>
                   </div>
+
+                  {!isMax && (
+                    <div className="rounded-xl border border-[#f87171]/40 bg-[#3a121b]/65 px-3 py-2 text-xs font-bold text-[#fecaca]">
+                      ⚠️ الترقية بالجواهر فقط وتزداد تكلفتها تدريجياً مع كل مستوى. في حال الفشل ينخفض مستوى السلاح درجة واحدة (-1).
+                    </div>
+                  )}
+
+                  {lastEnhanceResult && (
+                    <div
+                      className={`rounded-xl border px-3 py-2 text-sm font-black ${
+                        lastEnhanceResult.ok
+                          ? 'border-[#4ade80] bg-[#0b2618]/90 text-[#86efac]'
+                          : 'border-[#f87171] bg-[#3a121b]/90 text-[#fecaca]'
+                      }`}
+                    >
+                      {lastEnhanceResult.ok
+                        ? `✅ نجحت ترقية ${lastEnhanceResult.itemName}: من +${lastEnhanceResult.from} إلى +${lastEnhanceResult.to}`
+                        : `❌ فشلت ترقية ${lastEnhanceResult.itemName} (كان احتمال النجاح ${lastEnhanceResult.rate}%): ${
+                            lastEnhanceResult.from > 0
+                              ? `انخفض التطوير من +${lastEnhanceResult.from} إلى +${lastEnhanceResult.to}`
+                              : 'بقي التطوير عند +0'
+                          }`}
+                    </div>
+                  )}
                 </div>
               );
             })()}
@@ -1646,33 +1746,51 @@ export const DragonSystemModal: React.FC<DragonSystemModalProps> = ({
               </button>
             </div>
 
-            <div className="rounded-2xl border-2 border-[#f5c451]/65 bg-[#0b1326]/92 p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-              <div>
-                <div className="text-lg font-black text-[#ffe599] flex items-center gap-2">
-                  <img src={starShardCoinImg} alt="" referrerPolicy="no-referrer" className="w-6 h-6 object-contain" />
-                  <span>ترقية النجمة ({dragon.stars} / {DRAGON_MAX_STARS})</span>
+            {(() => {
+              const starCost = getDragonStarUpgradeCost(dragon.stars);
+              const maxed = dragon.stars >= DRAGON_MAX_STARS;
+              return (
+                <div className="rounded-2xl border-2 border-[#f5c451]/65 bg-[#0b1326]/92 p-4 flex flex-col gap-3">
+                  <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div>
+                      <div className="text-lg font-black text-[#ffe599] flex items-center gap-2">
+                        <img src={starShardCoinImg} alt="" referrerPolicy="no-referrer" className="w-6 h-6 object-contain" />
+                        <span>ترقية النجمة ({dragon.stars} / {DRAGON_MAX_STARS})</span>
+                      </div>
+                      <div className="text-sm font-bold text-[#dbe6f5]">كل نجمة تمنح زيادة دائمة +16% للهجوم والدفاع والصحة</div>
+                      <div className="text-xs font-bold text-[#fde68a] mt-0.5">
+                        رصيدك: {starShardsBalance} نجم التنين · عملة نادرة تُكسب من الفعاليات وصندوق الحلبة ووحش القبيلة
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleUpgradeStar}
+                      disabled={maxed}
+                      className="h-12 px-5 rounded-xl bg-gradient-to-l from-[#f5c451] to-[#d97706] disabled:opacity-50 text-[#1c1002] font-black text-sm cursor-pointer whitespace-nowrap flex items-center gap-1.5"
+                    >
+                      {maxed ? 'مكتمل' : 'ترقية النجمة'}
+                    </button>
+                  </div>
+                  {!maxed && (
+                    <div className="flex items-center gap-3 flex-wrap rounded-xl border border-[#f5c451]/30 bg-[#070c1a]/80 px-3 py-2 text-xs sm:text-sm font-black tabular-nums">
+                      <span className="text-[#dbe6f5]">التكلفة المطلوبة:</span>
+                      <span className={starShardsBalance >= starCost.shards ? 'text-[#fde047]' : 'text-[#fca5a5]'}>
+                        <img src={starShardCoinImg} alt="" referrerPolicy="no-referrer" className="w-4 h-4 inline-block ml-1 -mt-0.5 object-contain" />
+                        {starCost.shards} نجم التنين
+                      </span>
+                      <span className="text-[#64748b]">+</span>
+                      <span className={gold >= starCost.gold ? 'text-[#ffe599]' : 'text-[#fca5a5]'}>
+                        🪙 {starCost.gold.toLocaleString('en-US')} ذهب
+                      </span>
+                      <span className="text-[#64748b]">+</span>
+                      <span className={gems >= starCost.gems ? 'text-[#7dd3fc]' : 'text-[#fca5a5]'}>
+                        💎 {starCost.gems.toLocaleString('en-US')} جوهرة
+                      </span>
+                    </div>
+                  )}
                 </div>
-                <div className="text-sm font-bold text-[#dbe6f5]">كل نجمة تمنح زيادة دائمة +16% للهجوم والدفاع والصحة</div>
-                <div className="text-xs font-bold text-[#fde68a] mt-0.5">
-                  رصيدك: {starShardsBalance} عملة نجوم · تُكسب حصرياً من الفعاليات والمهام ووحش القبيلة وصندوق الحلبة
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={handleUpgradeStar}
-                disabled={dragon.stars >= DRAGON_MAX_STARS}
-                className="h-12 px-5 rounded-xl bg-gradient-to-l from-[#f5c451] to-[#d97706] disabled:opacity-50 text-[#1c1002] font-black text-sm cursor-pointer whitespace-nowrap flex items-center gap-1.5"
-              >
-                {dragon.stars >= DRAGON_MAX_STARS ? (
-                  'مكتمل'
-                ) : (
-                  <>
-                    <img src={starShardCoinImg} alt="" referrerPolicy="no-referrer" className="w-5 h-5 object-contain" />
-                    <span>{getDragonStarUpgradeCost(dragon.stars).shards} عملة نجوم</span>
-                  </>
-                )}
-              </button>
-            </div>
+              );
+            })()}
           </div>
         )}
 

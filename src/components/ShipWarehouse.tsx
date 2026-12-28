@@ -4,6 +4,7 @@ import ShipImage, { getAllShipImageUrls, getShipImageUrl } from './ShipImage';
 import ShipCrewMember, { CREW_VISUAL_MAP, sanitizeShipCrew } from './ShipCrewMember';
 import { SHOP_SHIPS, GOLD_COIN_ICON, getShipDataByLevel, ShipData, SHIP_BACKGROUND_IMAGE, FISH_REWARD_DATA, getSubmarineDisplayTier, getSubmarineTag, getSubmarineUpgradeRule, getSubmarineFishInfo, getFishImageUrl, getFishUnitPrice, normalizeShipEnergyToCargo, getShipHouseUpgradeCost, getShipHouseUpgradeDurationMs, formatShipHouseUpgradeDuration, getShipHouseSkipGemCost } from '../data';
 import { CLIENT_BG_WAREHOUSE_VAULT, getClientFishDisplayName } from '../utils/clientThemeAssets';
+import { getCargoShipFishSpec } from '../data/rechargeCatalog';
 import { auth } from '../firebase';
 import { dispatchOptimisticFinancialTransaction, emitToast, isNetworkOnline, notifyOfflineBlocked } from '../services/financialTransaction';
 import { callServerBuildingUpgrade } from '../services/progressionApi';
@@ -696,8 +697,9 @@ export default function ShipWarehouse({
               const displayDurabilityBase = isCargo ? (ship.maxHeart || baseCargo) : spec.heart;
               const displayDurabilityTotal = isCargo ? displayDurabilityBase : (spec.heart + (defL - 1) * 100);
               const displayPower = isCargo ? (ship.power || 1200) : (spec.power + (defL - 1) * 4);
+              const cargoFishSpec = isCargo ? getCargoShipFishSpec(ship) : null;
               const displayFishTypes = isCargo
-                ? (ship.fishTypes && ship.fishTypes.length > 0 ? ship.fishTypes : ['سمكة الوحش العملاق'])
+                ? [cargoFishSpec?.name || (ship.fishTypes && ship.fishTypes[0]) || 'سمكة الوحش الجليدي']
                 : (spec.fishTypes || []);
 
               return (
@@ -722,7 +724,7 @@ export default function ShipWarehouse({
                     </h4>
                     {isCargo ? (
                       <p style={{ color: '#e9d5ff', fontSize: '16.5px', fontWeight: '700', lineHeight: '1.6', margin: '6px 0 0 0' }}>
-                        سفينة شحن أسطورية تصطاد سمكة الوحش العملاق بسعة 30,000 سمكة (60,000 مع الحظ) وتجمع 720,000 سمكة في 24 ساعة.
+                        سفينة شحن أسطورية تصطاد {displayFishTypes[0]} (سعرها {cargoFishSpec?.unitPrice ?? 14}) بسعة 30,000 سمكة (60,000 مع الحظ) وتجمع 720,000 سمكة في 24 ساعة.
                       </p>
                     ) : shipData?.description && (
                       <p style={{ color: '#f1f5f9', fontSize: '16.5px', fontWeight: '600', lineHeight: '1.6', margin: '6px 0 0 0' }}>
