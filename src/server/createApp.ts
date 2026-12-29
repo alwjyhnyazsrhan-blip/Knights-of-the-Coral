@@ -30,6 +30,16 @@ import {
   getPlayerDetailForAdmin,
   searchPlayersForAdmin,
 } from "./adminPlayersStore";
+import {
+  claimEventRewardForPlayer,
+  createAdminEvent,
+  deleteAdminEvent,
+  grantResourcesToPlayer,
+  listAdminEvents,
+  listAdminGrantLogs,
+  listPublicActiveEvents,
+  updateAdminEvent,
+} from "./adminRewardsStore";
 import { createRateLimiter, getClientIp } from "./rateLimiter";
 import {
   MAX_BUILDING_LEVEL,
@@ -68,6 +78,7 @@ const PROTECTED_USER_DATA_FIELDS = new Set([
   "role",
   "isAdmin",
   "fulfilledPaymentIds",
+  "claimedEventIds",
   "currentSessionId",
   "currentDeviceId",
   "sessionStatus",
@@ -319,7 +330,7 @@ export function createApiApp(): express.Express {
       res.setHeader("Vary", "Origin");
     }
 
-    res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, OPTIONS");
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
     res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, x-admin-token");
     res.setHeader("Access-Control-Max-Age", "86400");
 
@@ -931,6 +942,220 @@ export function createApiApp(): express.Express {
     }
   });
 
+  // Admin: grant gold and/or gems directly to a player in Supabase + record audit log
+  app.post("/api/admin/players/:playerId/grant", requireAdmin, async (req: AdminAuthRequest, res) => {
+    const supabase = requireSupabase(res);
+    if (!supabase) return;
+
+    try {
+      const { gold, gems, reason } = req.body || {};
+      const result = await grantResourcesToPlayer(supabase, {
+        playerId: req.params.playerId,
+        goldDelta: gold,
+        gemsDelta: gems,
+        reason,
+        grantedBy: req.adminIdentity || "admin",
+      });
+
+      if (!result.ok) {
+        return res.status(result.status).json({
+          success: false,
+          error: result.error,
+        });
+      }
+
+      return res.json({
+        success: true,
+        grant: result.grant,
+        newGold: result.newGold,
+        newGems: result.newGems,
+        message: "تم إرسال المكافأة وإضافتها فوراً لحساب اللاعب في Supabase.",
+      });
+    } catch (error: any) {
+      console.error("[POST /api/admin/players/:playerId/grant] error:", error);
+      return res.status(500).json({
+        success: false,
+        error: error?.message || "حدث خطأ داخلي أثناء إرسال المكافأة للاعب.",
+      });
+    }
+  });
+
+  // Admin: list recent gold/gems grant logs
+  app.get("/api/admin/grants", requireAdmin, async (_req: AdminAuthRequest, res) => {
+    const supabase = requireSupabase(res);
+    if (!supabase) return;
+
+    try {
+      const result = await listAdminGrantLogs(supabase);
+      if (!result.ok) {
+        return res.status(result.status).json({ success: false, error: result.error });
+      }
+      return res.json({ success: true, logs: result.logs });
+    } catch (error: any) {
+      console.error("[GET /api/admin/grants] error:", error);
+      return res.status(500).json({
+        success: false,
+        error: error?.message || "تعذر جلب سجل الهدايا الإدارية.",
+      });
+    }
+  });
+
+  // Admin: list all events & rewards (active, paused, expired)
+  app.get("/api/admin/events", requireAdmin, async (_req: AdminAuthRequest, res) => {
+    const supabase = requireSupabase(res);
+    if (!supabase) return;
+
+    try {
+      const result = await listAdminEvents(supabase);
+      if (!result.ok) {
+        return res.status(result.status).json({ success: false, error: result.error });
+      }
+      return res.json({ success: true, events: result.events });
+    } catch (error: any) {
+      console.error("[GET /api/admin/events] error:", error);
+      return res.status(500).json({
+        success: false,
+        error: error?.message || "تعذر جلب قائمة الفعاليات والجوائز.",
+      });
+    }
+  });
+
+  // Admin: create a new event or claimable reward
+  app.post("/api/admin/events", requireAdmin, async (req: AdminAuthRequest, res) => {
+    const supabase = requireSupabase(res);
+    if (!supabase) return;
+
+    try {
+      const result = await createAdminEvent(supabase, req.body || {}, req.adminIdentity || "admin");
+      if (!result.ok) {
+        return res.status(result.status).json({ success: false, error: result.error });
+      }
+      return res.status(201).json({
+        success: true,
+        event: result.event,
+        events: result.events,
+        message: "تم نشر الفعالية/الجائزة بنجاح وستظهر للاعبين مباشرة.",
+      });
+    } catch (error: any) {
+      console.error("[POST /api/admin/events] error:", error);
+      return res.status(500).json({
+        success: false,
+        error: error?.message || "تعذر إنشاء الفعالية أو الجائزة.",
+      });
+    }
+  });
+
+  // Admin: update or toggle an existing event
+  app.put("/api/admin/events/:eventId", requireAdmin, async (req: AdminAuthRequest, res) => {
+    const supabase = requireSupabase(res);
+    if (!supabase) return;
+
+    try {
+      const result = await updateAdminEvent(supabase, String(req.params.eventId || ""), req.body || {});
+      if (!result.ok) {
+        return res.status(result.status).json({ success: false, error: result.error });
+      }
+      return res.json({
+        success: true,
+        event: result.event,
+        events: result.events,
+        message: "تم تحديث الفعالية بنجاح.",
+      });
+    } catch (error: any) {
+      console.error("[PUT /api/admin/events/:eventId] error:", error);
+      return res.status(500).json({
+        success: false,
+        error: error?.message || "تعذر تحديث الفعالية.",
+      });
+    }
+  });
+
+  // Admin: delete an event
+  app.delete("/api/admin/events/:eventId", requireAdmin, async (req: AdminAuthRequest, res) => {
+    const supabase = requireSupabase(res);
+    if (!supabase) return;
+
+    try {
+      const result = await deleteAdminEvent(supabase, String(req.params.eventId || ""));
+      if (!result.ok) {
+        return res.status(result.status).json({ success: false, error: result.error });
+      }
+      return res.json({
+        success: true,
+        events: result.events,
+        message: "تم حذف الفعالية بنجاح.",
+      });
+    } catch (error: any) {
+      console.error("[DELETE /api/admin/events/:eventId] error:", error);
+      return res.status(500).json({
+        success: false,
+        error: error?.message || "تعذر حذف الفعالية.",
+      });
+    }
+  });
+
+  // Public: list currently active non-expired events for players in the game
+  app.get("/api/events", async (_req, res) => {
+    const supabase = requireSupabase(res);
+    if (!supabase) return;
+
+    try {
+      const result = await listPublicActiveEvents(supabase);
+      if (!result.ok) {
+        return res.status(result.status).json({ success: false, error: result.error });
+      }
+      return res.json({ success: true, events: result.events });
+    } catch (error: any) {
+      console.error("[GET /api/events] error:", error);
+      return res.status(500).json({
+        success: false,
+        error: error?.message || "تعذر جلب الفعاليات النشطة حالياً.",
+      });
+    }
+  });
+
+  const eventClaimLimiter = createRateLimiter({
+    windowMs: 60 * 1000,
+    max: 20,
+    keyPrefix: "event-claim",
+    keyGenerator: (req) => `claim:${(req as AuthRequest).user?.uid || getClientIp(req)}`,
+    message: "محاولات استلام متكررة جداً. يرجى الانتظار قليلاً.",
+  });
+
+  // Player: claim an active event reward strictly once per account
+  app.post("/api/events/:eventId/claim", requireAuth, eventClaimLimiter, async (req: AuthRequest, res) => {
+    const supabase = requireSupabase(res);
+    if (!supabase) return;
+
+    try {
+      const uid = req.user?.uid;
+      if (!uid) {
+        return res.status(401).json({ success: false, error: "يجب تسجيل الدخول أولاً لاستلام الجائزة." });
+      }
+      const result = await claimEventRewardForPlayer(supabase, {
+        userId: uid,
+        eventId: req.params.eventId,
+      });
+      if (!result.ok) {
+        return res.status(result.status).json({
+          success: false,
+          code: result.code,
+          error: result.error,
+        });
+      }
+      return res.json({
+        success: true,
+        ...result,
+      });
+    } catch (error: any) {
+      console.error("[POST /api/events/:eventId/claim] error:", error);
+      return res.status(500).json({
+        success: false,
+        error: error?.message || "تعذر استلام جائزة الفعالية حالياً.",
+      });
+    }
+  });
+
   // API Route: Database User Profile Sync & Fetch (Targeting Supabase public.users)
   app.get("/api/db/user", requireAuth, async (req: AuthRequest, res) => {
     const supabase = requireSupabase(res);
@@ -1012,7 +1237,8 @@ export function createApiApp(): express.Express {
         req.body?.level !== undefined ||
         req.body?.role !== undefined ||
         req.body?.isAdmin !== undefined ||
-        req.body?.fulfilledPaymentIds !== undefined
+        req.body?.fulfilledPaymentIds !== undefined ||
+        req.body?.claimedEventIds !== undefined
       ) {
         return res.status(403).json({
           success: false,

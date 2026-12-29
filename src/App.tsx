@@ -133,6 +133,8 @@ import TribeView from './components/TribeView';
 import { TribePublicDetailsView } from './components/TribePublicDetailsView';
 import WarLogModal from './components/WarLogModal';
 import type { AttackLogItem, SupportGiftItem } from './components/WarLogModal';
+import { EventsModal } from './components/EventsModal';
+import { fetchActiveGameEvents, claimGameEventReward, type GameEventItem } from './services/eventsApi';
 import { ShipWorkshopModal } from './components/ShipWorkshopModal';
 import { SubmarineUpgradeModal } from './components/SubmarineUpgradeModal';
 import { ShipStatusBars } from './components/ShipStatusBars';
@@ -1476,6 +1478,34 @@ export default function App() {
   const [attackLogs, setAttackLogs] = useState<AttackLogItem[]>([]);
 
   const [supportGifts, setSupportGifts] = useState<SupportGiftItem[]>([]);
+
+  // --- Admin Events & Claimable Rewards ---
+  const [showEventsModal, setShowEventsModal] = useState<boolean>(false);
+  const [activeEvents, setActiveEvents] = useState<GameEventItem[]>([]);
+  const [eventsLoading, setEventsLoading] = useState<boolean>(false);
+  const [claimingEventId, setClaimingEventId] = useState<string | null>(null);
+  const [claimedEventIds, setClaimedEventIds] = useState<string[]>([]);
+
+  const loadActiveEvents = useCallback(async () => {
+    setEventsLoading(true);
+    try {
+      const list = await fetchActiveGameEvents();
+      setActiveEvents(list);
+    } finally {
+      setEventsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadActiveEvents();
+  }, [loadActiveEvents]);
+
+  const unclaimedEventsCount = useMemo(() => {
+    const claimedSet = new Set(claimedEventIds);
+    return activeEvents.filter(
+      (ev) => (ev.rewardGold > 0 || ev.rewardGems > 0) && !claimedSet.has(ev.id)
+    ).length;
+  }, [activeEvents, claimedEventIds]);
 
   // --- Real-time Real Players (Multiplayer) ---
   const [realPlayers, setRealPlayers] = useState<any[]>([]);
@@ -5659,6 +5689,66 @@ export default function App() {
     }, 3500);
   }, []);
 
+  const handleClaimEventReward = useCallback(async (ev: GameEventItem) => {
+    const activeUid = auth.currentUser?.uid || activeAuthUidRef.current;
+    if (!activeUid) {
+      showToast('يرجى تسجيل الدخول أولاً لاستلام الجائزة.', 'warning');
+      return;
+    }
+    if (claimingEventId) return;
+
+    setClaimingEventId(ev.id);
+    try {
+      const res = await claimGameEventReward({
+        userId: activeUid,
+        email: auth.currentUser?.email || undefined,
+        name: username || undefined,
+        eventId: ev.id,
+      });
+
+      if (!res.success) {
+        if (res.code === 'ALREADY_CLAIMED') {
+          setClaimedEventIds((prev) => (prev.includes(ev.id) ? prev : [...prev, ev.id]));
+        }
+        showToast(res.error || 'تعذر استلام الجائزة حالياً.', 'warning');
+        return;
+      }
+
+      if (typeof res.gold === 'number') {
+        goldRef.current = res.gold;
+        setGold(res.gold);
+      }
+      if (typeof res.gems === 'number') {
+        gemsRef.current = res.gems;
+        setGems(res.gems);
+      }
+      if (Array.isArray(res.claimedEventIds)) {
+        setClaimedEventIds(res.claimedEventIds);
+      } else {
+        setClaimedEventIds((prev) => (prev.includes(ev.id) ? prev : [...prev, ev.id]));
+      }
+
+      window.dispatchEvent(
+        new CustomEvent('spawn-pirate-particles', {
+          detail: { x: window.innerWidth / 2, y: window.innerHeight / 2, type: 'gold-gain', count: 28 },
+        })
+      );
+
+      const parts: string[] = [];
+      if ((res.rewardGold || 0) > 0) parts.push(`${(res.rewardGold || 0).toLocaleString('en-US')} ذهب`);
+      if ((res.rewardGems || 0) > 0) parts.push(`${(res.rewardGems || 0).toLocaleString('en-US')} جوهرة`);
+      showToast(
+        parts.length > 0
+          ? `🎁 تم استلام جائزة «${ev.title}»: ${parts.join(' و ')}!`
+          : `🎁 تم استلام جائزة «${ev.title}» بنجاح!`,
+        'success'
+      );
+      void loadActiveEvents();
+    } finally {
+      setClaimingEventId(null);
+    }
+  }, [claimingEventId, loadActiveEvents, showToast, username]);
+
   const applyFirestoreUserDataRef = useRef<((data: any, options?: { isInitialLoad?: boolean; force?: boolean }) => void) | null>(null);
 
   useEffect(() => {
@@ -6556,6 +6646,12 @@ export default function App() {
 
     if (typeof data.gems === 'number') { gemsRef.current = data.gems; setGems(data.gems); }
     else if (isInitial) { gemsRef.current = DEFAULT_GEMS; setGems(DEFAULT_GEMS); }
+
+    if (Array.isArray(data.claimedEventIds)) {
+      setClaimedEventIds(data.claimedEventIds.filter((id: unknown): id is string => typeof id === 'string'));
+    } else if (isInitial) {
+      setClaimedEventIds([]);
+    }
 
     if (typeof data.exp === 'number') {
       if (isInitial) {
@@ -25793,11 +25889,16 @@ export default function App() {
         ships={ships}
         portDestroyed={portDestroyed}
         unavengedAlertsCount={attackLogs.filter(a => !a.isAvenged).length + supportGifts.filter(g => !g.claimed).length}
+        unclaimedEventsCount={unclaimedEventsCount}
         isOnline={isOnline}
         language={language}
         onOpenProfile={() => setShowProfileAvatarModal(true)}
         onOpenShop={() => setActiveTab('shop')}
         onOpenWarLog={() => setShowWarLogModal(true)}
+        onOpenEvents={() => {
+          setShowEventsModal(true);
+          void loadActiveEvents();
+        }}
         onClickShipSlot={(shipId) => {
           if (shipId) {
             setShipDetailsModalShipId(shipId);
@@ -25926,6 +26027,8 @@ export default function App() {
               })
               .catch(() => {})
           );
+
+          tasks.push(loadActiveEvents());
 
           try {
             await Promise.all(tasks);
@@ -26842,6 +26945,21 @@ export default function App() {
           tribeInvitations={incomingTribeInvitations}
           onAcceptTribeInvite={handleAcceptTribeInvite}
           onDeclineTribeInvite={handleDeclineTribeInvite}
+        />
+      )}
+
+      {/* Admin Events & Claimable Rewards Modal */}
+      {showEventsModal && (
+        <EventsModal
+          isOpen={showEventsModal}
+          onClose={() => setShowEventsModal(false)}
+          events={activeEvents}
+          claimedEventIds={claimedEventIds}
+          loading={eventsLoading}
+          claimingEventId={claimingEventId}
+          onRefresh={() => { void loadActiveEvents(); }}
+          onClaimReward={(ev) => { void handleClaimEventReward(ev); }}
+          language={language}
         />
       )}
 

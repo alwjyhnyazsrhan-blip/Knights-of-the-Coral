@@ -43,6 +43,13 @@
     selectedPlayerDetail: null,
     playerDetailLoading: false,
     playerDetailError: "",
+    events: [],
+    grantLogs: [],
+    eventsLoading: false,
+    eventsLoadedOnce: false,
+    submittingGrant: false,
+    submittingEvent: false,
+    editingEventId: "",
   };
 
   const els = {
@@ -80,8 +87,10 @@
 
     ordersSection: document.getElementById("ordersSection"),
     playersSection: document.getElementById("playersSection"),
+    eventsSection: document.getElementById("eventsSection"),
     configSection: document.getElementById("configSection"),
     notificationsSection: document.getElementById("notificationsSection"),
+    sidebarEventsBadge: document.getElementById("sidebarEventsBadge"),
 
     kpiPending: document.getElementById("kpiPending"),
     kpiApproved: document.getElementById("kpiApproved"),
@@ -103,6 +112,32 @@
     playersResultMeta: document.getElementById("playersResultMeta"),
     playersListContainer: document.getElementById("playersListContainer"),
     playerDetailContainer: document.getElementById("playerDetailContainer"),
+
+    directGrantForm: document.getElementById("directGrantForm"),
+    grantPlayerIdInput: document.getElementById("grantPlayerIdInput"),
+    grantReasonInput: document.getElementById("grantReasonInput"),
+    grantGoldInput: document.getElementById("grantGoldInput"),
+    grantGemsInput: document.getElementById("grantGemsInput"),
+    sendDirectGrantBtn: document.getElementById("sendDirectGrantBtn"),
+
+    adminEventForm: document.getElementById("adminEventForm"),
+    eventEditIdInput: document.getElementById("eventEditIdInput"),
+    eventTitleInput: document.getElementById("eventTitleInput"),
+    eventTypeSelect: document.getElementById("eventTypeSelect"),
+    eventBadgeInput: document.getElementById("eventBadgeInput"),
+    eventActiveCheckbox: document.getElementById("eventActiveCheckbox"),
+    eventGoldInput: document.getElementById("eventGoldInput"),
+    eventGemsInput: document.getElementById("eventGemsInput"),
+    eventStartsAtInput: document.getElementById("eventStartsAtInput"),
+    eventEndsAtInput: document.getElementById("eventEndsAtInput"),
+    eventDescInput: document.getElementById("eventDescInput"),
+    saveEventBtn: document.getElementById("saveEventBtn"),
+    cancelEditEventBtn: document.getElementById("cancelEditEventBtn"),
+    eventFormHeading: document.getElementById("eventFormHeading"),
+    eventFormModeBadge: document.getElementById("eventFormModeBadge"),
+    reloadEventsBtn: document.getElementById("reloadEventsBtn"),
+    adminEventsListContainer: document.getElementById("adminEventsListContainer"),
+    adminGrantsLogContainer: document.getElementById("adminGrantsLogContainer"),
 
     transferConfigForm: document.getElementById("transferConfigForm"),
     cfgBankName: document.getElementById("cfgBankName"),
@@ -471,6 +506,21 @@
     if (els.playerDetailContainer) els.playerDetailContainer.textContent = "";
     if (els.playersResultMeta) els.playersResultMeta.textContent = "—";
 
+    state.events = [];
+    state.grantLogs = [];
+    state.eventsLoading = false;
+    state.eventsLoadedOnce = false;
+    state.submittingGrant = false;
+    state.submittingEvent = false;
+    state.editingEventId = "";
+    if (els.sidebarEventsBadge) {
+      els.sidebarEventsBadge.textContent = "0";
+      els.sidebarEventsBadge.classList.add("hidden");
+    }
+    if (els.adminEventsListContainer) els.adminEventsListContainer.textContent = "";
+    if (els.adminGrantsLogContainer) els.adminGrantsLogContainer.textContent = "";
+    resetEventForm();
+
     els.passcodeInput.value = "";
     els.newOrderBanner.classList.add("hidden");
     els.dashboardView.classList.add("hidden");
@@ -491,6 +541,7 @@
 
     els.ordersSection.classList.toggle("hidden", tabName !== "orders");
     els.playersSection.classList.toggle("hidden", tabName !== "players");
+    if (els.eventsSection) els.eventsSection.classList.toggle("hidden", tabName !== "events");
     els.configSection.classList.toggle("hidden", tabName !== "config");
     els.notificationsSection.classList.toggle("hidden", tabName !== "notifications");
 
@@ -507,6 +558,16 @@
       } else {
         renderPlayersList();
         renderPlayerDetail();
+      }
+    } else if (tabName === "events") {
+      stopPlayerCountdownTicker();
+      els.topbarTitle.textContent = "الفعاليات والجوائز والهدايا";
+      els.topbarSubtitle.textContent = "إرسال جواهر أو ذهب مباشرة للاعبين ونشر فعاليات وجوائز عامة داخل اللعبة";
+      if (state.adminToken && !state.eventsLoadedOnce && !state.eventsLoading) {
+        fetchEventsAndGrants();
+      } else {
+        renderAdminEvents();
+        renderAdminGrantsLog();
       }
     } else if (tabName === "config") {
       stopPlayerCountdownTicker();
@@ -1377,7 +1438,63 @@
       )
     );
 
-    headerCard.append(headerTop, metaRow, kpiGrid);
+    const inlineGrantCard = document.createElement("div");
+    inlineGrantCard.className = "inline-grant-card";
+    const igTitle = document.createElement("h4");
+    igTitle.className = "inline-grant-title";
+    igTitle.textContent = "إرسال جواهر أو ذهب مباشرة لهذا اللاعب";
+    const igForm = document.createElement("form");
+    igForm.className = "inline-grant-grid";
+    igForm.noValidate = true;
+
+    const makeInlineField = (labelText, inputType, placeholderText, attrs = {}) => {
+      const wrap = document.createElement("div");
+      wrap.className = "field-group";
+      const lbl = document.createElement("label");
+      lbl.className = "field-label";
+      lbl.textContent = labelText;
+      const inp = document.createElement("input");
+      inp.type = inputType;
+      inp.className = inputType === "number" ? "input-control tabular-nums" : "input-control";
+      inp.placeholder = placeholderText;
+      Object.entries(attrs).forEach(([k, v]) => inp.setAttribute(k, String(v)));
+      wrap.append(lbl, inp);
+      return { wrap, inp };
+    };
+
+    const goldField = makeInlineField("الذهب", "number", "0", { min: 0, max: 1000000000, step: 1 });
+    const gemsField = makeInlineField("الجواهر", "number", "0", { min: 0, max: 100000000, step: 1 });
+    const reasonField = makeInlineField("السبب / الرسالة", "text", "هدية من الإدارة", { maxlength: 240 });
+
+    const submitWrap = document.createElement("div");
+    submitWrap.className = "field-group";
+    const igBtn = document.createElement("button");
+    igBtn.type = "submit";
+    igBtn.className = "btn btn-primary btn-sm";
+    igBtn.textContent = "إرسال المكافأة";
+    submitWrap.appendChild(igBtn);
+
+    igForm.append(goldField.wrap, gemsField.wrap, reasonField.wrap, submitWrap);
+    igForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await submitDirectGrant({
+        playerId: p.id,
+        gold: goldField.inp.value,
+        gems: gemsField.inp.value,
+        reason: reasonField.inp.value,
+        btn: igBtn,
+        onDone: async () => {
+          goldField.inp.value = "";
+          gemsField.inp.value = "";
+          reasonField.inp.value = "";
+          await fetchPlayerDetail(p.id);
+        },
+      });
+    });
+
+    inlineGrantCard.append(igTitle, igForm);
+
+    headerCard.append(headerTop, metaRow, kpiGrid, inlineGrantCard);
     fragment.appendChild(headerCard);
 
     // 2. Ships Breakdown
@@ -1738,6 +1855,416 @@
     fetchPlayerDetail(playerId);
   }
 
+  // ============================================================================
+  // Events, Claimable Rewards & Direct Gold/Gems Grants
+  // ============================================================================
+
+  function updateSidebarEventsBadge() {
+    if (!els.sidebarEventsBadge) return;
+    const activeCount = Array.isArray(state.events)
+      ? state.events.filter((ev) => ev && ev.active).length
+      : 0;
+    els.sidebarEventsBadge.textContent = String(activeCount);
+    els.sidebarEventsBadge.classList.toggle("hidden", activeCount <= 0);
+  }
+
+  function formatEventTypeLabel(type) {
+    if (type === "event") return "فعالية";
+    if (type === "announcement") return "إعلان";
+    return "جائزة";
+  }
+
+  function toDatetimeLocalValue(iso) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return "";
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function resetEventForm() {
+    state.editingEventId = "";
+    if (els.eventEditIdInput) els.eventEditIdInput.value = "";
+    if (els.eventTitleInput) els.eventTitleInput.value = "";
+    if (els.eventTypeSelect) els.eventTypeSelect.value = "reward";
+    if (els.eventBadgeInput) els.eventBadgeInput.value = "";
+    if (els.eventActiveCheckbox) els.eventActiveCheckbox.checked = true;
+    if (els.eventGoldInput) els.eventGoldInput.value = "";
+    if (els.eventGemsInput) els.eventGemsInput.value = "";
+    if (els.eventStartsAtInput) els.eventStartsAtInput.value = "";
+    if (els.eventEndsAtInput) els.eventEndsAtInput.value = "";
+    if (els.eventDescInput) els.eventDescInput.value = "";
+    if (els.eventFormHeading) els.eventFormHeading.textContent = "إنشاء فعالية أو جائزة جديدة";
+    if (els.eventFormModeBadge) {
+      els.eventFormModeBadge.textContent = "جديد";
+      els.eventFormModeBadge.className = "status-badge status-approved";
+    }
+    if (els.saveEventBtn) els.saveEventBtn.textContent = "نشر الفعالية / الجائزة";
+    if (els.cancelEditEventBtn) els.cancelEditEventBtn.classList.add("hidden");
+  }
+
+  function startEditEvent(ev) {
+    if (!ev) return;
+    state.editingEventId = ev.id;
+    if (els.eventEditIdInput) els.eventEditIdInput.value = ev.id;
+    if (els.eventTitleInput) els.eventTitleInput.value = ev.title || "";
+    if (els.eventTypeSelect) els.eventTypeSelect.value = ev.type || "reward";
+    if (els.eventBadgeInput) els.eventBadgeInput.value = ev.badge || "";
+    if (els.eventActiveCheckbox) els.eventActiveCheckbox.checked = Boolean(ev.active);
+    if (els.eventGoldInput) els.eventGoldInput.value = ev.rewardGold > 0 ? String(ev.rewardGold) : "";
+    if (els.eventGemsInput) els.eventGemsInput.value = ev.rewardGems > 0 ? String(ev.rewardGems) : "";
+    if (els.eventStartsAtInput) els.eventStartsAtInput.value = toDatetimeLocalValue(ev.startsAt);
+    if (els.eventEndsAtInput) els.eventEndsAtInput.value = toDatetimeLocalValue(ev.endsAt);
+    if (els.eventDescInput) els.eventDescInput.value = ev.description || "";
+    if (els.eventFormHeading) els.eventFormHeading.textContent = `تعديل: ${ev.title || "فعالية"}`;
+    if (els.eventFormModeBadge) {
+      els.eventFormModeBadge.textContent = "تعديل";
+      els.eventFormModeBadge.className = "status-badge status-pending";
+    }
+    if (els.saveEventBtn) els.saveEventBtn.textContent = "حفظ التعديلات";
+    if (els.cancelEditEventBtn) els.cancelEditEventBtn.classList.remove("hidden");
+    if (els.adminEventForm) {
+      els.adminEventForm.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  async function fetchEventsAndGrants() {
+    if (!state.adminToken) return;
+    state.eventsLoading = true;
+    try {
+      const [evRes, logRes] = await Promise.all([
+        apiFetch("/api/admin/events"),
+        apiFetch("/api/admin/grants"),
+      ]);
+      state.events = Array.isArray(evRes.events) ? evRes.events : [];
+      state.grantLogs = Array.isArray(logRes.logs) ? logRes.logs : [];
+      state.eventsLoadedOnce = true;
+      updateSidebarEventsBadge();
+      renderAdminEvents();
+      renderAdminGrantsLog();
+    } catch (err) {
+      showToast(err.message || "تعذر جلب الفعاليات وسجل الهدايا.", "error");
+    } finally {
+      state.eventsLoading = false;
+    }
+  }
+
+  function renderAdminEvents() {
+    const container = els.adminEventsListContainer;
+    if (!container) return;
+    container.textContent = "";
+
+    if (!Array.isArray(state.events) || state.events.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "detail-empty-note";
+      empty.textContent = "لا توجد فعاليات أو جوائز مسجلة حالياً. أنشئ أول فعالية من النموذج أعلاه.";
+      container.appendChild(empty);
+      return;
+    }
+
+    const fragment = document.createDocumentFragment();
+    state.events.forEach((ev) => {
+      const card = document.createElement("article");
+      card.className = "event-admin-card";
+
+      const head = document.createElement("div");
+      head.className = "event-admin-head";
+
+      const titleRow = document.createElement("div");
+      titleRow.className = "event-admin-title-row";
+      const title = document.createElement("h4");
+      title.className = "event-admin-title";
+      title.textContent = ev.title || "بدون عنوان";
+      titleRow.appendChild(title);
+      titleRow.appendChild(createBadge(formatEventTypeLabel(ev.type), "info"));
+      if (ev.badge) {
+        titleRow.appendChild(createBadge(ev.badge, "muted"));
+      }
+
+      const nowMs = Date.now();
+      const isExpired = ev.endsAt && Number.isFinite(Date.parse(ev.endsAt)) && nowMs > Date.parse(ev.endsAt);
+      if (!ev.active) {
+        titleRow.appendChild(createBadge("موقوفة", "muted"));
+      } else if (isExpired) {
+        titleRow.appendChild(createBadge("منتهية", "danger"));
+      } else {
+        titleRow.appendChild(createBadge("نشطة", "ok"));
+      }
+
+      const claimsBadge = createBadge(`المستلمون: ${formatNumber(ev.claimsCount || 0)}`, "info");
+      head.append(titleRow, claimsBadge);
+      card.appendChild(head);
+
+      if (ev.description) {
+        const desc = document.createElement("p");
+        desc.className = "event-admin-desc";
+        desc.textContent = ev.description;
+        card.appendChild(desc);
+      }
+
+      const meta = document.createElement("div");
+      meta.className = "event-admin-meta";
+      const metaParts = [];
+      if (ev.rewardGold > 0) metaParts.push(`مكافأة الذهب: ${formatNumber(ev.rewardGold)}`);
+      if (ev.rewardGems > 0) metaParts.push(`مكافأة الجواهر: ${formatNumber(ev.rewardGems)}`);
+      if (ev.rewardGold <= 0 && ev.rewardGems <= 0) metaParts.push("بدون مكافأة موارد (عرض/إعلان)");
+      if (ev.startsAt) metaParts.push(`تبدأ: ${formatDateTime(ev.startsAt)}`);
+      if (ev.endsAt) metaParts.push(`تنتهي: ${formatDateTime(ev.endsAt)}`);
+      metaParts.push(`أُضيفت: ${formatDateTime(ev.createdAt)}`);
+      metaParts.forEach((txt) => {
+        const span = document.createElement("span");
+        span.textContent = txt;
+        meta.appendChild(span);
+      });
+      card.appendChild(meta);
+
+      const actions = document.createElement("div");
+      actions.className = "event-admin-actions";
+
+      const toggleBtn = document.createElement("button");
+      toggleBtn.type = "button";
+      toggleBtn.className = "btn btn-secondary btn-sm";
+      toggleBtn.textContent = ev.active ? "إيقاف مؤقت" : "تفعيل";
+      toggleBtn.addEventListener("click", () => handleToggleEventActive(ev));
+
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "btn btn-secondary btn-sm";
+      editBtn.textContent = "تعديل";
+      editBtn.addEventListener("click", () => startEditEvent(ev));
+
+      const deleteBtn = document.createElement("button");
+      deleteBtn.type = "button";
+      deleteBtn.className = "btn btn-ghost btn-sm";
+      deleteBtn.textContent = "حذف";
+      deleteBtn.style.color = "#fca5a5";
+      deleteBtn.addEventListener("click", () => handleDeleteEvent(ev));
+
+      actions.append(toggleBtn, editBtn, deleteBtn);
+      card.appendChild(actions);
+      fragment.appendChild(card);
+    });
+
+    container.appendChild(fragment);
+  }
+
+  function renderAdminGrantsLog() {
+    const container = els.adminGrantsLogContainer;
+    if (!container) return;
+    container.textContent = "";
+
+    if (!Array.isArray(state.grantLogs) || state.grantLogs.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "detail-empty-note";
+      empty.textContent = "لم تُنفّذ أي عمليات إرسال مباشر للذهب أو الجواهر بعد.";
+      container.appendChild(empty);
+      return;
+    }
+
+    const wrap = document.createElement("div");
+    wrap.className = "detail-table-wrap";
+    const table = document.createElement("table");
+    table.className = "detail-table";
+
+    const thead = document.createElement("thead");
+    const hRow = document.createElement("tr");
+    ["التاريخ", "اللاعب", "الذهب المضاف", "الجواهر المضافة", "الرصيد الجديد", "السبب"].forEach((col) => {
+      const th = document.createElement("th");
+      th.textContent = col;
+      hRow.appendChild(th);
+    });
+    thead.appendChild(hRow);
+
+    const tbody = document.createElement("tbody");
+    state.grantLogs.forEach((log) => {
+      const tr = document.createElement("tr");
+
+      const tdDate = document.createElement("td");
+      tdDate.textContent = formatDateTime(log.createdAt);
+
+      const tdPlayer = document.createElement("td");
+      const nameSpan = document.createElement("strong");
+      nameSpan.textContent = log.playerName || log.playerEmail || log.playerId || "—";
+      const br = document.createElement("br");
+      const idSpan = document.createElement("code");
+      idSpan.className = "ref-code";
+      idSpan.dir = "ltr";
+      idSpan.textContent = log.playerId || "";
+      tdPlayer.append(nameSpan, br, idSpan);
+
+      const tdGold = document.createElement("td");
+      tdGold.className = "tabular-nums";
+      tdGold.textContent = log.goldAdded > 0 ? `+${formatNumber(log.goldAdded)}` : "—";
+
+      const tdGems = document.createElement("td");
+      tdGems.className = "tabular-nums";
+      tdGems.textContent = log.gemsAdded > 0 ? `+${formatNumber(log.gemsAdded)}` : "—";
+
+      const tdAfter = document.createElement("td");
+      tdAfter.className = "tabular-nums";
+      tdAfter.textContent = `ذهب: ${formatNumber(log.newGold)} | جواهر: ${formatNumber(log.newGems)}`;
+
+      const tdReason = document.createElement("td");
+      tdReason.textContent = log.reason || "—";
+
+      tr.append(tdDate, tdPlayer, tdGold, tdGems, tdAfter, tdReason);
+      tbody.appendChild(tr);
+    });
+
+    table.append(thead, tbody);
+    wrap.appendChild(table);
+    container.appendChild(wrap);
+  }
+
+  async function submitDirectGrant({ playerId, gold, gems, reason, btn, onDone }) {
+    const cleanPlayerId = String(playerId || "").trim();
+    const goldVal = Math.max(0, Math.floor(Number(gold) || 0));
+    const gemsVal = Math.max(0, Math.floor(Number(gems) || 0));
+    const reasonVal = String(reason || "").trim();
+
+    if (!cleanPlayerId) {
+      showToast("يرجى إدخال معرّف اللاعب أولاً.", "error");
+      return;
+    }
+    if (goldVal <= 0 && gemsVal <= 0) {
+      showToast("أدخل كمية ذهب أو جواهر أكبر من صفر.", "error");
+      return;
+    }
+    if (state.submittingGrant) return;
+
+    state.submittingGrant = true;
+    const prevLabel = btn ? btn.textContent : "";
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "جاري الإرسال...";
+    }
+
+    try {
+      const res = await apiFetch(`/api/admin/players/${encodeURIComponent(cleanPlayerId)}/grant`, {
+        method: "POST",
+        body: JSON.stringify({
+          gold: goldVal,
+          gems: gemsVal,
+          reason: reasonVal,
+        }),
+      });
+      if (res.grant) {
+        state.grantLogs = [res.grant, ...state.grantLogs].slice(0, 120);
+        renderAdminGrantsLog();
+      }
+      showToast(res.message || "تم إرسال المكافأة لحساب اللاعب بنجاح.");
+      if (typeof onDone === "function") {
+        await onDone(res);
+      }
+    } catch (err) {
+      showToast(err.message || "تعذر إرسال المكافأة للاعب.", "error");
+    } finally {
+      state.submittingGrant = false;
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = prevLabel;
+      }
+    }
+  }
+
+  async function handleSaveEvent(e) {
+    e.preventDefault();
+    if (state.submittingEvent) return;
+
+    const title = (els.eventTitleInput?.value || "").trim();
+    if (!title) {
+      showToast("يرجى كتابة عنوان الفعالية أو الجائزة.", "error");
+      return;
+    }
+
+    const payload = {
+      title,
+      type: els.eventTypeSelect?.value || "reward",
+      badge: (els.eventBadgeInput?.value || "").trim(),
+      active: Boolean(els.eventActiveCheckbox?.checked),
+      rewardGold: Math.max(0, Math.floor(Number(els.eventGoldInput?.value) || 0)),
+      rewardGems: Math.max(0, Math.floor(Number(els.eventGemsInput?.value) || 0)),
+      startsAt: els.eventStartsAtInput?.value ? new Date(els.eventStartsAtInput.value).toISOString() : null,
+      endsAt: els.eventEndsAtInput?.value ? new Date(els.eventEndsAtInput.value).toISOString() : null,
+      description: (els.eventDescInput?.value || "").trim(),
+    };
+
+    const editingId = state.editingEventId;
+    state.submittingEvent = true;
+    if (els.saveEventBtn) {
+      els.saveEventBtn.disabled = true;
+      els.saveEventBtn.textContent = "جاري الحفظ...";
+    }
+
+    try {
+      const url = editingId
+        ? `/api/admin/events/${encodeURIComponent(editingId)}`
+        : "/api/admin/events";
+      const method = editingId ? "PUT" : "POST";
+      const res = await apiFetch(url, {
+        method,
+        body: JSON.stringify(payload),
+      });
+      if (Array.isArray(res.events)) {
+        state.events = res.events;
+      } else {
+        await fetchEventsAndGrants();
+      }
+      updateSidebarEventsBadge();
+      renderAdminEvents();
+      resetEventForm();
+      showToast(res.message || (editingId ? "تم تحديث الفعالية بنجاح." : "تم نشر الفعالية بنجاح."));
+    } catch (err) {
+      showToast(err.message || "تعذر حفظ الفعالية.", "error");
+    } finally {
+      state.submittingEvent = false;
+      if (els.saveEventBtn) {
+        els.saveEventBtn.disabled = false;
+        els.saveEventBtn.textContent = state.editingEventId ? "حفظ التعديلات" : "نشر الفعالية / الجائزة";
+      }
+    }
+  }
+
+  async function handleToggleEventActive(ev) {
+    try {
+      const res = await apiFetch(`/api/admin/events/${encodeURIComponent(ev.id)}`, {
+        method: "PUT",
+        body: JSON.stringify({ active: !ev.active }),
+      });
+      if (Array.isArray(res.events)) {
+        state.events = res.events;
+        updateSidebarEventsBadge();
+        renderAdminEvents();
+      } else {
+        await fetchEventsAndGrants();
+      }
+      showToast(!ev.active ? "تم تفعيل الفعالية." : "تم إيقاف الفعالية مؤقتاً.");
+    } catch (err) {
+      showToast(err.message || "تعذر تغيير حالة الفعالية.", "error");
+    }
+  }
+
+  async function handleDeleteEvent(ev) {
+    try {
+      const res = await apiFetch(`/api/admin/events/${encodeURIComponent(ev.id)}`, {
+        method: "DELETE",
+      });
+      if (Array.isArray(res.events)) {
+        state.events = res.events;
+      } else {
+        state.events = state.events.filter((item) => item.id !== ev.id);
+      }
+      if (state.editingEventId === ev.id) {
+        resetEventForm();
+      }
+      updateSidebarEventsBadge();
+      renderAdminEvents();
+      showToast(res.message || "تم حذف الفعالية بنجاح.");
+    } catch (err) {
+      showToast(err.message || "تعذر حذف الفعالية.", "error");
+    }
+  }
+
   async function handleLoginSubmit(event) {
     event.preventDefault();
     clearAuthError();
@@ -1789,7 +2316,11 @@
       els.dashboardView.classList.remove("hidden");
 
       syncNotificationUI();
-      await Promise.all([fetchOrders({ silent: false, isPoll: false }), loadTransferConfig()]);
+      await Promise.all([
+        fetchOrders({ silent: false, isPoll: false }),
+        loadTransferConfig(),
+        fetchEventsAndGrants(),
+      ]);
       startPolling();
     } catch (err) {
       state.adminToken = "";
@@ -1843,6 +2374,8 @@
         if (state.selectedPlayerId) {
           await fetchPlayerDetail(state.selectedPlayerId);
         }
+      } else if (state.activeTab === "events") {
+        await fetchEventsAndGrants();
       } else {
         await fetchOrders({ silent: false, isPoll: true });
       }
@@ -1921,6 +2454,34 @@
 
     els.transferConfigForm.addEventListener("submit", handleSaveTransferConfig);
     els.reloadConfigBtn.addEventListener("click", loadTransferConfig);
+
+    if (els.directGrantForm) {
+      els.directGrantForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        await submitDirectGrant({
+          playerId: els.grantPlayerIdInput?.value || "",
+          gold: els.grantGoldInput?.value || 0,
+          gems: els.grantGemsInput?.value || 0,
+          reason: els.grantReasonInput?.value || "",
+          btn: els.sendDirectGrantBtn,
+          onDone: () => {
+            if (els.grantGoldInput) els.grantGoldInput.value = "";
+            if (els.grantGemsInput) els.grantGemsInput.value = "";
+            if (els.grantReasonInput) els.grantReasonInput.value = "";
+          },
+        });
+      });
+    }
+
+    if (els.adminEventForm) {
+      els.adminEventForm.addEventListener("submit", handleSaveEvent);
+    }
+    if (els.cancelEditEventBtn) {
+      els.cancelEditEventBtn.addEventListener("click", resetEventForm);
+    }
+    if (els.reloadEventsBtn) {
+      els.reloadEventsBtn.addEventListener("click", fetchEventsAndGrants);
+    }
 
     els.lightboxCloseBtn.addEventListener("click", closeReceiptLightbox);
     els.receiptLightbox.addEventListener("click", (e) => {

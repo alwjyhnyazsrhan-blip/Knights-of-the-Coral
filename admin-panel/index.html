@@ -116,6 +116,20 @@
             <span class="nav-label">بحث عن لاعب</span>
           </button>
 
+          <button type="button" class="nav-item" data-tab="events">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 12 20 22 4 22 4 12" />
+                <rect x="2" y="7" width="20" height="5" />
+                <line x1="12" y1="22" x2="12" y2="7" />
+                <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" />
+                <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" />
+              </svg>
+            </span>
+            <span class="nav-label">الفعاليات والجوائز</span>
+            <span id="sidebarEventsBadge" class="nav-count tabular-nums">0</span>
+          </button>
+
           <button type="button" class="nav-item" data-tab="config">
             <span class="nav-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -310,6 +324,205 @@
               </aside>
 
               <div id="playerDetailContainer" class="player-detail-panel" aria-live="polite"></div>
+            </div>
+          </section>
+
+          <!-- تبويب: الفعاليات والجوائز وإرسال الذهب والجواهر -->
+          <section id="eventsSection" class="tab-section hidden">
+            <!-- 1. إرسال ذهب / جواهر مباشرة للاعب -->
+            <div class="panel-card">
+              <div class="panel-header">
+                <div>
+                  <h3>إرسال جواهر أو ذهب مباشرة للاعب</h3>
+                  <p>تُضاف المكافأة فوراً إلى رصيد اللاعب في Supabase وتصل له إشعاراً داخل سجل الهدايا والتنبيهات.</p>
+                </div>
+              </div>
+
+              <form id="directGrantForm" class="config-form" novalidate>
+                <div class="form-grid-2">
+                  <div class="field-group">
+                    <label for="grantPlayerIdInput" class="field-label">معرّف اللاعب (Player ID) *</label>
+                    <input
+                      id="grantPlayerIdInput"
+                      type="text"
+                      dir="ltr"
+                      class="input-control mono-input"
+                      placeholder="أدخل معرّف اللاعب أو انسخه من تبويب بحث عن لاعب"
+                      maxlength="128"
+                      required
+                    />
+                  </div>
+                  <div class="field-group">
+                    <label for="grantReasonInput" class="field-label">سبب المكافأة / الرسالة للاعب</label>
+                    <input
+                      id="grantReasonInput"
+                      type="text"
+                      class="input-control"
+                      placeholder="مثال: مكافأة فعالية، تعويض، هدية من الإدارة..."
+                      maxlength="240"
+                    />
+                  </div>
+                  <div class="field-group">
+                    <label for="grantGoldInput" class="field-label">كمية الذهب 🪙</label>
+                    <input
+                      id="grantGoldInput"
+                      type="number"
+                      min="0"
+                      max="1000000000"
+                      step="1"
+                      class="input-control tabular-nums"
+                      placeholder="0"
+                    />
+                  </div>
+                  <div class="field-group">
+                    <label for="grantGemsInput" class="field-label">كمية الجواهر 💎</label>
+                    <input
+                      id="grantGemsInput"
+                      type="number"
+                      min="0"
+                      max="100000000"
+                      step="1"
+                      class="input-control tabular-nums"
+                      placeholder="0"
+                    />
+                  </div>
+                </div>
+                <div class="form-actions">
+                  <button id="sendDirectGrantBtn" type="submit" class="btn btn-primary">
+                    إرسال المكافأة الآن
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- 2. إنشاء أو تعديل فعالية / جائزة عامة لكل اللاعبين -->
+            <div class="panel-card">
+              <div class="panel-header">
+                <div>
+                  <h3 id="eventFormHeading">إنشاء فعالية أو جائزة جديدة</h3>
+                  <p>تظهر الفعاليات والجوائز النشطة تلقائياً لجميع اللاعبين داخل نافذة «الفعاليات» باللعبة (تُستلم مرة واحدة لكل حساب).</p>
+                </div>
+                <span id="eventFormModeBadge" class="status-badge status-approved">جديد</span>
+              </div>
+
+              <form id="adminEventForm" class="config-form" novalidate>
+                <input id="eventEditIdInput" type="hidden" value="" />
+                <div class="form-grid-2">
+                  <div class="field-group">
+                    <label for="eventTitleInput" class="field-label">عنوان الفعالية أو الجائزة *</label>
+                    <input
+                      id="eventTitleInput"
+                      type="text"
+                      class="input-control"
+                      placeholder="مثال: هدية نهاية الأسبوع"
+                      maxlength="100"
+                      required
+                    />
+                  </div>
+                  <div class="field-group">
+                    <label for="eventTypeSelect" class="field-label">النوع</label>
+                    <select id="eventTypeSelect" class="input-control">
+                      <option value="reward">جائزة مجانية قابلة للاستلام</option>
+                      <option value="event">فعالية موسمية / خاصة</option>
+                      <option value="announcement">إعلان إداري فقط (بدون جائزة)</option>
+                    </select>
+                  </div>
+                  <div class="field-group">
+                    <label for="eventBadgeInput" class="field-label">وسم قصير (اختياري)</label>
+                    <input
+                      id="eventBadgeInput"
+                      type="text"
+                      class="input-control"
+                      placeholder="مثال: محدود · جديد · تعويض"
+                      maxlength="32"
+                    />
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label">الحالة</label>
+                    <label class="inline-check-row">
+                      <input id="eventActiveCheckbox" type="checkbox" checked />
+                      <span>مفعّلة وتظهر للاعبين فوراً</span>
+                    </label>
+                  </div>
+                  <div class="field-group">
+                    <label for="eventGoldInput" class="field-label">مكافأة الذهب 🪙</label>
+                    <input
+                      id="eventGoldInput"
+                      type="number"
+                      min="0"
+                      max="1000000000"
+                      step="1"
+                      class="input-control tabular-nums"
+                      placeholder="0"
+                    />
+                  </div>
+                  <div class="field-group">
+                    <label for="eventGemsInput" class="field-label">مكافأة الجواهر 💎</label>
+                    <input
+                      id="eventGemsInput"
+                      type="number"
+                      min="0"
+                      max="100000000"
+                      step="1"
+                      class="input-control tabular-nums"
+                      placeholder="0"
+                    />
+                  </div>
+                  <div class="field-group">
+                    <label for="eventStartsAtInput" class="field-label">تاريخ البداية (اختياري)</label>
+                    <input id="eventStartsAtInput" type="datetime-local" dir="ltr" class="input-control mono-input" />
+                  </div>
+                  <div class="field-group">
+                    <label for="eventEndsAtInput" class="field-label">تاريخ الانتهاء (اختياري)</label>
+                    <input id="eventEndsAtInput" type="datetime-local" dir="ltr" class="input-control mono-input" />
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label for="eventDescInput" class="field-label">تفاصيل الفعالية / الرسالة للاعبين</label>
+                  <textarea
+                    id="eventDescInput"
+                    rows="3"
+                    class="input-control"
+                    placeholder="اكتب وصفاً واضحاً للفعالية أو تفاصيل الجائزة..."
+                    maxlength="500"
+                  ></textarea>
+                </div>
+
+                <div class="form-actions">
+                  <button id="saveEventBtn" type="submit" class="btn btn-primary">
+                    نشر الفعالية / الجائزة
+                  </button>
+                  <button id="cancelEditEventBtn" type="button" class="btn btn-secondary hidden">
+                    إلغاء التعديل
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- 3. قائمة الفعاليات الحالية -->
+            <div class="panel-card">
+              <div class="panel-header">
+                <div>
+                  <h3>الفعاليات والجوائز المسجلة</h3>
+                  <p>تحكم في تفعيل أو إيقاف أو تعديل أو حذف أي فعالية مع متابعة عدد اللاعبين المستلمين.</p>
+                </div>
+                <button id="reloadEventsBtn" type="button" class="btn btn-secondary btn-sm">
+                  تحديث القائمة
+                </button>
+              </div>
+              <div id="adminEventsListContainer" class="admin-events-list"></div>
+            </div>
+
+            <!-- 4. سجل إرسال الذهب والجواهر المباشرة -->
+            <div class="panel-card">
+              <div class="panel-header">
+                <div>
+                  <h3>سجل الهدايا والمكافآت المباشرة</h3>
+                  <p>آخر عمليات إرسال الذهب والجواهر المنفذة من لوحة الإدارة.</p>
+                </div>
+              </div>
+              <div id="adminGrantsLogContainer"></div>
             </div>
           </section>
 

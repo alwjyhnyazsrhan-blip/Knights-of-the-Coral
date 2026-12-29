@@ -9,6 +9,7 @@ import {
   RefreshEmblem,
 } from './ClientIcons';
 import { CLIENT_BRAND_NAME } from '../utils/clientThemeAssets';
+import { Gift } from 'lucide-react';
 
 interface TopBarHudProps {
   gold: number;
@@ -25,11 +26,13 @@ interface TopBarHudProps {
   }>;
   portDestroyed: boolean;
   unavengedAlertsCount: number;
+  unclaimedEventsCount?: number;
   isOnline: boolean;
   onOpenProfile: () => void;
   onOpenShop: () => void;
   onOpenFishStorage?: () => void;
   onOpenWarLog: () => void;
+  onOpenEvents?: () => void;
   onClickShipSlot: (shipId?: string) => void;
   onClickOfflineBanner: () => void;
   onRefreshPage?: () => void | Promise<void>;
@@ -46,11 +49,13 @@ export const TopBarHud: React.FC<TopBarHudProps> = ({
   ships,
   portDestroyed,
   unavengedAlertsCount,
+  unclaimedEventsCount = 0,
   isOnline,
   onOpenProfile,
   onOpenShop,
   onOpenFishStorage,
   onOpenWarLog,
+  onOpenEvents,
   onClickShipSlot,
   onClickOfflineBanner,
   onRefreshPage,
@@ -558,6 +563,82 @@ export const TopBarHud: React.FC<TopBarHudProps> = ({
             {isEn ? 'Refresh' : 'تحديث'}
           </span>
         </button>
+
+        {onOpenEvents && (
+          <button
+            type="button"
+            onClick={onOpenEvents}
+            title={isEn ? 'Events & Rewards' : 'الفعاليات والجوائز'}
+            aria-label={isEn ? 'Events & Rewards' : 'الفعاليات والجوائز'}
+            className="transition-transform duration-150 hover:scale-105 active:scale-95"
+            style={{
+              position: 'relative',
+              padding: 0,
+              border: 'none',
+              background: 'transparent',
+              cursor: 'pointer',
+              pointerEvents: 'auto',
+              filter: 'drop-shadow(0 8px 16px rgba(2, 12, 15, 0.85))',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: '3px',
+            }}
+          >
+            <div
+              style={{
+                width: '68px',
+                height: '68px',
+                borderRadius: '18px',
+                border: unclaimedEventsCount > 0 ? '2px solid #fcd34d' : '2px solid rgba(94, 234, 212, 0.45)',
+                background:
+                  unclaimedEventsCount > 0
+                    ? 'linear-gradient(180deg, #1b4a52 0%, #0a252c 100%)'
+                    : 'linear-gradient(180deg, #12363e 0%, #071c22 100%)',
+                boxShadow:
+                  unclaimedEventsCount > 0
+                    ? 'inset 0 2px 8px rgba(251,191,36,0.35), 0 0 18px rgba(251,191,36,0.35)'
+                    : 'inset 0 2px 6px rgba(20,184,166,0.2)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: unclaimedEventsCount > 0 ? '#fde047' : '#99f6e4',
+              }}
+            >
+              <Gift size={34} strokeWidth={2.2} />
+            </div>
+            <span
+              style={{
+                fontSize: '15px',
+                fontWeight: 900,
+                color: unclaimedEventsCount > 0 ? '#fef08a' : '#ccfbf1',
+                textShadow: '0 2px 4px rgba(0,0,0,0.95)',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {isEn ? 'Events' : 'الفعاليات'}
+            </span>
+            {unclaimedEventsCount > 0 && (
+              <span
+                style={{
+                  position: 'absolute',
+                  top: '-4px',
+                  right: '-4px',
+                  background: 'linear-gradient(180deg, #f59e0b 0%, #d97706 100%)',
+                  color: '#fff',
+                  fontSize: '14px',
+                  fontWeight: 900,
+                  padding: '2px 8px',
+                  borderRadius: '9999px',
+                  border: '1.5px solid #fef08a',
+                  fontVariantNumeric: 'tabular-nums',
+                }}
+              >
+                {unclaimedEventsCount}
+              </span>
+            )}
+          </button>
+        )}
       </div>
 
       {/* Offline Status Banner */}
