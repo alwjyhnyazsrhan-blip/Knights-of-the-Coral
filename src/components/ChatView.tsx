@@ -24,6 +24,8 @@ import {
 } from 'lucide-react';
 import { isAttackChatMessage, isTribeChatMessage, shouldHideFromGeneralChat, buildPrivateChannel } from '../utils/chatFilter';
 import { CLIENT_BG_CHAT_TAVERN } from '../utils/clientThemeAssets';
+import { WarChallengesPanel } from './WarChallengesPanel';
+import { WarChallengeItem, fetchWarChallenges } from '../services/warChallengesApi';
 
 export interface ChatMessage {
   id: string;
@@ -69,13 +71,14 @@ interface ChatViewProps {
   tribeId?: string | null;
   tribeName?: string;
   onOpenTribes?: () => void;
-  initialTab?: 'general' | 'private' | 'friends';
+  initialTab?: 'general' | 'private' | 'friends' | 'matches';
   initialPrivatePlayerId?: string;
   initialPrivatePlayerName?: string;
   launchNonce?: number;
   unreadPrivateCount?: number;
   onPrivateTabViewed?: () => void;
   resolveCanonicalUid?: (rawUid?: string) => string;
+  onWarPrizeClaimed?: (newGems: number, prizeGems: number) => void;
 }
 
 export const ChatView: React.FC<ChatViewProps> = ({
@@ -105,9 +108,14 @@ export const ChatView: React.FC<ChatViewProps> = ({
   unreadPrivateCount = 0,
   onPrivateTabViewed,
   resolveCanonicalUid,
+  onWarPrizeClaimed,
 }) => {
-  // 3 Top Tabs: العام | الخاص | الأصدقاء
-  const [activeTab, setActiveTab] = useState<'general' | 'private' | 'friends'>(initialTab);
+  // 4 Top Tabs: العام | الخاص | الأصدقاء | المباريات
+  const [activeTab, setActiveTab] = useState<'general' | 'private' | 'friends' | 'matches'>(initialTab);
+  const [warChallenges, setWarChallenges] = useState<WarChallengeItem[]>([]);
+  const [warCooldownEndsAt, setWarCooldownEndsAt] = useState<string | null>(null);
+  const [warActiveChallengeId, setWarActiveChallengeId] = useState<string | null>(null);
+  const [warLoading, setWarLoading] = useState<boolean>(false);
   const [confirmRemoveUid, setConfirmRemoveUid] = useState<string | null>(null);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [showActionMenu, setShowActionMenu] = useState(false);
@@ -273,6 +281,50 @@ export const ChatView: React.FC<ChatViewProps> = ({
       onPrivateTabViewed?.();
     }
   }, [activeTab, onPrivateTabViewed, privateChatMessages.length]);
+
+  const loadWarChallenges = useCallback(async () => {
+    const uid = String(currentUser?.userId || currentUser?.uid || currentUser?.id || '').trim();
+    setWarLoading(true);
+    try {
+      const res = await fetchWarChallenges(
+        uid
+          ? {
+              userId: uid,
+              email: currentUser?.email,
+              name: currentUser?.username || currentUser?.name,
+            }
+          : undefined
+      );
+      if (res.success) {
+        setWarChallenges(res.challenges);
+        setWarCooldownEndsAt(res.myCooldownEndsAt);
+        setWarActiveChallengeId(res.myActiveChallengeId);
+      }
+    } finally {
+      setWarLoading(false);
+    }
+  }, [currentUser?.userId, currentUser?.uid, currentUser?.id, currentUser?.email, currentUser?.username, currentUser?.name]);
+
+  useEffect(() => {
+    void loadWarChallenges();
+  }, [loadWarChallenges]);
+
+  useEffect(() => {
+    if (activeTab !== 'matches') return;
+    void loadWarChallenges();
+    const timer = window.setInterval(() => {
+      void loadWarChallenges();
+    }, 30_000);
+    return () => window.clearInterval(timer);
+  }, [activeTab, loadWarChallenges]);
+
+  const activeWarMatchesCount = useMemo(
+    () =>
+      warChallenges.filter(
+        (c) => c.status === 'open' || c.status === 'prep' || c.status === 'war'
+      ).length,
+    [warChallenges]
+  );
 
   // Quick game emojis
   const quickEmojis = [
@@ -694,11 +746,11 @@ export const ChatView: React.FC<ChatViewProps> = ({
               style={{
                 flex: 1,
                 height: '56px',
-                padding: '0 14px',
+                padding: '0 8px',
                 borderRadius: '10px',
                 cursor: 'pointer',
                 fontFamily: 'inherit',
-                fontSize: '24px',
+                fontSize: '20px',
                 fontWeight: '900',
                 whiteSpace: 'nowrap',
                 textAlign: 'center',
@@ -728,18 +780,18 @@ export const ChatView: React.FC<ChatViewProps> = ({
                 position: 'relative',
                 flex: 1,
                 height: '56px',
-                padding: '0 10px',
+                padding: '0 8px',
                 borderRadius: '10px',
                 cursor: 'pointer',
                 fontFamily: 'inherit',
-                fontSize: '23px',
+                fontSize: '20px',
                 fontWeight: '900',
                 whiteSpace: 'nowrap',
                 textAlign: 'center',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                gap: '6px',
+                gap: '5px',
                 transition: 'all 0.15s ease',
                 background:
                   activeTab === 'private'
@@ -791,18 +843,18 @@ export const ChatView: React.FC<ChatViewProps> = ({
                 position: 'relative',
                 flex: 1,
                 height: '56px',
-                padding: '0 10px',
+                padding: '0 8px',
                 borderRadius: '10px',
                 cursor: 'pointer',
                 fontFamily: 'inherit',
-                fontSize: '23px',
+                fontSize: '20px',
                 fontWeight: '900',
                 whiteSpace: 'nowrap',
                 textAlign: 'center',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                gap: '6px',
+                gap: '5px',
                 transition: 'all 0.15s ease',
                 background:
                   activeTab === 'friends'
@@ -825,11 +877,11 @@ export const ChatView: React.FC<ChatViewProps> = ({
                   style={{
                     background: '#ef4444',
                     color: '#ffffff',
-                    fontSize: '15px',
+                    fontSize: '14px',
                     fontWeight: '900',
-                    minWidth: '24px',
-                    height: '24px',
-                    padding: '0 6px',
+                    minWidth: '22px',
+                    height: '22px',
+                    padding: '0 5px',
                     borderRadius: '9999px',
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -839,6 +891,69 @@ export const ChatView: React.FC<ChatViewProps> = ({
                   }}
                 >
                   {friendRequests.length > 99 ? '99+' : friendRequests.length}
+                </span>
+              )}
+            </button>
+
+            {/* TAB 4: المباريات */}
+            <button
+              onClick={() => {
+                setShowEmojiPicker(false);
+                setShowActionMenu(false);
+                setActiveTab('matches');
+              }}
+              style={{
+                position: 'relative',
+                flex: 1,
+                height: '56px',
+                padding: '0 8px',
+                borderRadius: '10px',
+                cursor: 'pointer',
+                fontFamily: 'inherit',
+                fontSize: '20px',
+                fontWeight: '900',
+                whiteSpace: 'nowrap',
+                textAlign: 'center',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '5px',
+                transition: 'all 0.15s ease',
+                background:
+                  activeTab === 'matches'
+                    ? 'linear-gradient(180deg, #f07c4a 0%, #c2410c 100%)'
+                    : 'linear-gradient(180deg, rgba(11, 56, 62, 0.9) 0%, rgba(5, 29, 33, 0.94) 100%)',
+                color: activeTab === 'matches' ? '#ffffff' : '#fef08a',
+                border:
+                  activeTab === 'matches'
+                    ? '2px solid #ffd5bd'
+                    : '1.5px solid rgba(245, 196, 81, 0.58)',
+                boxShadow:
+                  activeTab === 'matches'
+                    ? '0 0 16px rgba(250, 204, 21, 0.55), inset 0 1px 0 rgba(255,255,255,0.75)'
+                    : 'inset 0 1px 0 rgba(250, 204, 21, 0.2)',
+              }}
+            >
+              <span>المباريات</span>
+              {activeWarMatchesCount > 0 && (
+                <span
+                  style={{
+                    background: '#eab308',
+                    color: '#041418',
+                    fontSize: '14px',
+                    fontWeight: '900',
+                    minWidth: '22px',
+                    height: '22px',
+                    padding: '0 5px',
+                    borderRadius: '9999px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    border: '1.5px solid #fef08a',
+                    boxShadow: '0 2px 6px rgba(0,0,0,0.5)',
+                  }}
+                >
+                  {activeWarMatchesCount > 99 ? '99+' : activeWarMatchesCount}
                 </span>
               )}
             </button>
@@ -1042,8 +1157,24 @@ export const ChatView: React.FC<ChatViewProps> = ({
           </div>
         )}
 
-        {/* ===================== FRIENDS TAB CONTENT (الأصدقاء) ===================== */}
-        {activeTab === 'friends' ? (
+        {/* ===================== MATCHES TAB CONTENT (المباريات) ===================== */}
+        {activeTab === 'matches' ? (
+          <WarChallengesPanel
+            currentUser={currentUser}
+            challenges={warChallenges}
+            myCooldownEndsAt={warCooldownEndsAt}
+            myActiveChallengeId={warActiveChallengeId}
+            loading={warLoading}
+            onRefresh={loadWarChallenges}
+            onChallengesUpdate={(nextList, nextCooldown, nextActiveId) => {
+              setWarChallenges(nextList);
+              if (nextCooldown !== undefined) setWarCooldownEndsAt(nextCooldown);
+              if (nextActiveId !== undefined) setWarActiveChallengeId(nextActiveId);
+            }}
+            showToast={showToast}
+            onWarPrizeClaimed={onWarPrizeClaimed}
+          />
+        ) : activeTab === 'friends' ? (
           <div
             style={{
               flex: '1 1 0%',
@@ -1873,7 +2004,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
         )}
 
         {/* ===================== BOTTOM DOCK BAR (Left: Emoji + Gift/Actions | Center: Input | Right: Golden Send) ===================== */}
-        {activeTab !== 'friends' && (
+        {activeTab !== 'friends' && activeTab !== 'matches' && (
         <div
           style={{
             marginTop: '6px',

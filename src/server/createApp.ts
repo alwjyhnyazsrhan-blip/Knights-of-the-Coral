@@ -40,6 +40,13 @@ import {
   listPublicActiveEvents,
   updateAdminEvent,
 } from "./adminRewardsStore";
+import {
+  acceptWarChallenge,
+  cancelWarChallenge,
+  claimWarChallengePrize,
+  createWarChallenge,
+  listWarChallenges,
+} from "./warChallengesStore";
 import { createRateLimiter, getClientIp } from "./rateLimiter";
 import {
   MAX_BUILDING_LEVEL,
@@ -1152,6 +1159,211 @@ export function createApiApp(): express.Express {
       return res.status(500).json({
         success: false,
         error: error?.message || "تعذر استلام جائزة الفعالية حالياً.",
+      });
+    }
+  });
+
+  // =========================================================================
+  // 1v1 War Challenges System (Public Global Challenge + 24h Prep + 24h War + 3d Rest + 50% Prize Pool)
+  // =========================================================================
+  const warChallengeLimiter = createRateLimiter({
+    windowMs: 60 * 1000,
+    max: 15,
+    keyPrefix: "war-challenge",
+    keyGenerator: (req) => `wc:${(req as AuthRequest).user?.uid || getClientIp(req)}`,
+    message: "محاولات متكررة جداً في ساحة التحديات. يرجى الانتظار لحظة.",
+  });
+
+  // Public (optional Bearer token for accurate caller cooldown/active match info)
+  app.get("/api/war-challenges", async (req, res) => {
+    const supabase = requireSupabase(res);
+    if (!supabase) return;
+
+    try {
+      let viewerUid: string | undefined;
+      const authHeader = String(req.headers.authorization || "").trim();
+      if (authHeader.startsWith("Bearer ")) {
+        const token = authHeader.slice(7).trim();
+        if (token.startsWith("usr.")) {
+          const verified = verifyPlayerSessionToken(token);
+          if (verified?.uid) viewerUid = verified.uid;
+        } else if (token) {
+          try {
+            const { data } = await supabase.auth.getUser(token);
+            if (data?.user?.id) viewerUid = data.user.id;
+          } catch {
+            // Optional viewer lookup failed — continue as public viewer
+          }
+        }
+      }
+
+      const result = await listWarChallenges(supabase, viewerUid);
+      if (!result.ok) {
+        return res.status(result.status).json({ success: false, error: result.error });
+      }
+      return res.json({
+        success: true,
+        challenges: result.challenges,
+        myCooldownEndsAt: result.myCooldownEndsAt,
+        myActiveChallengeId: result.myActiveChallengeId,
+      });
+    } catch (error: any) {
+      console.error("[GET /api/war-challenges] error:", error);
+      return res.status(500).json({
+        success: false,
+        error: error?.message || "تعذر جلب تحديات الحرب حالياً.",
+      });
+    }
+  });
+
+  // Player: send a new war challenge to General Chat (strict 3-day cooldown)
+  app.post("/api/war-challenges", requireAuth, warChallengeLimiter, async (req: AuthRequest, res) => {
+    const supabase = requireSupabase(res);
+    if (!supabase) return;
+
+    try {
+      const uid = req.user?.uid;
+      if (!uid) {
+        return res.status(401).json({ success: false, error: "يجب تسجيل الدخول أولاً لإرسال تحدٍ." });
+      }
+      const result = await createWarChallenge(supabase, {
+        userId: uid,
+        note: req.body?.note,
+      });
+      if (!result.ok) {
+        return res.status(result.status).json({ success: false, error: result.error });
+      }
+      return res.status(201).json({
+        success: true,
+        challenge: result.challenge,
+        myCooldownEndsAt: result.myCooldownEndsAt,
+        message: "تم نشر تحدي الحرب في الدردشة العامة بنجاح!",
+      });
+    } catch (error: any) {
+      console.error("[POST /api/war-challenges] error:", error);
+      return res.status(500).json({
+        success: false,
+        error: error?.message || "تعذر إرسال التحدي حالياً.",
+      });
+    }
+  });
+
+  // Player: accept an open challenge (starts 1-day prep -> 1-day war)
+  app.post("/api/war-challenges/:challengeId/accept", requireAuth, warChallengeLimiter, async (req: AuthRequest, res) => {
+    const supabase = requireSupabase(res);
+    if (!supabase) return;
+
+    try {
+      const uid = req.user?.uid;
+      if (!uid) {
+        return res.status(401).json({ success: false, error: "يجب تسجيل الدخول أولاً لقبول التحدي." });
+      }
+      const result = await acceptWarChallenge(supabase, {
+        challengeId: String(req.params.challengeId || "").trim(),
+        userId: uid,
+      });
+      if (!result.ok) {
+        return res.status(result.status).json({ success: false, error: result.error });
+      }
+      return res.json({
+        success: true,
+        challenge: result.challenge,
+        message: "تم قبول التحدي! بدأ يوم الاستعداد لمدة 24 ساعة.",
+      });
+    } catch (error: any) {
+      console.error("[POST /api/war-challenges/:challengeId/accept] error:", error);
+      return res.status(500).json({
+        success: false,
+        error: error?.message || "تعذر قبول التحدي حالياً.",
+      });
+    }
+  });
+
+  // Player: cancel their own still-open challenge
+  app.post("/api/war-challenges/:challengeId/cancel", requireAuth, warChallengeLimiter, async (req: AuthRequest, res) => {
+    const supabase = requireSupabase(res);
+    if (!supabase) return;
+
+    try {
+      const uid = req.user?.uid;
+      if (!uid) {
+        return res.status(401).json({ success: false, error: "يجب تسجيل الدخول أولاً." });
+      }
+      const result = await cancelWarChallenge(supabase, {
+        challengeId: String(req.params.challengeId || "").trim(),
+        userId: uid,
+      });
+      if (!result.ok) {
+        return res.status(result.status).json({ success: false, error: result.error });
+      }
+      return res.json({
+        success: true,
+        message: "تم إلغاء التحدي بنجاح.",
+      });
+    } catch (error: any) {
+      console.error("[POST /api/war-challenges/:challengeId/cancel] error:", error);
+      return res.status(500).json({
+        success: false,
+        error: error?.message || "تعذر إلغاء التحدي حالياً.",
+      });
+    }
+  });
+
+  // Player: force server-side refresh of verified spend snapshots during ongoing wars
+  app.post("/api/war-challenges/:challengeId/sync", requireAuth, warChallengeLimiter, async (req: AuthRequest, res) => {
+    const supabase = requireSupabase(res);
+    if (!supabase) return;
+
+    try {
+      const uid = req.user?.uid;
+      const result = await listWarChallenges(supabase, uid);
+      if (!result.ok) {
+        return res.status(result.status).json({ success: false, error: result.error });
+      }
+      return res.json({
+        success: true,
+        challenges: result.challenges,
+        myCooldownEndsAt: result.myCooldownEndsAt,
+        myActiveChallengeId: result.myActiveChallengeId,
+      });
+    } catch (error: any) {
+      console.error("[POST /api/war-challenges/:challengeId/sync] error:", error);
+      return res.status(500).json({
+        success: false,
+        error: error?.message || "تعذر تحديث بيانات الاستهلاك.",
+      });
+    }
+  });
+
+  // Player: claim 50% prize pool strictly once after war finishes
+  app.post("/api/war-challenges/:challengeId/claim", requireAuth, warChallengeLimiter, async (req: AuthRequest, res) => {
+    const supabase = requireSupabase(res);
+    if (!supabase) return;
+
+    try {
+      const uid = req.user?.uid;
+      if (!uid) {
+        return res.status(401).json({ success: false, error: "يجب تسجيل الدخول أولاً لاستلام الجائزة." });
+      }
+      const result = await claimWarChallengePrize(supabase, {
+        challengeId: String(req.params.challengeId || "").trim(),
+        userId: uid,
+      });
+      if (!result.ok) {
+        return res.status(result.status).json({ success: false, error: result.error });
+      }
+      return res.json({
+        success: true,
+        prizeGems: result.prizeGems,
+        newGems: result.newGems,
+        challenge: result.challenge,
+        message: `تمت إضافة ${result.prizeGems.toLocaleString("en-US")} جوهرة إلى رصيدك!`,
+      });
+    } catch (error: any) {
+      console.error("[POST /api/war-challenges/:challengeId/claim] error:", error);
+      return res.status(500).json({
+        success: false,
+        error: error?.message || "تعذر استلام جائزة الحرب حالياً.",
       });
     }
   });

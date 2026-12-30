@@ -1422,7 +1422,7 @@ export default function App() {
   const [directMessageText, setDirectMessageText] = useState<string>('');
   const [isSendingDirectMessage, setIsSendingDirectMessage] = useState<boolean>(false);
   const [chatLaunchOptions, setChatLaunchOptions] = useState<{
-    tab: 'general' | 'private';
+    tab: 'general' | 'private' | 'friends' | 'matches';
     playerId?: string;
     playerName?: string;
     nonce: number;
@@ -19380,6 +19380,15 @@ export default function App() {
           unreadPrivateCount={unreadPrivateCount}
           onPrivateTabViewed={handlePrivateTabViewed}
           resolveCanonicalUid={resolveCanonicalUid}
+          onWarPrizeClaimed={(newGems) => {
+            gemsRef.current = newGems;
+            setGems(newGems);
+            window.dispatchEvent(
+              new CustomEvent('spawn-pirate-particles', {
+                detail: { x: window.innerWidth / 2, y: window.innerHeight / 2, type: 'gold-gain', count: 32 },
+              })
+            );
+          }}
           />
       )}
 
