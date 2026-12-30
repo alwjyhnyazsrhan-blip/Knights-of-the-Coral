@@ -3,9 +3,14 @@ import newFishHouseImg from '../assets/images/new_fish_house_sanctuary_179812450
 import newShipHouseImg from '../assets/images/new_ship_house_citadel_1798124499999.jpg';
 import newShipExplorerImg from '../assets/images/new_ship_explorer_1798124502416.jpg';
 import newShipDreadnoughtImg from '../assets/images/new_ship_dreadnought_1798124502796.jpg';
-import newSubmarineImg from '../assets/images/new_submarine_leviathan_cutout.webp';
-import shipSovereignSubImg from '../assets/images/ship_sovereign_sub_cutout.webp';
-import shipDragonSubMaxImg from '../assets/images/ship_dragon_sub_max_cutout.webp';
+const SUBMARINE_LVL_IMAGES: Record<number, string> = {
+  32: '/assets/aistudio/submarine_tier_32.webp',
+  33: '/assets/aistudio/submarine_tier_33.webp',
+  34: '/assets/aistudio/submarine_tier_34.webp',
+  35: '/assets/aistudio/submarine_tier_35.webp',
+  36: '/assets/aistudio/submarine_tier_36.webp',
+  37: '/assets/aistudio/submarine_tier_37_max.webp',
+};
 import fishHouseTier1Img from '../assets/images/fish_house_tier_1.webp';
 import fishHouseTier2Img from '../assets/images/fish_house_tier_2.webp';
 import fishHouseTier3Img from '../assets/images/fish_house_tier_3.webp';
@@ -51,7 +56,7 @@ export const CLIENT_NEW_FISH_HOUSE_IMG = newFishHouseImg;
 export const CLIENT_NEW_SHIP_HOUSE_IMG = newShipHouseImg;
 export const CLIENT_NEW_SHIP_EXPLORER_IMG = newShipExplorerImg;
 export const CLIENT_NEW_SHIP_DREADNOUGHT_IMG = newShipDreadnoughtImg;
-export const CLIENT_NEW_SUBMARINE_IMG = newSubmarineImg;
+export const CLIENT_NEW_SUBMARINE_IMG = SUBMARINE_LVL_IMAGES[32];
 
 export const CLIENT_BG_SHOP_MARKET = bgShopMarketCoralImg;
 export const CLIENT_BG_WAREHOUSE_VAULT = bgWarehouseVaultCoralImg;
@@ -134,9 +139,12 @@ const SHIP_LVL_IMAGES: Record<number, string> = {
 
 export const ALL_CLIENT_SHIP_IMAGES: string[] = [
   ...Array.from({ length: 31 }, (_, i) => SHIP_LVL_IMAGES[i + 1]),
-  newSubmarineImg,
-  shipSovereignSubImg,
-  shipDragonSubMaxImg,
+  SUBMARINE_LVL_IMAGES[32],
+  SUBMARINE_LVL_IMAGES[33],
+  SUBMARINE_LVL_IMAGES[34],
+  SUBMARINE_LVL_IMAGES[35],
+  SUBMARINE_LVL_IMAGES[36],
+  SUBMARINE_LVL_IMAGES[37],
 ];
 
 const svgToDataUri = (svg: string): string =>
@@ -196,6 +204,12 @@ export const mapLegacyCargoShipImageUrl = (rawUrl?: string): string | undefined 
   if (trimmed.includes('ship-1-right') || trimmed.includes('ship-coral-1')) return '/assets/aistudio/cargo_ship_ice.webp';
   if (trimmed.includes('ship-2-right') || trimmed.includes('ship-coral-2')) return '/assets/aistudio/cargo_ship_volcanic.webp';
   if (trimmed.includes('ship-3-right') || trimmed.includes('ship-coral-3')) return '/assets/aistudio/cargo_ship_royal.webp';
+  if (trimmed.includes('submarine_6_saudi_classic')) return SUBMARINE_LVL_IMAGES[32];
+  if (trimmed.includes('submarine_1_gold_saudi')) return SUBMARINE_LVL_IMAGES[33];
+  if (trimmed.includes('submarine_2_green_aura')) return SUBMARINE_LVL_IMAGES[34];
+  if (trimmed.includes('submarine_3_blue_aura')) return SUBMARINE_LVL_IMAGES[35];
+  if (trimmed.includes('submarine_4_pink_aura')) return SUBMARINE_LVL_IMAGES[36];
+  if (trimmed.includes('submarine_5_red_dragon')) return SUBMARINE_LVL_IMAGES[37];
   return trimmed;
 };
 
@@ -354,29 +368,29 @@ export const CLIENT_SHIP_VISUAL_MAP: Record<number, ClientShipVisualSpec> = {
   29: makeShipSpec(SHIP_LVL_IMAGES[29], false, '#38bdf8', 'مدمرة ملكية', { frameBg: '#051b26', scaleBoost: 1.07 }),
   30: makeShipSpec(SHIP_LVL_IMAGES[30], false, '#fbbf24', 'طوفان', { frameBg: '#081d22', scaleBoost: 1.08 }),
   31: makeShipSpec(SHIP_LVL_IMAGES[31], false, '#fbbf24', 'نخبة', { frameBg: '#081d22', scaleBoost: 1.08 }),
-  32: makeShipSpec(newSubmarineImg, false, '#2dd4bf', 'غواصة 0', { frameBg: '#051e24', scaleBoost: 1.06 }),
-  33: makeShipSpec(newSubmarineImg, false, '#fbbf24', 'غواصة 1', {
-    frameBg: '#0b1e21',
-    filter: 'sepia(0.32) saturate(1.55) brightness(1.06)',
-    scaleBoost: 1.06,
+  32: makeShipSpec(SUBMARINE_LVL_IMAGES[32], false, '#a855f7', 'غواصة 0', {
+    frameBg: '#0c081a',
+    scaleBoost: 1.0,
   }),
-  34: makeShipSpec(shipSovereignSubImg, true, '#34d399', 'غواصة 2', {
-    frameBg: '#052022',
-    filter: 'hue-rotate(-42deg) saturate(1.25) brightness(1.04)',
-    scaleBoost: 1.07,
+  33: makeShipSpec(SUBMARINE_LVL_IMAGES[33], false, '#10b981', 'غواصة 1', {
+    frameBg: '#0b111c',
+    scaleBoost: 1.0,
   }),
-  35: makeShipSpec(shipSovereignSubImg, true, '#38bdf8', 'غواصة 3', {
-    frameBg: '#051b27',
-    scaleBoost: 1.07,
+  34: makeShipSpec(SUBMARINE_LVL_IMAGES[34], false, '#fbbf24', 'غواصة 2', {
+    frameBg: '#120d1d',
+    scaleBoost: 1.0,
   }),
-  36: makeShipSpec(shipSovereignSubImg, true, '#e879f9', 'غواصة 4', {
-    frameBg: '#121826',
-    filter: 'hue-rotate(68deg) saturate(1.32) brightness(1.06)',
-    scaleBoost: 1.08,
+  35: makeShipSpec(SUBMARINE_LVL_IMAGES[35], false, '#38bdf8', 'غواصة 3', {
+    frameBg: '#071427',
+    scaleBoost: 1.0,
   }),
-  37: makeShipSpec(shipDragonSubMaxImg, true, '#f97316', 'Max', {
-    frameBg: '#171316',
-    scaleBoost: 1.09,
+  36: makeShipSpec(SUBMARINE_LVL_IMAGES[36], false, '#0ea5e9', 'غواصة 4', {
+    frameBg: '#061529',
+    scaleBoost: 1.0,
+  }),
+  37: makeShipSpec(SUBMARINE_LVL_IMAGES[37], false, '#ef4444', 'Max', {
+    frameBg: '#1c070b',
+    scaleBoost: 1.0,
   }),
 };
 
