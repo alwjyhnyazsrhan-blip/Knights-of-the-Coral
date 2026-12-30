@@ -196,16 +196,26 @@
       window.__appLoaded = false;
       // Global function to force fresh reload without browser storage
       window.clearCacheAndReload = function() {
+        var tasks = [];
         try {
           if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.getRegistrations().then(function(regs) {
-              regs.forEach(function(r) { r.unregister(); });
-            });
+            tasks.push(
+              navigator.serviceWorker.getRegistrations().then(function(regs) {
+                return Promise.all(regs.map(function(r) { return r.unregister(); }));
+              }).catch(function() {})
+            );
+          }
+          if (typeof caches !== 'undefined' && caches && typeof caches.keys === 'function') {
+            tasks.push(
+              caches.keys().then(function(keys) {
+                return Promise.all(keys.map(function(k) { return caches.delete(k); }));
+              }).catch(function() {})
+            );
           }
         } catch(err) {
           console.warn('Error refreshing service worker:', err);
         }
-        setTimeout(function() {
+        var doReload = function() {
           try {
             var nextUrl = new URL(window.location.href);
             nextUrl.searchParams.set('_r', String(Date.now()));
@@ -213,7 +223,11 @@
           } catch (e) {
             window.location.reload();
           }
-        }, 100);
+        };
+        Promise.race([
+          Promise.all(tasks),
+          new Promise(function(resolve) { setTimeout(resolve, 400); })
+        ]).finally(doReload);
       };
       window.addEventListener('error', function(e) {
         var msg = e.message || '';

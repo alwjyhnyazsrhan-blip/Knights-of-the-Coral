@@ -12,7 +12,10 @@ function isModuleImportError(error: unknown): boolean {
     msg.includes('loading chunk') ||
     msg.includes('loading css chunk') ||
     msg.includes('unable to preload css') ||
-    msg.includes('dynamically imported module')
+    msg.includes('dynamically imported module') ||
+    msg.includes("reading 'default'") ||
+    msg.includes('reading "default"') ||
+    msg.includes('invalid default export')
   );
 }
 
@@ -49,9 +52,17 @@ function attemptSilentCacheReload(): boolean {
           .catch(() => {})
       );
     }
+    if (typeof caches !== 'undefined' && caches && typeof caches.keys === 'function') {
+      tasks.push(
+        caches
+          .keys()
+          .then((keys) => Promise.all(keys.map((key) => caches.delete(key))))
+          .catch(() => {})
+      );
+    }
     Promise.race([
       Promise.all(tasks),
-      new Promise((resolve) => window.setTimeout(resolve, 400)),
+      new Promise((resolve) => window.setTimeout(resolve, 600)),
     ]).finally(performReload);
     return true;
   } catch {
@@ -59,11 +70,17 @@ function attemptSilentCacheReload(): boolean {
   }
 }
 
+function isValidDefaultExportModule(mod: unknown): mod is LazyComponentModule {
+  if (!mod || typeof mod !== 'object') return false;
+  const def = (mod as Record<string, unknown>).default;
+  return typeof def === 'function' || (typeof def === 'object' && def !== null);
+}
+
 function importWithRecovery<T>(
   importer: () => Promise<T>,
   devFallbackPath?: string
 ): Promise<T> {
-  const retryDelaysMs = [500, 1200];
+  const retryDelaysMs = [350, 900, 1800, 3200];
 
   const attempt = (attemptIdx: number): Promise<T> => {
     const runImport = (): Promise<T> => {
@@ -77,6 +94,9 @@ function importWithRecovery<T>(
 
     return runImport()
       .then((mod) => {
+        if (!isValidDefaultExportModule(mod)) {
+          throw new Error('Failed to fetch dynamically imported module: invalid default export');
+        }
         hasAttemptedReloadInMemory = false;
         return mod;
       })
@@ -103,12 +123,11 @@ function importWithRecovery<T>(
   return attempt(0);
 }
 
-if (typeof window !== 'undefined') {
-  window.addEventListener('vite:preloadError', (event) => {
-    event.preventDefault();
-    attemptSilentCacheReload();
-  });
-}
+// Note: Do NOT call event.preventDefault() on 'vite:preloadError'!
+// Preventing default makes Vite's __vitePreload helper resolve dynamic imports to `undefined`
+// instead of rejecting, which causes React.lazy to throw:
+//   "Cannot read properties of undefined (reading 'default')"
+// Letting the error reject allows importWithRecovery() to retry and recover cleanly.
 
 type LazyComponentModule = { default: React.ComponentType<any> };
 
@@ -169,6 +188,7 @@ interface ErrorBoundaryState {
 
 class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   public state: ErrorBoundaryState = { hasError: false, error: null, isRecovering: false };
+  private onlineListener: (() => void) | null = null;
 
   constructor(props: ErrorBoundaryProps) {
     super(props);
@@ -179,13 +199,29 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    if (isModuleImportError(error) && attemptSilentCacheReload()) {
-      return;
+    if (isModuleImportError(error)) {
+      if (attemptSilentCacheReload()) {
+        return;
+      }
+      // If reload already ran very recently (e.g. brief offline blip), retry automatically once back online
+      if (typeof window !== 'undefined' && !this.onlineListener) {
+        this.onlineListener = () => {
+          this.handleReload();
+        };
+        window.addEventListener('online', this.onlineListener, { once: true });
+      }
     }
     if (this.state.isRecovering) {
       this.setState({ isRecovering: false });
     }
     console.error('[CRITICAL RUNTIME ERROR in React Tree]:', error, errorInfo);
+  }
+
+  componentWillUnmount() {
+    if (typeof window !== 'undefined' && this.onlineListener) {
+      window.removeEventListener('online', this.onlineListener);
+      this.onlineListener = null;
+    }
   }
 
   handleReload = () => {
