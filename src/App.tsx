@@ -871,6 +871,8 @@ export default function App() {
     setCrewInventory(DEFAULT_CREW_INVENTORY);
     setCrewExpirations({});
     setShieldInventory(DEFAULT_SHIELD_INVENTORY);
+    setClaimedMonsterGiftKeys([]);
+    claimedMonsterGiftKeysRef.current = [];
     goldRef.current = DEFAULT_GOLD;
     gemsRef.current = DEFAULT_GEMS;
     fishStorageLevelRef.current = DEFAULT_FISH_STORAGE_LEVEL;
@@ -1485,6 +1487,8 @@ export default function App() {
   const [eventsLoading, setEventsLoading] = useState<boolean>(false);
   const [claimingEventId, setClaimingEventId] = useState<string | null>(null);
   const [claimedEventIds, setClaimedEventIds] = useState<string[]>([]);
+  const [claimedMonsterGiftKeys, setClaimedMonsterGiftKeys] = useState<string[]>([]);
+  const claimedMonsterGiftKeysRef = useRef<string[]>([]);
 
   const loadActiveEvents = useCallback(async () => {
     setEventsLoading(true);
@@ -6820,6 +6824,21 @@ export default function App() {
     } else if (isInitial) {
       crewInventoryRef.current = DEFAULT_CREW_INVENTORY;
       setCrewInventory(DEFAULT_CREW_INVENTORY);
+    }
+
+    if (Array.isArray(data.claimedMonsterGiftKeys)) {
+      const nextMonsterKeys: string[] = Array.from(
+        new Set<string>(
+          data.claimedMonsterGiftKeys
+            .filter((k: unknown): k is string => typeof k === 'string' && k.trim().length > 0)
+            .map((k: string) => k.trim())
+        )
+      ).slice(-100);
+      claimedMonsterGiftKeysRef.current = nextMonsterKeys;
+      setClaimedMonsterGiftKeys(nextMonsterKeys);
+    } else if (isInitial) {
+      claimedMonsterGiftKeysRef.current = [];
+      setClaimedMonsterGiftKeys([]);
     }
 
     const rawCrewExpirations =
@@ -19171,38 +19190,100 @@ export default function App() {
           setCrewInventory={setCrewInventory}
           crewServices={crewServices}
           setCrewServices={setCrewServices}
-          onClaimMonsterGifts={({ weapons: nextW, crewInventory: nextInv, crewServices: nextSvc, claimKeys }) => {
-            weaponsRef.current = nextW;
-            crewInventoryRef.current = nextInv;
-            crewServicesRef.current = nextSvc;
-            setWeapons(nextW);
-            setCrewInventory(nextInv);
-            setCrewServices(nextSvc);
-            if (lastDbData.current) {
-              lastDbData.current = {
-                ...lastDbData.current,
-                weapons: nextW,
-                crewInventory: nextInv,
-                crewServices: nextSvc,
-                claimedMonsterGiftKeys: claimKeys,
-              };
-            }
+          claimedMonsterGiftKeys={claimedMonsterGiftKeys}
+          onClaimMonsterGifts={async ({ claimKey, counts, claimKeys }) => {
             const uid = (auth.currentUser || currentUser)?.uid;
-            if (uid) {
-              void runSerializedUserDocOp(uid, () =>
+            if (!uid) {
+              return { ok: false, error: '⚠️ يجب تسجيل الدخول بحساب حقيقي لاستلام الهدايا!' };
+            }
+            const existingKeys = Array.from(
+              new Set([...claimedMonsterGiftKeysRef.current, ...(Array.isArray(lastDbData.current?.claimedMonsterGiftKeys) ? lastDbData.current.claimedMonsterGiftKeys : [])])
+            );
+            if (existingKeys.includes(claimKey)) {
+              return { ok: false, error: '✓ تم استلام هدايا مهاجمة الوحش لهذه الجولة بالفعل!' };
+            }
+
+            const liveWeapons = weaponsRef.current || {};
+            const liveCrewInv = crewInventoryRef.current || {};
+            const liveCrewSvc = crewServicesRef.current || {};
+
+            const nextAtomic =
+              Math.max(0, Number(liveWeapons.atomicBomb !== undefined ? liveWeapons.atomicBomb : liveWeapons.nuke_bomb || 0) || 0) +
+              counts.atomic;
+            const nextAd =
+              Math.max(0, Number(liveWeapons.adBomb !== undefined ? liveWeapons.adBomb : liveWeapons.emp_bomb || 0) || 0) +
+              counts.ad;
+            const nextLargeRepair = Math.max(0, Number(liveWeapons.largeRepair) || 0) + counts.large;
+            const nextLegendaryRepair = Math.max(0, Number(liveWeapons.legendaryRepair) || 0) + counts.epic;
+
+            const nextW: Record<string, number> = {
+              ...liveWeapons,
+              atomicBomb: nextAtomic,
+              nuke_bomb: nextAtomic,
+              adBomb: nextAd,
+              emp_bomb: nextAd,
+              largeRepair: nextLargeRepair,
+              legendaryRepair: nextLegendaryRepair,
+            };
+            const nextInv: Record<string, number> = {
+              ...liveCrewInv,
+              fixer_epic: Math.max(0, Number(liveCrewInv.fixer_epic) || 0) + counts.epic,
+              fixer_lg: Math.max(0, Number(liveCrewInv.fixer_lg) || 0) + counts.large,
+              luck: Math.max(0, Number(liveCrewInv.luck) || 0) + counts.luck,
+            };
+            const nextSvc: Record<string, any> = {
+              ...liveCrewSvc,
+              repairer_legendary: Math.max(0, Number(liveCrewSvc.repairer_legendary) || 0) + counts.epic,
+              repairer_large: Math.max(0, Number(liveCrewSvc.repairer_large) || 0) + counts.large,
+              fixer_epic: true,
+              fixer_lg: true,
+            };
+            const nextClaimKeys = Array.from(new Set([...existingKeys, ...claimKeys, claimKey])).slice(-100);
+
+            try {
+              await runSerializedUserDocOp(uid, () =>
                 upsertUserDoc(
                   uid,
                   {
                     weapons: nextW,
                     crewInventory: nextInv,
                     crewServices: nextSvc,
-                    claimedMonsterGiftKeys: claimKeys,
+                    claimedMonsterGiftKeys: nextClaimKeys,
                   },
                   { mustExist: true }
                 )
-              ).catch((err) => {
-                console.error('[Supabase Tribe Monster Gift Claim Error]:', err);
-              });
+              );
+
+              weaponsRef.current = nextW;
+              crewInventoryRef.current = nextInv;
+              crewServicesRef.current = nextSvc;
+              claimedMonsterGiftKeysRef.current = nextClaimKeys;
+              setWeapons(nextW);
+              setCrewInventory(nextInv);
+              setCrewServices(nextSvc);
+              setClaimedMonsterGiftKeys(nextClaimKeys);
+              if (lastDbData.current) {
+                lastDbData.current = {
+                  ...lastDbData.current,
+                  weapons: nextW,
+                  crewInventory: nextInv,
+                  crewServices: nextSvc,
+                  claimedMonsterGiftKeys: nextClaimKeys,
+                };
+              }
+              return {
+                ok: true,
+                weapons: nextW,
+                crewInventory: nextInv,
+                crewServices: nextSvc,
+                claimKeys: nextClaimKeys,
+              };
+            } catch (err: any) {
+              console.error('[Supabase Tribe Monster Gift Claim Error]:', err);
+              return {
+                ok: false,
+                error: '⚠️ تعذر حفظ استلام الهدايا في قاعدة البيانات. تأكد من اتصالك وأعد المحاولة.',
+              };
             }
           }}
           playerExp={exp}

@@ -437,6 +437,27 @@ export const mergeTribeMonsterStates = (baseRaw: any, otherRaw: any): TribeMonst
   const bLastMs = Date.parse(b.lastAttackAt || '') || 0;
   const newest = bLastMs > aLastMs ? b : a;
 
+  const aParticipants = normalizeAttackerIdList(a.lastDefeatParticipants);
+  const bParticipants = normalizeAttackerIdList(b.lastDefeatParticipants);
+  const mergedDefeatParticipants = Array.from(new Set([...aParticipants, ...bParticipants]));
+  const mergedDefeatMode: 'solo' | 'coop' | undefined =
+    a.lastDefeatMode === 'coop' || b.lastDefeatMode === 'coop' || mergedDefeatParticipants.length >= 2
+      ? 'coop'
+      : a.lastDefeatMode === 'solo' || b.lastDefeatMode === 'solo'
+      ? 'solo'
+      : undefined;
+
+  const mergedDefeatMemberPoints: Record<string, number> = {};
+  for (const src of [b.lastDefeatMemberPoints, a.lastDefeatMemberPoints]) {
+    if (!src || typeof src !== 'object') continue;
+    for (const [uidKey, val] of Object.entries(src)) {
+      const n = Math.max(0, Math.round(Number(val) || 0));
+      if (uidKey && n > (mergedDefeatMemberPoints[uidKey] || 0)) {
+        mergedDefeatMemberPoints[uidKey] = n;
+      }
+    }
+  }
+
   return {
     ...newest,
     maxHp: TRIBE_MONSTER_FIXED_MAX_HP,
@@ -450,14 +471,12 @@ export const mergeTribeMonsterStates = (baseRaw: any, otherRaw: any): TribeMonst
       ...(b.currentRoundMemberShips || {}),
       ...(a.currentRoundMemberShips || {}),
     },
-    ...(a.lastDefeatMode || b.lastDefeatMode
-      ? { lastDefeatMode: a.lastDefeatMode || b.lastDefeatMode }
+    ...(mergedDefeatMode ? { lastDefeatMode: mergedDefeatMode } : {}),
+    ...(mergedDefeatParticipants.length > 0
+      ? { lastDefeatParticipants: mergedDefeatParticipants }
       : {}),
-    ...(a.lastDefeatParticipants || b.lastDefeatParticipants
-      ? { lastDefeatParticipants: a.lastDefeatParticipants || b.lastDefeatParticipants }
-      : {}),
-    ...(a.lastDefeatMemberPoints || b.lastDefeatMemberPoints
-      ? { lastDefeatMemberPoints: a.lastDefeatMemberPoints || b.lastDefeatMemberPoints }
+    ...(Object.keys(mergedDefeatMemberPoints).length > 0
+      ? { lastDefeatMemberPoints: mergedDefeatMemberPoints }
       : {}),
   };
 };

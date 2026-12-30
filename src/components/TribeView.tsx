@@ -910,12 +910,22 @@ interface TribeViewProps {
   setCrewInventory?: React.Dispatch<React.SetStateAction<Record<string, number>>>;
   crewServices?: Record<string, any>;
   setCrewServices?: React.Dispatch<React.SetStateAction<Record<string, any>>>;
+  claimedMonsterGiftKeys?: string[];
   onClaimMonsterGifts?: (payload: {
+    claimKey: string;
+    counts: { atomic: number; ad: number; epic: number; large: number; luck: number };
     weapons: Record<string, number>;
     crewInventory: Record<string, number>;
     crewServices: Record<string, any>;
     claimKeys: string[];
-  }) => void;
+  }) => Promise<{
+    ok: boolean;
+    error?: string;
+    weapons?: Record<string, number>;
+    crewInventory?: Record<string, number>;
+    crewServices?: Record<string, any>;
+    claimKeys?: string[];
+  }> | void;
   playerExp?: number;
   initialManageTab?: TribeManageTab;
   onTribeMonsterCounterattack?: (info: {
@@ -976,6 +986,7 @@ export default function TribeView({
   setCrewInventory,
   crewServices = {},
   setCrewServices,
+  claimedMonsterGiftKeys: claimedMonsterGiftKeysProp,
   onClaimMonsterGifts,
   playerExp = 0,
   initialManageTab = 'info',
@@ -1017,6 +1028,7 @@ export default function TribeView({
   const [isTribeActionPending, setIsTribeActionPending] = useState<boolean>(false);
   const [showMonsterGiftsModal, setShowMonsterGiftsModal] = useState<boolean>(false);
   const [isClaimingMonsterGift, setIsClaimingMonsterGift] = useState<boolean>(false);
+  const isClaimingMonsterGiftRef = useRef<boolean>(false);
   const [claimedMonsterGiftKeys, setClaimedMonsterGiftKeys] = useState<string[]>([]);
   const [localGoldDonateByTribe, setLocalGoldDonateByTribe] = useState<Record<string, number>>({});
   const [donationClockNow, setDonationClockNow] = useState<number>(() => Date.now());
@@ -1209,22 +1221,23 @@ export default function TribeView({
   useEffect(() => {
     const cleanUid = String(currentUser?.uid || '').trim();
     const cleanTid = String(currentTribe?.id || '').trim();
-    const cleanCreatedAt = String(currentTribe?.createdAt || '').trim();
     if (!cleanUid || !cleanTid) {
       setClaimedMonsterGiftKeys([]);
       return;
     }
-    const expectedPrefix = `${cleanUid}_${cleanTid}_${cleanCreatedAt}_r_`;
     const mergedKeys = new Set<string>();
-    const me = realPlayers.find((p) => String(p.userId || p.id || '').trim() === cleanUid);
-    if (me && Array.isArray(me.claimedMonsterGiftKeys)) {
-      for (const k of me.claimedMonsterGiftKeys) {
+    const addKeysFrom = (arr: unknown) => {
+      if (!Array.isArray(arr)) return;
+      for (const k of arr) {
         const ks = String(k || '').trim();
-        if (ks.startsWith(expectedPrefix)) mergedKeys.add(ks);
+        if (ks && ks.startsWith(`${cleanUid}_${cleanTid}_`)) mergedKeys.add(ks);
       }
-    }
+    };
+    addKeysFrom(claimedMonsterGiftKeysProp);
+    const me = realPlayers.find((p) => String(p.userId || p.id || '').trim() === cleanUid);
+    addKeysFrom(me?.claimedMonsterGiftKeys);
     setClaimedMonsterGiftKeys(Array.from(mergedKeys));
-  }, [currentUser?.uid, currentTribe?.id, currentTribe?.createdAt, realPlayers]);
+  }, [currentUser?.uid, currentTribe?.id, currentTribe?.createdAt, claimedMonsterGiftKeysProp, realPlayers]);
 
   const currentTribePower = Math.max(0, Number(currentTribe?.power) || 0);
   const currentTribeLevel = getTribeLevelFromPower(currentTribePower);
@@ -1307,6 +1320,8 @@ export default function TribeView({
     const cleanUid = String(currentUser?.uid || '').trim();
     const cleanTid = String(currentTribe?.id || '').trim();
     const cleanCreatedAt = String(currentTribe?.createdAt || '').trim();
+    const createdAtMs = cleanCreatedAt ? Date.parse(cleanCreatedAt) : NaN;
+    const normalizedStamp = Number.isFinite(createdAtMs) ? String(createdAtMs) : cleanCreatedAt;
     const currentRound = Math.max(0, Number(currentTribeMonster.defeatsCount) || 0);
     const activeRoundAttackers = currentTribeMonster.currentRoundAttackerIds || [];
     const prevRoundAttackers = currentTribeMonster.lastDefeatParticipants || [];
@@ -1318,12 +1333,22 @@ export default function TribeView({
     const activeRoundMode: 'solo' | 'coop' = activeRoundAttackers.length >= 2 ? 'coop' : 'solo';
 
     const makeRoundKey = (roundNum: number) =>
+      cleanUid && cleanTid ? `${cleanUid}_${cleanTid}_${normalizedStamp}_r_${roundNum}` : '';
+    const makeLegacyRoundKey = (roundNum: number) =>
       cleanUid && cleanTid ? `${cleanUid}_${cleanTid}_${cleanCreatedAt}_r_${roundNum}` : '';
 
-    const claimedSet = new Set(claimedMonsterGiftKeys);
-    const prevKey = currentRound > 0 ? makeRoundKey(currentRound - 1) : '';
+    const claimedSet = new Set([
+      ...claimedMonsterGiftKeys,
+      ...(Array.isArray(claimedMonsterGiftKeysProp) ? claimedMonsterGiftKeysProp : []),
+    ]);
+    const prevRoundIndex = currentRound - 1;
+    const prevKey = currentRound > 0 ? makeRoundKey(prevRoundIndex) : '';
+    const prevLegacyKey = currentRound > 0 ? makeLegacyRoundKey(prevRoundIndex) : '';
+    const isPrevRoundClaimed = Boolean(
+      currentRound > 0 && ((prevKey && claimedSet.has(prevKey)) || (prevLegacyKey && claimedSet.has(prevLegacyKey)))
+    );
 
-    if (attackedPrevRound && prevKey && !claimedSet.has(prevKey)) {
+    if (attackedPrevRound && prevKey && !isPrevRoundClaimed) {
       return {
         status: 'ready' as const,
         rewardMode: prevRoundMode,
@@ -1343,7 +1368,7 @@ export default function TribeView({
         eligible: true,
       };
     }
-    if (attackedPrevRound && prevKey && claimedSet.has(prevKey)) {
+    if (attackedPrevRound && isPrevRoundClaimed) {
       return {
         status: 'claimed' as const,
         rewardMode: prevRoundMode,
@@ -1371,6 +1396,7 @@ export default function TribeView({
     currentTribeMonster.lastDefeatMode,
     currentTribeMonster.lastDefeatParticipants,
     claimedMonsterGiftKeys,
+    claimedMonsterGiftKeysProp,
   ]);
 
   const invitationsCount = incomingTribeInvitations.filter((i) => i.status === 'PENDING').length;
@@ -1998,7 +2024,7 @@ export default function TribeView({
   };
 
   const handleClaimMonsterGifts = async () => {
-    if (isClaimingMonsterGift) return;
+    if (isClaimingMonsterGift || isClaimingMonsterGiftRef.current) return;
     if (monsterGiftState.status === 'locked' || (!monsterGiftState.attackedActiveRound && !monsterGiftState.attackedPrevRound)) {
       if (showToast) {
         showToast('⚠️ يجب مهاجمة وحش القبيلة أولاً — العضو الذي لم يهاجم الوحش لا يحصل على هدايا!', 'error');
@@ -2023,18 +2049,27 @@ export default function TribeView({
       if (showToast) showToast('⚠️ يجب تسجيل الدخول بحساب حقيقي لاستلام الهدايا!', 'error');
       return;
     }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      if (showToast) showToast('⚠️ لا يوجد اتصال بالإنترنت! أعد المحاولة عند عودة الاتصال.', 'error');
+      return;
+    }
 
     const claimKey = monsterGiftState.claimKey;
-    const nextClaimKeys = Array.from(new Set([...claimedMonsterGiftKeys, claimKey]));
+    const prevClaimKeys = Array.from(
+      new Set([
+        ...(Array.isArray(claimedMonsterGiftKeysProp) ? claimedMonsterGiftKeysProp : []),
+        ...claimedMonsterGiftKeys,
+      ])
+    );
+    const nextClaimKeys = Array.from(new Set([...prevClaimKeys, claimKey])).slice(-100);
     const isCoopReward = monsterGiftState.rewardMode === 'coop';
     const counts = isCoopReward
       ? { atomic: 1, ad: 1, epic: 1, large: 1, luck: 1 }
       : { atomic: 2, ad: 2, epic: 3, large: 2, luck: 2 };
 
+    isClaimingMonsterGiftRef.current = true;
     setIsClaimingMonsterGift(true);
     try {
-      setClaimedMonsterGiftKeys(nextClaimKeys);
-
       const nextAtomic =
         Math.max(0, Number(weapons.atomicBomb !== undefined ? weapons.atomicBomb : weapons.nuke_bomb || 0) || 0) +
         counts.atomic;
@@ -2044,7 +2079,7 @@ export default function TribeView({
       const nextLargeRepair = Math.max(0, Number(weapons.largeRepair) || 0) + counts.large;
       const nextLegendaryRepair = Math.max(0, Number(weapons.legendaryRepair) || 0) + counts.epic;
 
-      const nextWeapons: Record<string, number> = {
+      let committedWeapons: Record<string, number> = {
         ...weapons,
         atomicBomb: nextAtomic,
         nuke_bomb: nextAtomic,
@@ -2053,59 +2088,69 @@ export default function TribeView({
         largeRepair: nextLargeRepair,
         legendaryRepair: nextLegendaryRepair,
       };
-
-      const nextCrewInventory: Record<string, number> = {
+      let committedCrewInventory: Record<string, number> = {
         ...crewInventory,
         fixer_epic: Math.max(0, Number(crewInventory.fixer_epic) || 0) + counts.epic,
         fixer_lg: Math.max(0, Number(crewInventory.fixer_lg) || 0) + counts.large,
         luck: Math.max(0, Number(crewInventory.luck) || 0) + counts.luck,
       };
-
-      const nextCrewServices: Record<string, any> = {
+      let committedCrewServices: Record<string, any> = {
         ...crewServices,
         repairer_legendary: Math.max(0, Number(crewServices.repairer_legendary) || 0) + counts.epic,
         repairer_large: Math.max(0, Number(crewServices.repairer_large) || 0) + counts.large,
         fixer_epic: true,
         fixer_lg: true,
       };
+      let committedClaimKeys = nextClaimKeys;
 
       if (onClaimMonsterGifts) {
-        onClaimMonsterGifts({
-          weapons: nextWeapons,
-          crewInventory: nextCrewInventory,
-          crewServices: nextCrewServices,
+        const res = await onClaimMonsterGifts({
+          claimKey,
+          counts,
+          weapons: committedWeapons,
+          crewInventory: committedCrewInventory,
+          crewServices: committedCrewServices,
           claimKeys: nextClaimKeys,
         });
+        if (res && !res.ok) {
+          if (showToast) {
+            showToast(res.error || '⚠️ تعذر حفظ استلام الهدايا في قاعدة البيانات. أعد المحاولة.', 'error');
+          }
+          return;
+        }
+        if (res?.weapons) committedWeapons = res.weapons;
+        if (res?.crewInventory) committedCrewInventory = res.crewInventory;
+        if (res?.crewServices) committedCrewServices = res.crewServices;
+        if (Array.isArray(res?.claimKeys)) committedClaimKeys = res.claimKeys;
       } else {
-        setWeapons?.(nextWeapons);
-        setCrewInventory?.(nextCrewInventory);
-        setCrewServices?.(nextCrewServices);
-        void runSerializedUserDocOp(uid, () =>
+        await runSerializedUserDocOp(uid, () =>
           upsertUserDoc(
             uid,
             {
-              weapons: nextWeapons,
-              crewInventory: nextCrewInventory,
-              crewServices: nextCrewServices,
-              claimedMonsterGiftKeys: nextClaimKeys,
+              weapons: committedWeapons,
+              crewInventory: committedCrewInventory,
+              crewServices: committedCrewServices,
+              claimedMonsterGiftKeys: committedClaimKeys,
             },
             { mustExist: true }
           )
-        ).catch((err) => {
-          console.error('[Supabase Tribe Monster Gift Claim Error]:', err);
-        });
+        );
+        setWeapons?.(committedWeapons);
+        setCrewInventory?.(committedCrewInventory);
+        setCrewServices?.(committedCrewServices);
       }
 
+      setClaimedMonsterGiftKeys(committedClaimKeys);
       setRealPlayers?.((prev) =>
         prev.map((p) => {
           if (String(p.userId || p.id || '').trim() !== uid) return p;
           const existingKeys = Array.isArray(p.claimedMonsterGiftKeys) ? p.claimedMonsterGiftKeys : [];
           return {
             ...p,
-            weapons: nextWeapons,
-            crewInventory: nextCrewInventory,
-            crewServices: nextCrewServices,
-            claimedMonsterGiftKeys: Array.from(new Set([...existingKeys, claimKey])),
+            weapons: committedWeapons,
+            crewInventory: committedCrewInventory,
+            crewServices: committedCrewServices,
+            claimedMonsterGiftKeys: Array.from(new Set([...existingKeys, ...committedClaimKeys])).slice(-100),
           };
         })
       );
@@ -2119,7 +2164,13 @@ export default function TribeView({
         );
       }
       setShowMonsterGiftsModal(false);
+    } catch (err: any) {
+      console.error('[Supabase Tribe Monster Gift Claim Error]:', err);
+      if (showToast) {
+        showToast('⚠️ تعذر استلام الهدايا الآن بسبب خطأ في الاتصال. أعد المحاولة.', 'error');
+      }
     } finally {
+      isClaimingMonsterGiftRef.current = false;
       setIsClaimingMonsterGift(false);
     }
   };
