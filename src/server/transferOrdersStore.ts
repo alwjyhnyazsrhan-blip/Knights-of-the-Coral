@@ -1061,6 +1061,7 @@ async function creditPackageRewardsToPlayerInSupabase(
             starShards: 0,
             eggType: "fire",
             hatched: false,
+            eggHatchPoints: 0,
             energy: 0,
             maxEnergy: 0,
             arenaWinsTotal: 0,

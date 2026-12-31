@@ -5,6 +5,7 @@ import {
   ELEMENT_META,
   EGG_META,
   DRAGON_CHEST_WINS_REQUIRED,
+  DRAGON_EGG_HATCH_REQUIRED_POINTS,
   dragonFireHeroImg,
   computeDragonStats,
   formatDragonCompact,
@@ -227,16 +228,24 @@ export const DragonHarborCompanion: React.FC<DragonHarborCompanionProps> = ({
                     width: '100%',
                     borderRadius: '12px',
                     border: '2px solid #ffe599',
-                    background: 'linear-gradient(180deg, #f5c451 0%, #d97706 100%)',
-                    color: '#1c1002',
+                    background:
+                      dragon.level > 0 || (dragon.eggHatchPoints || 0) >= DRAGON_EGG_HATCH_REQUIRED_POINTS
+                        ? 'linear-gradient(180deg, #f5c451 0%, #d97706 100%)'
+                        : 'linear-gradient(180deg, #1e293b 0%, #0f172a 100%)',
+                    color:
+                      dragon.level > 0 || (dragon.eggHatchPoints || 0) >= DRAGON_EGG_HATCH_REQUIRED_POINTS
+                        ? '#1c1002'
+                        : '#fde68a',
                     padding: '10px 12px',
                     fontWeight: 900,
-                    fontSize: '15px',
+                    fontSize: '14px',
                     cursor: 'pointer',
-                    boxShadow: '0 6px 16px rgba(217, 119, 6, 0.45)',
+                    boxShadow: '0 6px 16px rgba(217, 119, 6, 0.35)',
                   }}
                 >
-                  🥚 اختر البيضة وفقّس تنينك الآن!
+                  {dragon.level > 0 || (dragon.eggHatchPoints || 0) >= DRAGON_EGG_HATCH_REQUIRED_POINTS
+                    ? '🥚 البيضة جاهزة — افتح الحاضنة للتفقيس!'
+                    : `🔒 هاجم اللاعبين للتفقيس (${Math.max(0, Math.round(dragon.eggHatchPoints || 0))} / ${DRAGON_EGG_HATCH_REQUIRED_POINTS})`}
                 </button>
               ) : (
                 <div style={{ display: 'grid', gridTemplateColumns: '1.25fr 0.75fr', gap: '8px' }}>

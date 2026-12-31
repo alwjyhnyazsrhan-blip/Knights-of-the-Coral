@@ -17,6 +17,8 @@ import {
   DRAGON_EXTRA_BATTLE_GEM_COST,
   DRAGON_GEAR_BOX_GOLD_COST,
   DRAGON_GEAR_BOX_GEM_COST,
+  DRAGON_EGG_HATCH_REQUIRED_POINTS,
+  DRAGON_PVP_ATTACK_XP,
   STAR_SHARDS_PER_ARENA_CHEST,
   EGG_META,
   starShardCoinImg,
@@ -108,6 +110,9 @@ export const DragonSystemModal: React.FC<DragonSystemModalProps> = ({
     () => getDragonGrowthStage(dragon.level, dragon.hatched !== false),
     [dragon.level, dragon.hatched]
   );
+  const eggHatchPts = Math.max(0, Math.round(dragon.eggHatchPoints || 0));
+  const canHatchEgg = dragon.level > 0 || eggHatchPts >= DRAGON_EGG_HATCH_REQUIRED_POINTS;
+  const eggHatchPct = Math.min(100, Math.round((eggHatchPts / Math.max(1, DRAGON_EGG_HATCH_REQUIRED_POINTS)) * 100));
   const elem = ELEMENT_META[dragon.element];
   const invMap = useMemo(() => new Map(dragon.inventory.map((g) => [g.id, g])), [dragon.inventory]);
   const starShardsBalance = Math.max(0, Math.round(dragon.starShards || 0));
@@ -349,6 +354,13 @@ export const DragonSystemModal: React.FC<DragonSystemModalProps> = ({
 
   const handleHatchEgg = (eggElem: DragonElement) => {
     if (hatchingEggElem) return;
+    if (!canHatchEgg) {
+      showToast?.(
+        `🔒 لا يمكن تفقيس البيضة الآن! هاجم لاعبين آخرين لجمع نقاط التنين (${eggHatchPts} / ${DRAGON_EGG_HATCH_REQUIRED_POINTS}).`,
+        'warning'
+      );
+      return;
+    }
     const names: Record<DragonElement, string> = {
       fire: 'التنين الناري',
       ice: 'التنين الجليدي',
@@ -382,10 +394,18 @@ export const DragonSystemModal: React.FC<DragonSystemModalProps> = ({
       eggType: eggElem,
       hatched: false,
     }));
-    showToast?.(`🥚 تم وضع ${EGG_META[eggElem].title} في الحاضنة — اضغط تفقيس لإخراج التنين!`, 'info');
+    showToast?.(`🥚 تم وضع ${EGG_META[eggElem].title} في الحاضنة — ${canHatchEgg ? 'اضغط تفقيس لإخراج التنين!' : 'اجمع نقاط التنين من الهجوم على اللاعبين للتفقيس!'}`, 'info');
   };
 
   const handleSwitchElement = (newElem: DragonElement) => {
+    if (!canHatchEgg) {
+      showToast?.(
+        `🔒 فقّس البيضة أولاً بعد جمع نقاط التنين من مهاجمة اللاعبين (${eggHatchPts} / ${DRAGON_EGG_HATCH_REQUIRED_POINTS}).`,
+        'warning'
+      );
+      setView('egg');
+      return;
+    }
     const names: Record<DragonElement, string> = {
       fire: 'التنين الناري',
       ice: 'التنين الجليدي',
@@ -807,19 +827,46 @@ export const DragonSystemModal: React.FC<DragonSystemModalProps> = ({
                       src={EGG_META[dragon.eggType || dragon.element].image}
                       alt={EGG_META[dragon.eggType || dragon.element].title}
                       referrerPolicy="no-referrer"
-                      className="w-52 h-52 sm:w-64 sm:h-64 object-contain drop-shadow-[0_14px_30px_rgba(0,0,0,0.9)]"
+                      className="w-48 h-48 sm:w-56 sm:h-56 object-contain drop-shadow-[0_14px_30px_rgba(0,0,0,0.9)]"
                       style={{
                         animation: hatchingEggElem
                           ? 'dragonEggHatchShake 0.9s ease-in-out forwards'
                           : 'dragonEggBreath 2.8s ease-in-out infinite',
                       }}
                     />
+                    {dragon.level <= 0 && (
+                      <div className="w-56 mt-1.5 flex flex-col gap-1">
+                        <div className="w-full h-4 rounded-full bg-[#070c1a] border border-[#f5c451]/45 overflow-hidden relative">
+                          <div
+                            className="h-full transition-all duration-300"
+                            style={{
+                              width: `${eggHatchPct}%`,
+                              background: canHatchEgg
+                                ? 'linear-gradient(90deg, #22c55e, #86efac)'
+                                : 'linear-gradient(90deg, #d97706, #facc15)',
+                            }}
+                          />
+                          <span className="absolute inset-0 flex items-center justify-center text-[11px] font-black text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)] tabular-nums">
+                            {eggHatchPts} / {DRAGON_EGG_HATCH_REQUIRED_POINTS} نقطة تنين
+                          </span>
+                        </div>
+                      </div>
+                    )}
                     <button
                       type="button"
+                      disabled={!canHatchEgg || !!hatchingEggElem}
                       onClick={() => handleHatchEgg(dragon.eggType || dragon.element)}
-                      className="mt-2 h-11 px-6 rounded-xl bg-gradient-to-l from-[#f5c451] to-[#d97706] text-[#1c1002] font-black text-base cursor-pointer shadow-[0_0_24px_rgba(245,196,81,0.55)]"
+                      className={`mt-2 h-11 px-5 rounded-xl font-black text-sm sm:text-base whitespace-nowrap ${
+                        canHatchEgg
+                          ? 'bg-gradient-to-l from-[#f5c451] to-[#d97706] text-[#1c1002] cursor-pointer shadow-[0_0_24px_rgba(245,196,81,0.55)]'
+                          : 'bg-[#1e293b] border border-[#f5c451]/45 text-[#fde68a] cursor-not-allowed opacity-90'
+                      }`}
                     >
-                      {hatchingEggElem ? 'جارٍ التفقيس...' : '🥚 فقّس البيضة الآن!'}
+                      {hatchingEggElem
+                        ? 'جارٍ التفقيس...'
+                        : canHatchEgg
+                        ? '🥚 فقّس البيضة الآن!'
+                        : `🔒 هاجم اللاعبين للتفقيس (${eggHatchPts}/${DRAGON_EGG_HATCH_REQUIRED_POINTS})`}
                     </button>
                   </div>
                 ) : (
@@ -1859,11 +1906,32 @@ export const DragonSystemModal: React.FC<DragonSystemModalProps> = ({
         {/* ================= VIEW 8: DRAGON EGGS & HATCHING (البيوض والتفقيس) ================= */}
         {view === 'egg' && (
           <div className="flex flex-col gap-4 max-w-[780px] mx-auto">
-            <div className="rounded-2xl border-2 border-[#f5c451]/65 bg-[#0b1326]/92 p-4 text-center">
+            <div className="rounded-2xl border-2 border-[#f5c451]/65 bg-[#0b1326]/92 p-4 text-center flex flex-col gap-2">
               <div className="text-xl font-black text-[#ffe599]">🥚 حاضنة بيوض التنين الأسطورية</div>
-              <div className="text-sm font-bold text-[#dbe6f5] mt-1">
-                اختر أحد أشكال البيض الثلاثة وفقّسه ليخرج تنينك، ثم ينمو ويكبر تلقائياً مع كل هجوم بالصواريخ والقنابل!
+              <div className="text-sm font-bold text-[#dbe6f5]">
+                لا تفقس البيضة إلا بعد جمع <strong className="text-[#fde047]">{DRAGON_EGG_HATCH_REQUIRED_POINTS} نقطة تنين</strong> من مهاجمة اللاعبين الآخرين!
               </div>
+              {dragon.level <= 0 && (
+                <div className="flex flex-col gap-1.5 mt-1">
+                  <div className="w-full h-5 rounded-full bg-[#070c1a] border border-[#f5c451]/50 overflow-hidden relative">
+                    <div
+                      className="h-full transition-all duration-300"
+                      style={{
+                        width: `${eggHatchPct}%`,
+                        background: canHatchEgg
+                          ? 'linear-gradient(90deg, #16a34a, #86efac)'
+                          : 'linear-gradient(90deg, #d97706, #facc15)',
+                      }}
+                    />
+                    <span className="absolute inset-0 flex items-center justify-center text-xs font-black text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)] tabular-nums">
+                      {eggHatchPts} / {DRAGON_EGG_HATCH_REQUIRED_POINTS} نقطة تنين ({eggHatchPct}%)
+                    </span>
+                  </div>
+                  <div className="text-xs font-bold text-[#94a3b8]">
+                    صاروخ صغير +{DRAGON_PVP_ATTACK_XP.ROCKET_SMALL} • متوسط +{DRAGON_PVP_ATTACK_XP.ROCKET_MEDIUM} • كبير +{DRAGON_PVP_ATTACK_XP.ROCKET_LARGE} • قنبلة إعلان +{DRAGON_PVP_ATTACK_XP.AD_BOMB} • ذرية +{DRAGON_PVP_ATTACK_XP.ATOMIC_BOMB}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Growth Stages Timeline */}
@@ -1940,15 +2008,21 @@ export const DragonSystemModal: React.FC<DragonSystemModalProps> = ({
                     <div className="flex flex-col gap-1.5 w-full mt-auto">
                       <button
                         type="button"
-                        disabled={!!hatchingEggElem}
+                        disabled={!!hatchingEggElem || !canHatchEgg}
                         onClick={(e) => {
                           e.stopPropagation();
                           handleHatchEgg(eggEl);
                         }}
-                        className="h-11 w-full rounded-xl bg-gradient-to-l from-[#f5c451] to-[#d97706] disabled:opacity-50 text-[#1c1002] font-black text-sm cursor-pointer"
+                        className={`h-11 w-full rounded-xl font-black text-sm ${
+                          canHatchEgg
+                            ? 'bg-gradient-to-l from-[#f5c451] to-[#d97706] disabled:opacity-50 text-[#1c1002] cursor-pointer'
+                            : 'bg-[#1e293b] border border-[#f5c451]/35 text-[#fde68a] cursor-not-allowed opacity-85'
+                        }`}
                       >
                         {isHatchingNow
                           ? 'جارٍ التفقيس...'
+                          : !canHatchEgg
+                          ? `🔒 يتطلب ${DRAGON_EGG_HATCH_REQUIRED_POINTS} نقطة (${eggHatchPts}/${DRAGON_EGG_HATCH_REQUIRED_POINTS})`
                           : isActiveDragon
                           ? 'إعادة تفقيس البيضة ✨'
                           : `تفقيس (${meta.label}) 🥚`}

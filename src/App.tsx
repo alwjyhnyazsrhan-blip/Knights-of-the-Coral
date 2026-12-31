@@ -164,6 +164,7 @@ import {
   applyDragonXp,
   getDragonGrowthStage,
   DRAGON_PVP_ATTACK_XP,
+  DRAGON_EGG_HATCH_REQUIRED_POINTS,
   STAR_SHARDS_PER_QUEST_CLAIM,
   STAR_SHARDS_PER_TRIBE_MONSTER_WIN,
 } from './utils/dragonSystem';
@@ -1343,7 +1344,27 @@ export default function App() {
     const gained = DRAGON_PVP_ATTACK_XP[weaponType] || 0;
     if (gained <= 0) return;
     setDragonState((prev) => {
-      if (prev.hatched === false) return prev;
+      if (prev.hatched === false) {
+        if (prev.level > 0) return prev;
+        const prevPts = Math.max(0, Math.round(prev.eggHatchPoints || 0));
+        const nextPts = prevPts + gained;
+        const justUnlocked =
+          prevPts < DRAGON_EGG_HATCH_REQUIRED_POINTS && nextPts >= DRAGON_EGG_HATCH_REQUIRED_POINTS;
+        const nextState: DragonState = {
+          ...prev,
+          eggHatchPoints: nextPts,
+        };
+        dragonStateRef.current = nextState;
+        window.setTimeout(() => {
+          showToast(
+            justUnlocked
+              ? `🥚✨ اكتملت نقاط التنين (${nextPts} / ${DRAGON_EGG_HATCH_REQUIRED_POINTS})! بيضة التنين جاهزة للتفقيس الآن!`
+              : `🥚 اكتسبت بيضة التنين +${gained} نقطة تنين من الهجوم! (${nextPts} / ${DRAGON_EGG_HATCH_REQUIRED_POINTS})`,
+            'success'
+          );
+        }, 120);
+        return nextState;
+      }
       const beforeStage = getDragonGrowthStage(prev.level, true).id;
       const res = applyDragonXp(prev, gained);
       const afterStage = getDragonGrowthStage(res.state.level, true);

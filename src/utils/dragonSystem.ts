@@ -56,6 +56,7 @@ export interface DragonState {
   starShards: number; // «نجم التنين» — عملة نادرة تُكسب من الفعاليات وتُستخدم مع الذهب والجواهر لترقية نجوم التنين
   eggType?: DragonElement; // Selected egg form ('fire' | 'ice' | 'storm')
   hatched?: boolean; // Whether the dragon has hatched from its egg
+  eggHatchPoints?: number; // Dragon points accumulated from PvP attacks to unlock hatching
   energy: number;
   maxEnergy: number;
   arenaWinsTotal: number;
@@ -101,6 +102,8 @@ export const DRAGON_GEAR_BOX_GEM_COST = 120;
 export const STAR_SHARDS_PER_ARENA_CHEST = 8;
 export const STAR_SHARDS_PER_QUEST_CLAIM = 3;
 export const STAR_SHARDS_PER_TRIBE_MONSTER_WIN = 12;
+
+export const DRAGON_EGG_HATCH_REQUIRED_POINTS = 500;
 
 export const DRAGON_PVP_ATTACK_XP = {
   ROCKET_SMALL: 60,
@@ -442,6 +445,7 @@ export function createInitialDragonState(): DragonState {
     starShards: 0,
     eggType: 'fire',
     hatched: false,
+    eggHatchPoints: 0,
     energy: 0,
     maxEnergy: 0,
     arenaWinsTotal: 0,
@@ -512,6 +516,10 @@ export function loadDragonState(playerUid?: string | null): DragonState {
             : typeof parsed.hatched === 'boolean'
             ? parsed.hatched
             : true,
+          eggHatchPoints:
+            typeof parsed.eggHatchPoints === 'number' && Number.isFinite(parsed.eggHatchPoints)
+              ? Math.max(0, Math.round(parsed.eggHatchPoints))
+              : 0,
           energy: isEgg
             ? 0
             : typeof parsed.energy === 'number' && Number.isFinite(parsed.energy)
@@ -769,6 +777,10 @@ export function normalizeDragonState(raw: any): DragonState | null {
       : typeof raw.hatched === 'boolean'
       ? raw.hatched
       : true,
+    eggHatchPoints:
+      typeof raw.eggHatchPoints === 'number' && !isNaN(raw.eggHatchPoints)
+        ? Math.max(0, Math.round(raw.eggHatchPoints))
+        : 0,
     energy: isEgg
       ? 0
       : typeof raw.energy === 'number' && !isNaN(raw.energy)
