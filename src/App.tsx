@@ -154,6 +154,8 @@ import { DragonSystemModal, DragonViewTab } from './components/DragonSystemModal
 import {
   DragonElement,
   DragonState,
+  createInitialDragonState,
+  clearDragonStateStorage,
   loadDragonState,
   saveDragonState,
   computeDragonPvpCombat,
@@ -916,6 +918,9 @@ export default function App() {
     setLastGoldDonateByTribe({});
     setBgTheme(DEFAULT_BG_THEME);
     setProfileTheme('default');
+    const freshDragon = createInitialDragonState();
+    dragonStateRef.current = freshDragon;
+    setDragonState(freshDragon);
     setUsername('');
     setAvatar('☠️');
     setUseCustomAvatarFrame(false);
@@ -1299,20 +1304,39 @@ export default function App() {
   const [profileTheme, setProfileTheme] = useState<string>('default');
 
   // --- Dragon Companion System (نظام التنين) ---
-  const [dragonState, setDragonState] = useState<DragonState>(() =>
-    loadDragonState(auth.currentUser?.uid)
-  );
+  const [dragonState, setDragonState] = useState<DragonState>(() => createInitialDragonState());
   const dragonStateRef = useRef<DragonState>(dragonState);
+  const dragonOwnerUidRef = useRef<string>(auth.currentUser?.uid || 'guest');
   const [showDragonModal, setShowDragonModal] = useState<boolean>(false);
   const [dragonModalView, setDragonModalView] = useState<DragonViewTab>('home');
 
   useEffect(() => {
-    setDragonState(loadDragonState(currentUser?.uid));
+    const nextUid = String(currentUser?.uid || '').trim();
+    const nextOwnerKey = nextUid || 'guest';
+    if (dragonOwnerUidRef.current !== nextOwnerKey) {
+      dragonOwnerUidRef.current = nextOwnerKey;
+      // Never inherit a previous user's dragon; start fresh until Supabase authoritative data arrives
+      const nextDragon = createInitialDragonState();
+      dragonStateRef.current = nextDragon;
+      setDragonState(nextDragon);
+      return;
+    }
+    if (!nextUid || isLoadedFromFirebase.current) {
+      return;
+    }
+    // Wait for Supabase authoritative dragonState instead of trusting stale localStorage
+    const fresh = createInitialDragonState();
+    dragonStateRef.current = fresh;
+    setDragonState(fresh);
   }, [currentUser?.uid]);
 
   useEffect(() => {
     dragonStateRef.current = dragonState;
-    saveDragonState(dragonState, currentUser?.uid);
+    const ownerKey = String(currentUser?.uid || '').trim() || 'guest';
+    // Prevent saving the previous account's in-memory dragon under a newly logged-in UID
+    if (dragonOwnerUidRef.current !== ownerKey) return;
+    if (ownerKey !== 'guest' && !isLoadedFromFirebase.current) return;
+    saveDragonState(dragonState, ownerKey);
   }, [dragonState, currentUser?.uid]);
 
   const grantDragonAttackXp = useCallback((weaponType: keyof typeof DRAGON_PVP_ATTACK_XP) => {
@@ -6963,7 +6987,14 @@ export default function App() {
 
     if (data.dragonState && typeof data.dragonState === 'object') {
       const normDragon = normalizeDragonState(data.dragonState);
-      if (normDragon) setDragonState(normDragon);
+      if (normDragon) {
+        dragonStateRef.current = normDragon;
+        setDragonState(normDragon);
+      }
+    } else if (isInitial) {
+      const freshDragon = createInitialDragonState();
+      dragonStateRef.current = freshDragon;
+      setDragonState(freshDragon);
     }
 
     if (data.settings && typeof data.settings === 'object') {
@@ -7246,6 +7277,9 @@ export default function App() {
         if (!data.crewServices) backfill.crewServices = DEFAULT_CREW_SERVICES;
         if (!data.crewInventory) backfill.crewInventory = DEFAULT_CREW_INVENTORY;
         if (!data.shieldInventory) backfill.shieldInventory = DEFAULT_SHIELD_INVENTORY;
+        if (!data.dragonState || typeof data.dragonState !== 'object') {
+          backfill.dragonState = createInitialDragonState();
+        }
         if (Object.keys(backfill).length > 0) {
           backfill.updatedAt = new Date().toISOString();
           upsertUserDoc(user.uid, backfill, { mustExist: true }).catch((err) => {
@@ -7331,6 +7365,7 @@ export default function App() {
             harborSign: null,
             bgTheme: DEFAULT_BG_THEME,
             profileTheme: 'default',
+            dragonState: createInitialDragonState(),
             createdAt: nowIso,
             updatedAt: nowIso
           };
@@ -10941,7 +10976,9 @@ export default function App() {
       console.error("Logout API call error:", apiErr);
     }
 
-    // 3. Reset React states to defaults
+    // 3. Reset React states to defaults & clear cached dragon storage for this user
+    clearDragonStateStorage(user?.uid || activeAuthUidRef.current);
+    dragonOwnerUidRef.current = 'guest';
     resetStateToDefaults();
 
     // 4. Sign out from Firebase Auth

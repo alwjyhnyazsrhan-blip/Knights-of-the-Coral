@@ -131,10 +131,22 @@ export function clearLocalSessionId(): void {
 /**
  * Completely wipes in-memory user/session state and accessible cookies when a user account is deleted.
  */
-export function clearAllUserLocalData(_uid?: string | null): void {
+export function clearAllUserLocalData(uid?: string | null): void {
   inMemorySessionId = null;
   inMemoryDeviceId = null;
   inMemoryLoginInProgress = false;
+
+  if (typeof window !== 'undefined' && typeof window.localStorage !== 'undefined') {
+    try {
+      if (uid) {
+        const clean = String(uid).replace(/[^a-zA-Z0-9_-]/g, '_');
+        window.localStorage.removeItem(`dark_fleet_dragon_state_v1_${clean}`);
+      }
+      window.localStorage.removeItem('dark_fleet_dragon_state_v1_guest');
+    } catch {
+      // ignore storage errors
+    }
+  }
 
   if (typeof document !== 'undefined' && typeof document.cookie === 'string') {
     try {

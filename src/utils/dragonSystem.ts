@@ -92,6 +92,7 @@ export const DRAGON_MAX_LEVEL = 150;
 export const DRAGON_MAX_STARS = 10;
 export const DRAGON_MAX_ENHANCE = 15;
 export const DRAGON_DAILY_FREE_BATTLES = 12;
+export const DRAGON_BASE_ENERGY = 379;
 export const DRAGON_CHEST_WINS_REQUIRED = 3;
 export const DRAGON_EXTRA_BATTLE_GEM_COST = 50;
 export const DRAGON_GEAR_BOX_GOLD_COST = 250000;
@@ -437,15 +438,15 @@ export function createInitialDragonState(): DragonState {
     element: 'fire',
     level: 0,
     xp: 0,
-    stars: 1,
+    stars: 0,
     starShards: 0,
     eggType: 'fire',
     hatched: false,
-    energy: 379,
-    maxEnergy: 379,
+    energy: 0,
+    maxEnergy: 0,
     arenaWinsTotal: 0,
     chestProgress: 0,
-    freeBattlesLeft: DRAGON_DAILY_FREE_BATTLES,
+    freeBattlesLeft: 0,
     lastResetDate: getTodayKey(),
     equipped: {},
     inventory: [],
@@ -456,6 +457,17 @@ export function createInitialDragonState(): DragonState {
 export function getDragonStorageKey(playerUid?: string | null): string {
   const clean = String(playerUid || 'guest').replace(/[^a-zA-Z0-9_-]/g, '_');
   return `dark_fleet_dragon_state_v1_${clean}`;
+}
+
+export function clearDragonStateStorage(playerUid?: string | null): void {
+  try {
+    if (playerUid) {
+      localStorage.removeItem(getDragonStorageKey(playerUid));
+    }
+    localStorage.removeItem(getDragonStorageKey('guest'));
+  } catch {
+    // ignore storage errors
+  }
 }
 
 export function loadDragonState(playerUid?: string | null): DragonState {
@@ -470,10 +482,21 @@ export function loadDragonState(playerUid?: string | null): DragonState {
           typeof parsed.level === 'number' && Number.isFinite(parsed.level)
             ? Math.max(0, Math.min(DRAGON_MAX_LEVEL, Math.round(parsed.level)))
             : 0;
+        const isEgg = parsedLevel <= 0;
         return {
           ...createInitialDragonState(),
           ...parsed,
           level: parsedLevel,
+          xp: isEgg
+            ? 0
+            : typeof parsed.xp === 'number' && Number.isFinite(parsed.xp)
+            ? Math.max(0, Math.round(parsed.xp))
+            : 0,
+          stars: isEgg
+            ? 0
+            : typeof parsed.stars === 'number' && Number.isFinite(parsed.stars)
+            ? Math.max(1, Math.min(DRAGON_MAX_STARS, Math.round(parsed.stars)))
+            : 1,
           starShards:
             typeof parsed.starShards === 'number' && Number.isFinite(parsed.starShards)
               ? Math.max(0, Math.round(parsed.starShards))
@@ -484,12 +507,37 @@ export function loadDragonState(playerUid?: string | null): DragonState {
               : parsed.element === 'ice' || parsed.element === 'storm' || parsed.element === 'fire'
               ? parsed.element
               : 'fire',
-          hatched:
-            typeof parsed.hatched === 'boolean' ? parsed.hatched : parsedLevel > 0,
-          freeBattlesLeft: needsReset
+          hatched: isEgg
+            ? false
+            : typeof parsed.hatched === 'boolean'
+            ? parsed.hatched
+            : true,
+          energy: isEgg
+            ? 0
+            : typeof parsed.energy === 'number' && Number.isFinite(parsed.energy)
+            ? Math.max(0, Math.round(parsed.energy))
+            : DRAGON_BASE_ENERGY,
+          maxEnergy: isEgg
+            ? 0
+            : typeof parsed.maxEnergy === 'number' && Number.isFinite(parsed.maxEnergy) && parsed.maxEnergy > 0
+            ? Math.round(parsed.maxEnergy)
+            : DRAGON_BASE_ENERGY,
+          arenaWinsTotal: isEgg
+            ? 0
+            : typeof parsed.arenaWinsTotal === 'number' && Number.isFinite(parsed.arenaWinsTotal)
+            ? Math.max(0, Math.round(parsed.arenaWinsTotal))
+            : 0,
+          chestProgress: isEgg
+            ? 0
+            : typeof parsed.chestProgress === 'number' && Number.isFinite(parsed.chestProgress)
+            ? Math.max(0, Math.round(parsed.chestProgress))
+            : 0,
+          freeBattlesLeft: isEgg
+            ? 0
+            : needsReset
             ? DRAGON_DAILY_FREE_BATTLES
             : typeof parsed.freeBattlesLeft === 'number'
-            ? parsed.freeBattlesLeft
+            ? Math.max(0, Math.round(parsed.freeBattlesLeft))
             : DRAGON_DAILY_FREE_BATTLES,
           lastResetDate: today,
           presets: Array.isArray(parsed.presets) ? parsed.presets : [],
@@ -694,31 +742,63 @@ export function normalizeDragonState(raw: any): DragonState | null {
       : fallback.element;
   const today = getTodayKey();
   const needsReset = raw.lastResetDate !== today;
+  const normalizedLevel =
+    typeof raw.level === 'number' && !isNaN(raw.level)
+      ? Math.max(0, Math.min(DRAGON_MAX_LEVEL, Math.round(raw.level)))
+      : fallback.level;
+  const isEgg = normalizedLevel <= 0;
   return {
     ...fallback,
     ...raw,
     element: validElem,
     name: typeof raw.name === 'string' && raw.name.trim() ? raw.name.trim() : fallback.name,
-    level: typeof raw.level === 'number' && !isNaN(raw.level) ? Math.max(0, Math.min(DRAGON_MAX_LEVEL, Math.round(raw.level))) : fallback.level,
-    xp: typeof raw.xp === 'number' && !isNaN(raw.xp) ? Math.max(0, Math.round(raw.xp)) : fallback.xp,
-    stars: typeof raw.stars === 'number' && !isNaN(raw.stars) ? Math.max(1, Math.min(DRAGON_MAX_STARS, Math.round(raw.stars))) : fallback.stars,
+    level: normalizedLevel,
+    xp: isEgg ? 0 : typeof raw.xp === 'number' && !isNaN(raw.xp) ? Math.max(0, Math.round(raw.xp)) : fallback.xp,
+    stars: isEgg
+      ? 0
+      : typeof raw.stars === 'number' && !isNaN(raw.stars)
+      ? Math.max(1, Math.min(DRAGON_MAX_STARS, Math.round(raw.stars)))
+      : 1,
     starShards: typeof raw.starShards === 'number' && !isNaN(raw.starShards) ? Math.max(0, Math.round(raw.starShards)) : 0,
     eggType:
       raw.eggType === 'ice' || raw.eggType === 'storm' || raw.eggType === 'fire'
         ? raw.eggType
         : validElem,
-    hatched:
-      typeof raw.hatched === 'boolean'
-        ? raw.hatched
-        : typeof raw.level === 'number' && raw.level > 0,
+    hatched: isEgg
+      ? false
+      : typeof raw.hatched === 'boolean'
+      ? raw.hatched
+      : true,
+    energy: isEgg
+      ? 0
+      : typeof raw.energy === 'number' && !isNaN(raw.energy)
+      ? Math.max(0, Math.round(raw.energy))
+      : DRAGON_BASE_ENERGY,
+    maxEnergy: isEgg
+      ? 0
+      : typeof raw.maxEnergy === 'number' && !isNaN(raw.maxEnergy) && raw.maxEnergy > 0
+      ? Math.round(raw.maxEnergy)
+      : DRAGON_BASE_ENERGY,
+    arenaWinsTotal: isEgg
+      ? 0
+      : typeof raw.arenaWinsTotal === 'number' && !isNaN(raw.arenaWinsTotal)
+      ? Math.max(0, Math.round(raw.arenaWinsTotal))
+      : 0,
+    chestProgress: isEgg
+      ? 0
+      : typeof raw.chestProgress === 'number' && !isNaN(raw.chestProgress)
+      ? Math.max(0, Math.round(raw.chestProgress))
+      : 0,
     inventory: Array.isArray(raw.inventory) ? raw.inventory : fallback.inventory,
     equipped: raw.equipped && typeof raw.equipped === 'object' ? raw.equipped : fallback.equipped,
     presets: Array.isArray(raw.presets) ? raw.presets : fallback.presets,
-    freeBattlesLeft: needsReset
+    freeBattlesLeft: isEgg
+      ? 0
+      : needsReset
       ? DRAGON_DAILY_FREE_BATTLES
       : typeof raw.freeBattlesLeft === 'number'
       ? Math.max(0, Math.round(raw.freeBattlesLeft))
-      : fallback.freeBattlesLeft,
+      : DRAGON_DAILY_FREE_BATTLES,
     lastResetDate: today,
   };
 }

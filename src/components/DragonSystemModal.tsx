@@ -11,6 +11,8 @@ import {
   DRAGON_MAX_LEVEL,
   DRAGON_MAX_STARS,
   DRAGON_MAX_ENHANCE,
+  DRAGON_BASE_ENERGY,
+  DRAGON_DAILY_FREE_BATTLES,
   DRAGON_CHEST_WINS_REQUIRED,
   DRAGON_EXTRA_BATTLE_GEM_COST,
   DRAGON_GEAR_BOX_GOLD_COST,
@@ -314,6 +316,11 @@ export const DragonSystemModal: React.FC<DragonSystemModalProps> = ({
   };
 
   const handleUpgradeStar = () => {
+    if (dragon.hatched === false || dragon.level <= 0) {
+      showToast?.('🥚 فقّس بيضة التنين أولاً قبل ترقية النجوم!', 'warning');
+      setView('egg');
+      return;
+    }
     if (dragon.stars >= DRAGON_MAX_STARS) {
       showToast?.('وصل التنين إلى 10 نجوم كاملة!', 'info');
       return;
@@ -356,6 +363,10 @@ export const DragonSystemModal: React.FC<DragonSystemModalProps> = ({
         element: eggElem,
         name: names[eggElem],
         level: Math.max(1, prev.level || 0),
+        stars: Math.max(1, prev.stars || 0),
+        energy: prev.maxEnergy > 0 ? prev.energy : DRAGON_BASE_ENERGY,
+        maxEnergy: prev.maxEnergy > 0 ? prev.maxEnergy : DRAGON_BASE_ENERGY,
+        freeBattlesLeft: prev.freeBattlesLeft > 0 ? prev.freeBattlesLeft : DRAGON_DAILY_FREE_BATTLES,
         hatched: true,
       }));
       setHatchingEggElem(null);
@@ -386,6 +397,10 @@ export const DragonSystemModal: React.FC<DragonSystemModalProps> = ({
       eggType: newElem,
       name: names[newElem],
       level: Math.max(1, prev.level || 0),
+      stars: Math.max(1, prev.stars || 0),
+      energy: prev.maxEnergy > 0 ? prev.energy : DRAGON_BASE_ENERGY,
+      maxEnergy: prev.maxEnergy > 0 ? prev.maxEnergy : DRAGON_BASE_ENERGY,
+      freeBattlesLeft: prev.freeBattlesLeft > 0 ? prev.freeBattlesLeft : DRAGON_DAILY_FREE_BATTLES,
       hatched: true,
     }));
     showToast?.(`✨ تحول التنين إلى ${names[newElem]}!`, 'success');
