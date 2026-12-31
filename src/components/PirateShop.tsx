@@ -1573,7 +1573,7 @@ export default function PirateShop({
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '7px', fontSize: '16px', fontWeight: '900' }}>
                           <div style={{ display: 'flex', justifyContent: 'space-between', color: '#fde047', background: 'rgba(234, 179, 8, 0.14)', border: '1.5px solid rgba(250, 204, 21, 0.45)', borderRadius: '10px', padding: '6px 12px' }}>
                             <span>سعر السمكة الواحدة:</span>
-                            <span>{fishPrice} ريال</span>
+                            <span>{fishPrice.toLocaleString('en-US')} ذهب</span>
                           </div>
                           <div style={{ display: 'flex', justifyContent: 'space-between', color: '#bae6fd', background: 'rgba(14, 165, 233, 0.12)', border: '1.5px solid rgba(56, 189, 248, 0.35)', borderRadius: '10px', padding: '6px 12px' }}>
                             <span>إنتاج 24 ساعة (عادي):</span>
